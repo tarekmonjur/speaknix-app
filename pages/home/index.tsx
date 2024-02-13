@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableWithoutFeedback } from 'react-native';
-import { VoiceAssistanceIcon, MusicRecapIcon, MusicPlayIcon, DownloadIcon } from '../../components/icons';
+import { VoiceAssistanceIcon, MusicRecapIcon, MusicPlayIcon, DownloadIcon, EnglishFlagIcon } from '../../components/icons';
 import BottomSheet from '../../components/widgets/BottomSheet';
 
 const Home = () => {
@@ -8,6 +8,8 @@ const Home = () => {
 
   return (
     <View style={styles.mainView}>
+      <BottomSheet bottomSheetRef={bottomSheetRef} height={500} />
+
       <Text style={styles.title}>Genarate Voice AI</Text>
 
       <TouchableWithoutFeedback onPress={() => bottomSheetRef?.current?.open()}>
@@ -22,18 +24,17 @@ const Home = () => {
         </View>
       </TouchableWithoutFeedback>
 
-      <BottomSheet bottomSheetRef={bottomSheetRef} />
+      <TouchableWithoutFeedback onPress={() => bottomSheetRef?.current?.open()}>
+        <View style={styles.pickerSelect}>
+          <View style={styles.leftContainer}>
+            <Text style={styles.pickerSelectText}>English</Text>
+          </View>
 
-
-      <View style={styles.pickerSelect}>
-        <View style={styles.leftContainer}>
-          <Text style={styles.pickerSelectText}>English</Text>
+          <View style={styles.rightContainer}>
+            <EnglishFlagIcon />
+          </View>
         </View>
-
-        <View style={styles.rightContainer}>
-
-        </View>
-      </View>
+      </TouchableWithoutFeedback>
 
       <View style={styles.multilineTextFieldWrapper}>
         <TextInput
@@ -46,22 +47,22 @@ const Home = () => {
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-            <MusicRecapIcon />
+          <MusicRecapIcon />
         </View>
 
         <View style={styles.iconWrapper}>
-            <MusicPlayIcon />
+          <MusicPlayIcon />
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-            <DownloadIcon />
+          <DownloadIcon />
         </View>
       </View>
     </View>
   )
 }
 
-const styles= StyleSheet.create({
+const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: '#100b36',

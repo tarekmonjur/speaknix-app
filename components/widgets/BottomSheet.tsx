@@ -1,14 +1,14 @@
-import React, { useRef, ReactNode } from 'react';
 import { View, Text, StyleSheet } from "react-native";
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { SmallTickIcon, PlusIcon } from '../icons.tsx';
+import { SmallTickIcon, PlusIcon, CrossIcon } from '../icons.tsx';
 
 interface BottomSheetProps {
   bottomSheetRef: React.RefObject<RBSheet>;
-  children?: ReactNode;
+  height?: number;
+  // children?: ReactNode;
 }
 
-const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef }) => {
+const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef, height = 500 }) => {
 
   return (
     <RBSheet
@@ -17,7 +17,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef }) => {
       closeOnPressMask={true}
       customStyles={{
         wrapper: {
-          backgroundColor: 'transparent'
+          backgroundColor: 'transparent',
         },
         draggableIcon: {
           backgroundColor: '#6B83EF'
@@ -26,11 +26,16 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef }) => {
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
           backgroundColor: '#6B83EF',
-          // height: 500,
+          height,
         }
       }}
     >
       <View style={styles.mainView}>
+        {/* Your X button component goes here */}
+        <View style={styles.xButton}>
+          <CrossIcon />
+        </View>
+
         <Text style={styles.mainText}>Select Voice</Text>
 
         <View style={styles.pickerSelect}>
@@ -62,6 +67,37 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef }) => {
             <PlusIcon />
           </View>
         </View>
+
+        <View style={styles.pickerSelect}>
+          <View style={styles.leftContainer}>
+            <Text style={styles.title}>Razsti</Text>
+          </View>
+
+          <View style={styles.rightContainer}>
+            <PlusIcon />
+          </View>
+        </View>
+
+        <View style={styles.pickerSelect}>
+          <View style={styles.leftContainer}>
+            <Text style={styles.title}>Razsti</Text>
+          </View>
+
+          <View style={styles.rightContainer}>
+            <PlusIcon />
+          </View>
+        </View>
+
+        <View style={styles.pickerSelect}>
+          <View style={styles.leftContainer}>
+            <Text style={styles.title}>Razsti</Text>
+          </View>
+
+          <View style={styles.rightContainer}>
+            <PlusIcon />
+          </View>
+        </View>
+
       </View>
     </RBSheet>
   );
@@ -72,8 +108,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef }) => {
 const styles= StyleSheet.create({
   mainView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: 'relative',
+    padding: 10,
+  },
+  xButton: {
+    position: 'absolute',
+    top: -10,
+    right: 5,
     padding: 10,
   },
   mainText: {
@@ -81,6 +122,7 @@ const styles= StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
     marginBottom: 20,
+    textAlign: 'center',
   },
   pickerSelect: {
     backgroundColor: '#6B83EF',
