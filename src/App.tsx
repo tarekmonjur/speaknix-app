@@ -3,7 +3,8 @@ import {SafeAreaView, StyleSheet, useColorScheme} from 'react-native';
 
 import {Colors} from 'react-native/Libraries/NewAppScreen';
 
-import SplashScreen from './screens/SplashScreen';
+// import SplashScreen from './screens/SplashScreen';
+import LoginScreen from './screens/LoginScreen';
 
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
@@ -12,9 +13,10 @@ function App(): React.JSX.Element {
     : Colors.lighter;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <SplashScreen />
-    </SafeAreaView>
+    <>
+      {/* <SplashScreen /> */}
+      <LoginScreen></LoginScreen>
+    </>
   );
 }
 
