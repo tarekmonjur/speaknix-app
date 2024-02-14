@@ -1,9 +1,21 @@
-import React, { useRef } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableWithoutFeedback } from 'react-native';
-import { VoiceAssistanceIcon, MusicRecapIcon, MusicPlayIcon, DownloadIcon, EnglishFlagIcon } from '../../components/icons';
-import BottomSheet from '../../components/widgets/BottomSheet';
+import React, {useRef} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableWithoutFeedback,
+} from 'react-native';
+import {
+  VoiceAssistanceIcon,
+  MusicRecapIcon,
+  MusicPlayIcon,
+  DownloadIcon,
+  EnglishFlagIcon,
+} from '../../src/components/icons';
+import BottomSheet from '../../src/components/widgets/BottomSheet';
 
-const Home = () => {
+const HomeScreen = () => {
   const bottomSheetRef = useRef();
 
   return (
@@ -59,8 +71,8 @@ const Home = () => {
         </View>
       </View>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   mainView: {
@@ -131,4 +143,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Home;
+export default HomeScreen;
