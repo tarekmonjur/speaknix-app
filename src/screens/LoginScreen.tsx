@@ -1,8 +1,5 @@
 import React from 'react';
 import {
-  Dimensions,
-  Image,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -10,24 +7,27 @@ import {
   Platform,
   StatusBar,
   TouchableOpacity,
-  useColorScheme,
 } from 'react-native';
-import {Colors} from 'react-native/Libraries/NewAppScreen';
 
 import FIcon from 'react-native-vector-icons/FontAwesome';
-import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
+// import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 // import Loading from '../components/Loading';
 
-export default function LoginScreen({}) {
-  const isDarkMode = useColorScheme() === 'dark';
-  styles.container.backgroundColor = isDarkMode
-    ? Colors.darker
-    : Colors.lighter;
+import {
+  PRIMARY_COLOR,
+  SECONDARY_INPUT_FIELD_BG,
+  SECONDARY_INPUT_FIELD_COLOR,
+  LINK_COLOR,
+  SECONDARY_BG_COLOR,
+  PRIMARY_BG_COLOR,
+} from './../types';
 
+export default function LoginScreen({}) {
   const [formData, setFormData] = React.useState({
-    username: null,
-    password: null,
+    username: 'sdfsf',
+    password: 'asfadf',
     secure: true,
+    // errors: {username: 'required', password: 'required'} as unknown,
     errors: {} as unknown,
     unauthorized: null,
     loading: false,
@@ -38,168 +38,167 @@ export default function LoginScreen({}) {
   const handleLogin = async () => {};
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Login</Text>
-        <Text style={[styles.title, {fontSize: 17}]}>
+        <Text style={[styles.title, styles.subTitle]}>
           Please Login to continue our app
         </Text>
       </View>
 
-      <View style={styles.content}>
-        <View style={{alignItems: 'center'}}>
-          <Text
-            style={[
-              styles.title,
-              {color: 'dimgray', textShadowRadius: 0.5, fontSize: 21},
-            ]}>
-            Ncms Login!
-          </Text>
-          {formData.unauthorized ? (
-            <Text style={styles.error}>{formData.unauthorized}</Text>
+      <View style={styles.form}>
+        <View style={[styles.form_row]}>
+          <View style={styles.form_control}>
+            <TextInput
+              style={[styles.form_input]}
+              placeholder="Enter Username"
+              autoComplete="username"
+              autoCapitalize="none"
+              onChangeText={value => handleChange('username', value)}
+            />
+          </View>
+          {formData.errors?.username ? (
+            <Text style={styles.error}>{formData.errors?.username}</Text>
           ) : null}
         </View>
-        {/* <View style={styles.form}>
-          <View style={styles.input}>
-            <Text style={styles.input_label}>Username: </Text>
-            <View style={styles.input_field}>
-              <FIcon name="user" size={25} />
+
+        <View style={styles.form_row}>
+          <View style={[styles.form_control]}>
+            <View style={[styles.form_group]}>
               <TextInput
-                style={styles.input_text}
+                style={styles.form_input}
                 placeholder="Enter Username"
                 autoComplete="username"
                 autoCapitalize="none"
                 onChangeText={value => handleChange('username', value)}
               />
-              {formData.username ? (
-                <FIcon name="check" size={20} color="mediumseagreen" />
-              ) : null}
+              <TouchableOpacity
+                style={{paddingLeft: 15}}
+                onPress={() => handleChange('secure', true)}>
+                {formData.secure ? (
+                  <FIcon
+                    name="eye-slash"
+                    size={22}
+                    color={SECONDARY_INPUT_FIELD_COLOR}
+                  />
+                ) : (
+                  <FIcon
+                    name="eye"
+                    size={22}
+                    color={SECONDARY_INPUT_FIELD_COLOR}
+                  />
+                )}
+              </TouchableOpacity>
             </View>
-            {formData.errors.username ? (
-              <Text style={styles.error}>{formData.errors.username}</Text>
-            ) : null}
           </View>
+          {formData.errors?.password ? (
+            <Text style={styles.error}>{formData.errors?.username}</Text>
+          ) : null}
+        </View>
 
-          <View style={styles.input}>
-            <Text style={styles.input_label}>Password: </Text>
-            <View style={styles.input_field}>
-              <FIcon name="lock" size={25} />
-              <TextInput
-                style={styles.input_text}
-                placeholder="Enter Password"
-                autoComplete="password"
-                autoCapitalize="none"
-                secureTextEntry={formData.secure}
-                onChangeText={value => handleChange('password', value)}
-              />
-              {formData.password ? (
-                <TouchableOpacity onPress={() => handleChange('secure', true)}>
-                  {formData.secure ? (
-                    <FIcon name="eye-slash" size={20} />
-                  ) : (
-                    <FIcon name="eye" size={20} />
-                  )}
-                </TouchableOpacity>
-              ) : null}
-            </View>
-            {formData.errors.password ? (
-              <Text style={styles.error}>{formData.errors.password}</Text>
-            ) : null}
-          </View>
-
-          <TouchableOpacity onPress={handleLogin} style={styles.button}>
-            <MIcon name="login" color="white" size={25} />
-            <Text style={styles.button_text}>Login</Text>
-          </TouchableOpacity>
-        </View> */}
+        <Text style={styles.forget_password}>Forget Password?</Text>
       </View>
-    </SafeAreaView>
+
+      <View style={styles.button}>
+        <Text style={styles.button_text}>Sign In</Text>
+      </View>
+
+      <View>
+        <Text style={{color: SECONDARY_INPUT_FIELD_COLOR}}>
+          Don't have and account?{' '}
+          <Text style={{color: SECONDARY_BG_COLOR, fontWeight: '600'}}>
+            Sign up for free
+          </Text>
+        </Text>
+      </View>
+
+      {/* <View>
+        <Text style={{color: SECONDARY_INPUT_FIELD_COLOR}}>
+          Alerady have account?{' '}
+          <Text style={{color: SECONDARY_BG_COLOR, fontWeight: '600'}}>
+            Login
+          </Text>
+        </Text>
+      </View> */}
+    </View>
   );
 }
 
-const screen = Dimensions.get('screen');
-const logo_height = screen.height * 0.15;
-//console.log({screen});
+// const screen = Dimensions.get('screen');
+// const logo_height = screen.height * 0.15;
 // console.log(StatusBar.currentHeight);
 
 const styles = StyleSheet.create({
   container: {
-    display: 'flex',
     flex: 1,
-    backgroundColor: '',
+    gap: 40,
+    backgroundColor: PRIMARY_BG_COLOR,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignContent: 'center',
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
+    padding: 30,
   },
   header: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 15,
-    color: 'black',
-  },
-  logo: {
-    // height: logo_height,
-    // width: logo_height,
-    // shadowColor: 'black',
-    // shadowRadius: 5,
+    gap: 15,
   },
   title: {
-    color: 'black',
-    fontSize: 24,
-    fontWeight: 'bold',
+    color: PRIMARY_COLOR,
+    fontSize: 26,
+    fontWeight: '600',
     textShadowColor: 'black',
     textShadowRadius: 1,
-    justifyContent: 'center',
+    textAlign: 'center',
   },
-  content: {
-    // flex: 2,
-    // backgroundColor: 'white',
-    // borderTopLeftRadius: 40,
-    // borderTopRightRadius: 40,
-    // padding: 15,
+  subTitle: {
+    fontSize: 16,
   },
   form: {
+    gap: 10,
+    width: '100%',
+  },
+  form_row: {
+    minHeight: 60,
+  },
+  form_group: {
     flex: 1,
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    margin: 15,
-
-    display: 'flex',
-  },
-  input: {
-    marginBottom: 20,
-  },
-  input_label: {
-    color: 'dimgray',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  input_field: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'lightgray',
+    // paddingRight: 15,
   },
-  input_text: {
-    flex: 1,
-    fontWeight: 'bold',
-    paddingLeft: 10,
+  form_control: {
+    backgroundColor: SECONDARY_INPUT_FIELD_BG,
+    borderRadius: 14,
+    padding: 15,
     height: 50,
-    borderWidth: 1,
+  },
+  form_input: {
+    color: SECONDARY_INPUT_FIELD_COLOR,
+    fontWeight: '600',
+    fontSize: 16,
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  forget_password: {
+    color: LINK_COLOR,
+    textAlign: 'right',
   },
   button: {
-    flexDirection: 'row',
-    backgroundColor: 'mediumseagreen',
+    backgroundColor: SECONDARY_BG_COLOR,
     justifyContent: 'center',
-    padding: 8,
-    borderRadius: 10,
+    padding: 15,
+    borderRadius: 14,
+    width: '100%',
   },
   button_text: {
     fontWeight: 'bold',
-    color: 'white',
+    color: PRIMARY_COLOR,
     fontSize: 16,
-    paddingLeft: 10,
+    textAlign: 'center',
   },
   error: {
     color: 'red',
+    paddingLeft: 5,
+    paddingTop: 3,
   },
 });

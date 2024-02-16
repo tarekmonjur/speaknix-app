@@ -10,16 +10,16 @@ import {
 } from './components/icons.tsx';
 import HomeScreen from './screens/HomeScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar.tsx';
-// import LoginScreen from './screens/LoginScreen.tsx';
+import LoginScreen from './screens/LoginScreen.tsx';
 
 const Tab = createBottomTabNavigator();
 
 function App(): React.JSX.Element {
-  // return (
-  //   <>
-  //     <LoginScreen />
-  //   </>
-  // );
+  return (
+    <>
+      <LoginScreen />
+    </>
+  );
 
   return (
     <>

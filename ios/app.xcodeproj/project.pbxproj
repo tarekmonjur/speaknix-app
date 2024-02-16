@@ -37,6 +37,25 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = app/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = app/main.m; sourceTree = "<group>"; };
 		274771EBDA4D6404E20F5776 /* libPods-app-appTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-app-appTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		287ADE2D2B7FE23A00CFC2C8 /* Fontisto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Fontisto.ttf; sourceTree = "<group>"; };
+		287ADE2E2B7FE23A00CFC2C8 /* Octicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Octicons.ttf; sourceTree = "<group>"; };
+		287ADE2F2B7FE23A00CFC2C8 /* Feather.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Feather.ttf; sourceTree = "<group>"; };
+		287ADE302B7FE23A00CFC2C8 /* FontAwesome6_Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome6_Regular.ttf; sourceTree = "<group>"; };
+		287ADE312B7FE23A00CFC2C8 /* Entypo.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Entypo.ttf; sourceTree = "<group>"; };
+		287ADE322B7FE23A00CFC2C8 /* FontAwesome5_Brands.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome5_Brands.ttf; sourceTree = "<group>"; };
+		287ADE332B7FE23A00CFC2C8 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = MaterialCommunityIcons.ttf; sourceTree = "<group>"; };
+		287ADE342B7FE23A00CFC2C8 /* AntDesign.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AntDesign.ttf; sourceTree = "<group>"; };
+		287ADE352B7FE23A00CFC2C8 /* Foundation.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Foundation.ttf; sourceTree = "<group>"; };
+		287ADE362B7FE23A00CFC2C8 /* Ionicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Ionicons.ttf; sourceTree = "<group>"; };
+		287ADE372B7FE23A00CFC2C8 /* FontAwesome5_Solid.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome5_Solid.ttf; sourceTree = "<group>"; };
+		287ADE382B7FE23A00CFC2C8 /* FontAwesome5_Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome5_Regular.ttf; sourceTree = "<group>"; };
+		287ADE392B7FE23A00CFC2C8 /* FontAwesome.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome.ttf; sourceTree = "<group>"; };
+		287ADE3A2B7FE23A00CFC2C8 /* Zocial.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Zocial.ttf; sourceTree = "<group>"; };
+		287ADE3B2B7FE23A00CFC2C8 /* EvilIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = EvilIcons.ttf; sourceTree = "<group>"; };
+		287ADE3C2B7FE23A00CFC2C8 /* FontAwesome6_Solid.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome6_Solid.ttf; sourceTree = "<group>"; };
+		287ADE3D2B7FE23A00CFC2C8 /* SimpleLineIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SimpleLineIcons.ttf; sourceTree = "<group>"; };
+		287ADE3E2B7FE23A00CFC2C8 /* FontAwesome6_Brands.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome6_Brands.ttf; sourceTree = "<group>"; };
+		287ADE3F2B7FE23A00CFC2C8 /* MaterialIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = MaterialIcons.ttf; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-app.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-app.debug.xcconfig"; path = "Target Support Files/Pods-app/Pods-app.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-app.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-app.release.xcconfig"; path = "Target Support Files/Pods-app/Pods-app.release.xcconfig"; sourceTree = "<group>"; };
 		5B7EB9410499542E8C5724F5 /* Pods-app-appTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-app-appTests.debug.xcconfig"; path = "Target Support Files/Pods-app-appTests/Pods-app-appTests.debug.xcconfig"; sourceTree = "<group>"; };
@@ -86,6 +105,7 @@
 		13B07FAE1A68108700A75B9A /* app */ = {
 			isa = PBXGroup;
 			children = (
+				287ADE2C2B7FE23A00CFC2C8 /* Fonts */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -94,6 +114,33 @@
 				13B07FB71A68108700A75B9A /* main.m */,
 			);
 			name = app;
+			sourceTree = "<group>";
+		};
+		287ADE2C2B7FE23A00CFC2C8 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				287ADE2D2B7FE23A00CFC2C8 /* Fontisto.ttf */,
+				287ADE2E2B7FE23A00CFC2C8 /* Octicons.ttf */,
+				287ADE2F2B7FE23A00CFC2C8 /* Feather.ttf */,
+				287ADE302B7FE23A00CFC2C8 /* FontAwesome6_Regular.ttf */,
+				287ADE312B7FE23A00CFC2C8 /* Entypo.ttf */,
+				287ADE322B7FE23A00CFC2C8 /* FontAwesome5_Brands.ttf */,
+				287ADE332B7FE23A00CFC2C8 /* MaterialCommunityIcons.ttf */,
+				287ADE342B7FE23A00CFC2C8 /* AntDesign.ttf */,
+				287ADE352B7FE23A00CFC2C8 /* Foundation.ttf */,
+				287ADE362B7FE23A00CFC2C8 /* Ionicons.ttf */,
+				287ADE372B7FE23A00CFC2C8 /* FontAwesome5_Solid.ttf */,
+				287ADE382B7FE23A00CFC2C8 /* FontAwesome5_Regular.ttf */,
+				287ADE392B7FE23A00CFC2C8 /* FontAwesome.ttf */,
+				287ADE3A2B7FE23A00CFC2C8 /* Zocial.ttf */,
+				287ADE3B2B7FE23A00CFC2C8 /* EvilIcons.ttf */,
+				287ADE3C2B7FE23A00CFC2C8 /* FontAwesome6_Solid.ttf */,
+				287ADE3D2B7FE23A00CFC2C8 /* SimpleLineIcons.ttf */,
+				287ADE3E2B7FE23A00CFC2C8 /* FontAwesome6_Brands.ttf */,
+				287ADE3F2B7FE23A00CFC2C8 /* MaterialIcons.ttf */,
+			);
+			name = Fonts;
+			path = "../node_modules/react-native-vector-icons/Fonts";
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
