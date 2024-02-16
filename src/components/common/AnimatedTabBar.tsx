@@ -18,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {NAV_COLOR, PRIMARY_COLOR, PRIMARY_BG_COLOR} from './../../types';
 
 // const Tab = createBottomTabNavigator();
 const AnimatedSvg = Animated.createAnimatedComponent(Svg);
@@ -148,7 +149,7 @@ const TabBarComponent = ({
         <View style={active ? styles.iconActive : {}}>
           {options.tabBarIcon ? (
             options.tabBarIcon({
-              color: active ? PRIMARY_COLOR : 'white',
+              color: active ? NAV_COLOR : PRIMARY_COLOR,
               size: active ? 22 : 20,
               focused: false,
             })
@@ -161,12 +162,9 @@ const TabBarComponent = ({
   );
 };
 
-const PRIMARY_COLOR = '#772179';
-const PRIMARY_BG_COLOR = '#100b36';
-
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: PRIMARY_COLOR,
+    backgroundColor: NAV_COLOR,
     height: 70,
     borderTopLeftRadius: 7,
     borderTopRightRadius: 7,
@@ -188,7 +186,7 @@ const styles = StyleSheet.create({
   },
   componentCircle: {
     borderRadius: 30,
-    backgroundColor: 'white',
+    backgroundColor: PRIMARY_COLOR,
     position: 'absolute',
     top: -17,
     left: -1,

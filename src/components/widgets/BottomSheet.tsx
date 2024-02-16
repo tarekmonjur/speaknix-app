@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet } from "react-native";
+import {View, Text, StyleSheet} from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { SmallTickIcon, PlusIcon, CrossIcon } from '../icons.tsx';
+import {SmallTickIcon, PlusIcon, CrossIcon} from '../icons.tsx';
 
 interface BottomSheetProps {
   bottomSheetRef: React.RefObject<RBSheet>;
@@ -8,8 +8,10 @@ interface BottomSheetProps {
   // children?: ReactNode;
 }
 
-const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef, height = 500 }) => {
-
+const BottomSheet: React.FC<BottomSheetProps> = ({
+  bottomSheetRef,
+  height = 500,
+}) => {
   return (
     <RBSheet
       ref={bottomSheetRef}
@@ -20,16 +22,15 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef, height = 500 
           backgroundColor: 'transparent',
         },
         draggableIcon: {
-          backgroundColor: '#6B83EF'
+          backgroundColor: '#6B83EF',
         },
         container: {
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
           backgroundColor: '#6B83EF',
           height,
-        }
-      }}
-    >
+        },
+      }}>
       <View style={styles.mainView}>
         {/* Your X button component goes here */}
         <View style={styles.xButton}>
@@ -97,15 +98,12 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ bottomSheetRef, height = 500 
             <PlusIcon />
           </View>
         </View>
-
       </View>
     </RBSheet>
   );
 };
 
-
-
-const styles= StyleSheet.create({
+const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     position: 'relative',
@@ -144,7 +142,7 @@ const styles= StyleSheet.create({
   },
   title: {
     color: 'white',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
 });
 
