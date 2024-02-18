@@ -19,6 +19,7 @@ import Animated, {
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NAV_COLOR, PRIMARY_COLOR, PRIMARY_BG_COLOR} from './../../types';
+import {PRIMARY_COLOR, SECONDARY_COLOR} from '../colors';
 
 // const Tab = createBottomTabNavigator();
 const AnimatedSvg = Animated.createAnimatedComponent(Svg);
@@ -66,7 +67,7 @@ const AnimatedTabBar = ({
   });
 
   return (
-    <View style={{backgroundColor: PRIMARY_BG_COLOR}}>
+    <View style={{backgroundColor: PRIMARY_COLOR}}>
       <View style={[styles.tabBar, {paddingBottom: bottom}]}>
         <AnimatedSvg
           style={[styles.activeBackground, animatedStyles]}
@@ -76,7 +77,7 @@ const AnimatedTabBar = ({
           fill="none">
           <Path
             d="M98 0.823374C70.359 2.73466 79 37.9998 47.2353 37.9998C15.4705 37.9998 22.6154 0.823374 0 0.823374C14 0.823388 17.9033 0.823518 40.5 0.823518C63.0967 0.823518 74 0.823374 98 0.823374Z"
-            fill={PRIMARY_BG_COLOR}
+            fill={PRIMARY_COLOR}
           />
         </AnimatedSvg>
 
@@ -164,7 +165,7 @@ const TabBarComponent = ({
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: NAV_COLOR,
+    backgroundColor: SECONDARY_COLOR,
     height: 70,
     borderTopLeftRadius: 7,
     borderTopRightRadius: 7,
