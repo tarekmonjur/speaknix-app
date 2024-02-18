@@ -1,6 +1,3 @@
-import {View, Text, StyleSheet} from 'react-native';
-import RBSheet from 'react-native-raw-bottom-sheet';
-import {SmallTickIcon, PlusIcon, CrossIcon} from '../icons.tsx';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import RBSheet from 'react-native-raw-bottom-sheet';

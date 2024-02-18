@@ -16,7 +16,7 @@ import {
 } from '../../src/components/icons';
 import BottomSheet from '../../src/components/widgets/BottomSheet';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { PRIMARY_BTN_COLOR } from '../components/colors';
+import { DARK_BG_COLOR, LINK_COLOR } from '../types';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -181,7 +181,7 @@ const HomeScreen = (): React.JSX.Element => {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor: '#100b36',
+    backgroundColor: DARK_BG_COLOR,
     padding: 10,
     justifyContent: 'center',
     alignItems: 'center',
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     padding: 10,
     fontSize: 15,
     borderWidth: 1,
-    borderColor: PRIMARY_BTN_COLOR,
+    borderColor: LINK_COLOR,
     borderRadius: 5,
     width: '100%',
     marginBottom: 15,

@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, Text, StyleSheet} from 'react-native';
-import {PRIMARY_COLOR} from '../components/colors';
+import { DARK_BG_COLOR } from '../types';
 import {ProfileAvatarIcon, MusicListIcon} from '../components/icons';
 
 const ProfileScreen = () => {
@@ -72,7 +72,7 @@ const ProfileScreen = () => {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor: PRIMARY_COLOR,
+    backgroundColor: DARK_BG_COLOR,
     padding: 20,
     paddingTop: 50,
     paddingBottom: 50,

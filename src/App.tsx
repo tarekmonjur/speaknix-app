@@ -8,7 +8,6 @@ import {
   VoiceWaveIcon,
   ProfileIcon,
 } from './components/icons.tsx';
-import AnimatedTabBar from './components/common/AnimatedTabBar.tsx';
 import LoginScreen from './screens/LoginScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
@@ -20,11 +19,11 @@ import AddVoiceScreen from './screens/AddVoiceScreen';
 const Tab = createBottomTabNavigator();
 
 function App(): React.JSX.Element {
-  return (
-    <>
-      <LoginScreen />
-    </>
-  );
+  // return (
+  //   <>
+  //     <LoginScreen />
+  //   </>
+  // );
 
   return (
     <>
@@ -87,7 +86,7 @@ function App(): React.JSX.Element {
   );
 }
 
-function DemoScreen({route, navigation, options}): React.JSX.Element {
+function DemoScreen({route, navigation, options}: any): React.JSX.Element {
   return (
     <View
       style={

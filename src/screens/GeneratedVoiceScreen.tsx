@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
-import {PRIMARY_COLOR, PRIMARY_BTN_COLOR} from '../components/colors';
+import { DARK_BG_COLOR, LINK_COLOR } from '../types';
 import { VoiceCircleIcon, ExpandIcon, DeleteIcon } from '../components/icons';
 
 const GeneratedVoice = (): React.JSX.Element => {
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   mainView: {
         flex: 1,
         padding: 10,
-        backgroundColor: PRIMARY_COLOR,
+        backgroundColor: DARK_BG_COLOR,
   },
   title: {
       marginTop: 60,
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
       justifyContent: 'space-between',
       marginTop: 8,
       marginBottom: 8,
-      backgroundColor: PRIMARY_BTN_COLOR,
+      backgroundColor: LINK_COLOR,
       padding: 10,
       borderRadius: 10,
   },

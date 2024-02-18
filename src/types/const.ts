@@ -2,6 +2,7 @@ export const NAV_COLOR = '#772179';
 export const PRIMARY_COLOR = '#FFFFFF';
 export const PRIMARY_BG_COLOR = '#0E0A30';
 export const SECONDARY_BG_COLOR = '#6B83EF';
+export const DARK_BG_COLOR = '#100b36';
 
 export const SECONDARY_INPUT_FIELD_BG = '#161A27';
 export const SECONDARY_INPUT_FIELD_COLOR = '#7D848D';
