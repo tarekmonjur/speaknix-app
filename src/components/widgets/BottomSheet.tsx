@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { SmallTickIcon, PlusIcon, CrossIcon } from '../icons.tsx';
-import { PRIMARY_BTN_COLOR } from '../colors';
+import {LINK_COLOR} from '../../types';
 
 interface BottomSheetProps {
   bottomSheetRef: React.RefObject<RBSheet>;
@@ -69,12 +69,12 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
           backgroundColor: 'transparent',
         },
         draggableIcon: {
-          backgroundColor: PRIMARY_BTN_COLOR,
+          backgroundColor: LINK_COLOR,
         },
         container: {
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
-          backgroundColor: PRIMARY_BTN_COLOR,
+          backgroundColor: LINK_COLOR,
           height,
         },
       }}>
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   pickerSelect: {
-    backgroundColor: PRIMARY_BTN_COLOR,
+    backgroundColor: LINK_COLOR,
     width: '100%',
     padding: 10,
     flexDirection: 'row',
