@@ -7,3 +7,8 @@ export const PRIMARY_COLOR: String = '#100b36';
  * TAB BAR COLOR AND CALLED SECONDARY COLOR
  **/
 export const SECONDARY_COLOR: String = '#772179';
+
+/**
+* BUTTONS AND BANNERS PRIMARY COLOR OF APP
+**/
+export const PRIMARY_BTN_COLOR: String = '#6B83EF';

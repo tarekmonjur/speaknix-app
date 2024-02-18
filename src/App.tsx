@@ -10,10 +10,12 @@ import {
 } from './components/icons.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar.tsx';
 import LoginScreen from './screens/LoginScreen.tsx';
+import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
-import ProfileScreen from './screens/ProfileScreen.tsx';
+import ProfileScreen from './screens/ProfileScreen';
 // import LoginScreen from './screens/LoginScreen.tsx';
-import GeneratedVoice from './screens/GeneratedVoice.tsx';
+import GeneratedVoiceScreen from './screens/GeneratedVoiceScreen';
+import AddVoiceScreen from './screens/AddVoiceScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -59,7 +61,7 @@ function App(): React.JSX.Element {
                 return <SpeakerIcon width={size} height={size} color={color} />;
               },
             })}
-            component={GeneratedVoice}
+            component={AddVoiceScreen}
           />
           <Tab.Screen
             name="Speech Synthesis"
@@ -68,7 +70,7 @@ function App(): React.JSX.Element {
                 <VoiceWaveIcon width={size} height={size} color={color} />
               ),
             })}
-            component={DemoScreen}
+            component={GeneratedVoiceScreen}
           />
           <Tab.Screen
             name="Profile"

@@ -1,17 +1,67 @@
 import {View, Text, StyleSheet} from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import {SmallTickIcon, PlusIcon, CrossIcon} from '../icons.tsx';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import RBSheet from 'react-native-raw-bottom-sheet';
+import { SmallTickIcon, PlusIcon, CrossIcon } from '../icons.tsx';
+import { PRIMARY_BTN_COLOR } from '../colors';
 
 interface BottomSheetProps {
   bottomSheetRef: React.RefObject<RBSheet>;
   height?: number;
+  title?: string;
+  options: any[];
+  setSelectedOption: (arg1: string) => void;
   // children?: ReactNode;
 }
 
 const BottomSheet: React.FC<BottomSheetProps> = ({
   bottomSheetRef,
+  title,
+  options,
   height = 500,
+  setSelectedOption,
 }) => {
+  const [bottomSheetOptions, setOptions] = useState<any[]>([...options]);
+
+  // CHANGE THE OPTION WHEN CLICKS ON OTHER OPTION..
+  const handleSelectOption = (id: number) => {
+    setOptions(prevOptions =>
+      prevOptions.map(option =>
+        option.id === id
+          ? { ...option, isSelected: true }
+          : { ...option, isSelected: false },
+      ),
+    );
+
+    const findOption = bottomSheetOptions.find(option => option.id === id);
+    setSelectedOption(findOption?.title);
+  };
+
+  // LIST OF ITEMS RENDERER..
+  const renderItems = (items: any[]) => {
+    return (
+      items?.length &&
+      items.map((item, index) => {
+        return (
+          <TouchableOpacity
+            key={index}
+            style={styles.pickerSelect}
+            onPress={() => handleSelectOption(item?.id)}>
+            <View style={styles.leftContainer}>
+              <Text style={styles.title}>{item.title}</Text>
+            </View>
+
+            <View style={styles.rightContainer}>
+              {item?.isSelected ? <SmallTickIcon /> : <PlusIcon />}
+            </View>
+          </TouchableOpacity>
+        );
+      })
+    );
+  };
+
   return (
     <RBSheet
       ref={bottomSheetRef}
@@ -22,86 +72,33 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
           backgroundColor: 'transparent',
         },
         draggableIcon: {
-          backgroundColor: '#6B83EF',
+          backgroundColor: PRIMARY_BTN_COLOR,
         },
         container: {
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
-          backgroundColor: '#6B83EF',
+          backgroundColor: PRIMARY_BTN_COLOR,
           height,
         },
       }}>
-      <View style={styles.mainView}>
+      <ScrollView style={styles.mainView}>
         {/* Your X button component goes here */}
-        <View style={styles.xButton}>
+        <TouchableOpacity
+          style={styles.xButton}
+          onPress={() => {
+            bottomSheetRef?.current?.close();
+          }}>
           <CrossIcon />
-        </View>
+        </TouchableOpacity>
 
-        <Text style={styles.mainText}>Select Voice</Text>
+        {title && <Text style={styles.mainText}>{title}</Text>}
 
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.title}>Emual</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <SmallTickIcon />
-          </View>
-        </View>
-
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.title}>Zara</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <PlusIcon />
-          </View>
-        </View>
-
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.title}>Razsti</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <PlusIcon />
-          </View>
-        </View>
-
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.title}>Razsti</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <PlusIcon />
-          </View>
-        </View>
-
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.title}>Razsti</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <PlusIcon />
-          </View>
-        </View>
-
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.title}>Razsti</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <PlusIcon />
-          </View>
-        </View>
-      </View>
+        {renderItems(bottomSheetOptions)}
+      </ScrollView>
     </RBSheet>
   );
 };
+
 
 const styles = StyleSheet.create({
   mainView: {
@@ -123,7 +120,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   pickerSelect: {
-    backgroundColor: '#6B83EF',
+    backgroundColor: PRIMARY_BTN_COLOR,
     width: '100%',
     padding: 10,
     flexDirection: 'row',
@@ -141,7 +138,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   title: {
-    color: 'white',
+    color: '#fff',
     fontWeight: 'bold',
   },
 });

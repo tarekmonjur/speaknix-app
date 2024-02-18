@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
-  musicListViewWrapper: { flex: 4 },
+  musicListViewWrapper: {flex: 4},
   musicListView: {
     flexDirection: 'row',
     gap: 15,
