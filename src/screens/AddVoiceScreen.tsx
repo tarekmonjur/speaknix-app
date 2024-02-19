@@ -1,11 +1,26 @@
 import React from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
-import {LINK_COLOR, DARK_BG_COLOR, NAV_COLOR} from '../types';
-import {UserVoiceIcon} from '../components/icons';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { LINK_COLOR, NAV_COLOR, RootStackParamList } from '../types';
+import { UserVoiceIcon } from '../components/icons';
+import GradientView from '../components/common/GradientView';
+import { NavigationProp, RouteProp } from '@react-navigation/native';
 
-const AddVoiceScreen = (): React.JSX.Element => {
+type AddVoiceScreenRouteProp = RouteProp<RootStackParamList, 'VoiceLab'>;
+type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLab'>;
+
+interface AddVoiceScreenProps {
+  route: AddVoiceScreenRouteProp;
+  navigation: AddVoiceScreenNavigationProp;
+}
+
+const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JSX.Element => {
+  // NAVIGATE FUNCTION..
+  const navigateToScreen = () => {
+    navigation.navigate('VoiceLibrary');
+  };
+
   return (
-    <View style={styles.mainView}>
+    <GradientView>
       <Text style={[styles.textWhite, styles.title]}>
         Type of Voice to Create
       </Text>
@@ -23,31 +38,26 @@ const AddVoiceScreen = (): React.JSX.Element => {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.genVoiceView, styles.secondaryBg]}>
+      <TouchableOpacity
+        onPress={navigateToScreen}
+        style={[styles.genVoiceView, styles.secondaryBg]}>
         <View style={styles.genVoiceFlexView}>
           <UserVoiceIcon />
 
-          <Text style={[styles.genVoiceTitleText, {color: 'white'}]}>
-            Voice Design
+          <Text style={[styles.genVoiceTitleText, { color: 'white' }]}>
+            Voice Library
           </Text>
         </View>
 
-        <Text style={[styles.genVoiceContentText, {color: 'white'}]}>
-          Design entirely new voices by adjusting their parameters. Every voice
-          you create is randomly.
+        <Text style={[styles.genVoiceContentText, { color: 'white' }]}>
+          Add a voice from our community.
         </Text>
       </TouchableOpacity>
-    </View>
+    </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
-  mainView: {
-    flex: 1,
-    paddingTop: 60,
-    padding: 10,
-    backgroundColor: DARK_BG_COLOR,
-  },
   textWhite: {
     color: 'white',
   },

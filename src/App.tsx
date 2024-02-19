@@ -1,7 +1,8 @@
 import React from 'react';
-import {StatusBar, Text, View} from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { StatusBar, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
 import {
   HomeIcon,
   SpeakerIcon,
@@ -12,81 +13,100 @@ import LoginScreen from './screens/LoginScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
 import ProfileScreen from './screens/ProfileScreen';
-// import LoginScreen from './screens/LoginScreen.tsx';
 import GeneratedVoiceScreen from './screens/GeneratedVoiceScreen';
 import AddVoiceScreen from './screens/AddVoiceScreen';
+import VoiceLibraryScreen from './screens/stacks/VoiceLibraryScreen';
 
+const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-function App(): React.JSX.Element {
-  // return (
-  //   <>
-  //     <LoginScreen />
-  //   </>
-  // );
 
+const TabNavigator = (): React.JSX.Element => {
+  return (
+    <Tab.Navigator
+      tabBar={props => <AnimatedTabBar {...props} />}
+      screenOptions={() => ({
+        // tabBarActiveTintColor: 'tomato',
+        // tabBarInactiveTintColor: 'white',
+        style: {
+          backgroundColor: 'black',
+        },
+        tabBarStyle: { position: 'absolute' },
+        headerShown: false,
+        // headerStyle: {
+        //   display: 'none'
+        // },
+        // headerTintColor: 'white',
+      })}>
+      <Tab.Screen
+        name="Home"
+        options={({ route }) => ({
+          tabBarIcon: ({ color, size }) => (
+            <HomeIcon width={size} height={size} color={color} />
+          ),
+        })}
+        component={HomeScreen}
+      />
+      <Tab.Screen
+        name="VoiceLab"
+        options={({ route }) => ({
+          tabBarIcon: ({ color, size }) => {
+            return <SpeakerIcon width={size} height={size} color={color} />;
+          },
+        })}
+        component={AddVoiceScreen}
+      />
+      <Tab.Screen
+        name="Speech Synthesis"
+        options={({ route }) => ({
+          tabBarIcon: ({ color, size }) => (
+            <VoiceWaveIcon width={size} height={size} color={color} />
+          ),
+        })}
+        component={GeneratedVoiceScreen}
+      />
+      <Tab.Screen
+        name="Profile"
+        options={({ route }) => ({
+          tabBarIcon: ({ color, size }) => (
+            <ProfileIcon width={size} height={size} color={color} />
+          ),
+        })}
+        component={ProfileScreen}
+      />
+    </Tab.Navigator>
+  );
+};
+
+
+const App = (): React.JSX.Element => {
   return (
     <>
       <StatusBar barStyle="light-content" />
       <NavigationContainer>
-        <Tab.Navigator
-          tabBar={props => <AnimatedTabBar {...props} />}
-          screenOptions={() => ({
-            // tabBarActiveTintColor: 'tomato',
-            // tabBarInactiveTintColor: 'white',
-            style: {
-              backgroundColor: 'black',
-            },
-            tabBarStyle: {position: 'absolute'},
-            headerShown: false,
-            // headerStyle: {
-            //   display: 'none'
-            // },
-            // headerTintColor: 'white',
-          })}>
-          <Tab.Screen
+        <Stack.Navigator initialRouteName="Home">
+          <Stack.Screen
+            name="Login"
+            component={LoginScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
             name="Home"
-            options={({route}) => ({
-              tabBarIcon: ({color, size}) => (
-                <HomeIcon width={size} height={size} color={color} />
-              ),
-            })}
-            component={HomeScreen}
+            component={TabNavigator}
+            options={{ headerShown: false }}
           />
-          <Tab.Screen
-            name="Voice Lab"
-            options={({route}) => ({
-              tabBarIcon: ({color, size}) => {
-                return <SpeakerIcon width={size} height={size} color={color} />;
-              },
-            })}
-            component={AddVoiceScreen}
+          <Stack.Screen
+            name="VoiceLibrary"
+            component={VoiceLibraryScreen}
+            options={{ headerShown: false }}
           />
-          <Tab.Screen
-            name="Speech Synthesis"
-            options={({route}) => ({
-              tabBarIcon: ({color, size}) => (
-                <VoiceWaveIcon width={size} height={size} color={color} />
-              ),
-            })}
-            component={GeneratedVoiceScreen}
-          />
-          <Tab.Screen
-            name="Profile"
-            options={({route}) => ({
-              tabBarIcon: ({color, size}) => (
-                <ProfileIcon width={size} height={size} color={color} />
-              ),
-            })}
-            component={ProfileScreen}
-          />
-        </Tab.Navigator>
+        </Stack.Navigator>
       </NavigationContainer>
     </>
   );
 }
 
-function DemoScreen({route, navigation, options}: any): React.JSX.Element {
+function DemoScreen({ route, navigation, options }: any): React.JSX.Element {
   return (
     <View
       style={
@@ -98,7 +118,7 @@ function DemoScreen({route, navigation, options}: any): React.JSX.Element {
           alignItems: 'center',
         } as object
       }>
-      <Text style={{color: 'white'}}>
+      <Text style={{ color: 'white' }}>
         {route.name} screen content with be here....
       </Text>
     </View>

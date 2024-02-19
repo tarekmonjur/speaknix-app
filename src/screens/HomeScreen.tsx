@@ -16,7 +16,8 @@ import {
 } from '../../src/components/icons';
 import BottomSheet from '../../src/components/widgets/BottomSheet';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { DARK_BG_COLOR, LINK_COLOR } from '../types';
+import { LINK_COLOR } from '../types';
+import GradientView from '../components/common/GradientView';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -107,7 +108,7 @@ const HomeScreen = (): React.JSX.Element => {
   console.log("SELECTED LANG: ", selectedLang);
 
   return (
-    <View style={styles.mainView}>
+    <GradientView>
       <BottomSheet
         bottomSheetRef={voicesBottomSheetRef}
         title={"Select Voice"}
@@ -174,18 +175,11 @@ const HomeScreen = (): React.JSX.Element => {
           <DownloadIcon />
         </View>
       </View>
-    </View>
+    </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
-  mainView: {
-    flex: 1,
-    backgroundColor: DARK_BG_COLOR,
-    padding: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   title: {
     color: 'white',
     textAlign: 'center',
@@ -238,6 +232,7 @@ const styles = StyleSheet.create({
   // PLAYER..
   playerController: {
     flexDirection: 'row',
+    justifyContent: 'center',
   },
   iconWrapper: {
     marginHorizontal: 10,

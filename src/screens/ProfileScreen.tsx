@@ -1,83 +1,99 @@
 import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
-import { DARK_BG_COLOR } from '../types';
-import {ProfileAvatarIcon, MusicListIcon} from '../components/icons';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { ProfileAvatarIcon, MusicListIcon } from '../components/icons';
+import PremiumCard from '../components/common/PremiumCard';
+import GradientView from '../components/common/GradientView';
 
-const ProfileScreen = () => {
+const ProfileScreen = (): React.JSX.Element => {
   return (
-    <View style={styles.mainView}>
-      <Text style={[styles.textWhite, styles.mainText]}>Profile</Text>
+    <GradientView>
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.textWhite, styles.mainText]}>Profile</Text>
 
-      <View style={styles.profileContainer}>
-        <View>
-          <ProfileAvatarIcon />
-        </View>
-
-        <View>
-          <Text style={[styles.textWhite, styles.profileName]}>
-            Itunuoluwa Abidoye
-          </Text>
-          <Text style={[styles.textWhite, styles.profileEmail]}>
-            @Itunuoluwa
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.musicListViewWrapper}>
-        <View style={styles.musicListView}>
+        <View style={styles.profileContainer}>
           <View>
-            <MusicListIcon />
+            <ProfileAvatarIcon />
           </View>
 
           <View>
-            <Text style={[styles.textWhite]}>Saved Audio</Text>
+            <Text style={[styles.textWhite, styles.profileName]}>
+              Itunuoluwa Abidoye
+            </Text>
+            <Text style={[styles.textWhite, styles.profileEmail]}>
+              @Itunuoluwa
+            </Text>
           </View>
         </View>
 
-        <View style={styles.musicListView}>
-          <View>
-            <MusicListIcon />
+        <View style={styles.musicListViewWrapper}>
+          <View style={styles.musicListView}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <View>
+              <Text style={[styles.textWhite]}>Speech History</Text>
+            </View>
           </View>
 
-          <View>
-            <Text style={[styles.textWhite]}>Voice History</Text>
+          <View style={styles.musicListView}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <View>
+              <Text style={[styles.textWhite]}>Voice Lab</Text>
+            </View>
           </View>
+
+          <View style={styles.musicListView}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <View>
+              <Text style={[styles.textWhite]}>Voice Library</Text>
+            </View>
+          </View>
+
+          <View style={[styles.musicListView, styles.borderNull]}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <View>
+              <Text style={[styles.textWhite]}>Generated Voice</Text>
+            </View>
+          </View>
+
+          {/* THE PREMIUM CARD */}
+          <PremiumCard
+            title="Experience Premium!"
+            subtitle="Enjoy all voice effects and export files"
+            buttonText="Get Started"
+          />
+
+          <View style={[styles.musicListView, styles.borderNull]}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <View>
+              <Text style={[styles.textWhite]}>Terms of Service</Text>
+            </View>
+          </View>
+
+
         </View>
-
-        <View style={styles.musicListView}>
-          <View>
-            <MusicListIcon />
-          </View>
-
-          <View>
-            <Text style={[styles.textWhite]}>Voice Library</Text>
-          </View>
-        </View>
-
-        <View style={styles.musicListView}>
-          <View>
-            <MusicListIcon />
-          </View>
-
-          <View>
-            <Text style={[styles.textWhite]}>Saved Audio</Text>
-          </View>
-        </View>
-      </View>
-    </View>
+      </ScrollView>
+    </GradientView>
   );
 };
 
 // @ts-ignore
 const styles = StyleSheet.create({
-  mainView: {
-    flex: 1,
-    backgroundColor: DARK_BG_COLOR,
-    padding: 20,
-    paddingTop: 50,
-    paddingBottom: 50,
-    // paddingHorizontal: 20,
-    // paddingVertical: 20,
+  scrollView: {
+    paddingTop: 20,
   },
   textWhite: {
     color: 'white',
@@ -93,8 +109,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     justifyContent: 'left',
-    marginTop: 35,
+    marginTop: 30,
     marginLeft: 10,
+    marginBottom: 60,
   },
   profileName: {
     fontWeight: 'bold',
@@ -107,7 +124,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
-  musicListViewWrapper: {flex: 4},
+  musicListViewWrapper: { flex: 4 },
   musicListView: {
     flexDirection: 'row',
     gap: 15,
@@ -115,6 +132,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#1b1452',
     marginBottom: 20,
+  },
+
+  borderNull: {
+    borderBottomWidth: 0,
   },
 });
 

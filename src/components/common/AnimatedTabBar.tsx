@@ -27,7 +27,7 @@ const AnimatedTabBar = ({
   state: {index: activeIndex, routes},
   navigation,
   descriptors,
-}: BottomTabBarProps) => {
+}: BottomTabBarProps): React.JSX.Element => {
   const {bottom} = useSafeAreaInsets();
 
   // get information about the components position on the screen -----

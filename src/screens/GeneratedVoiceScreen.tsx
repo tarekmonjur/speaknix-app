@@ -1,11 +1,12 @@
 import React from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
-import { DARK_BG_COLOR, LINK_COLOR } from '../types';
+import { LINK_COLOR } from '../types';
 import { VoiceCircleIcon, ExpandIcon, DeleteIcon } from '../components/icons';
+import GradientView from '../components/common/GradientView';
 
 const GeneratedVoice = (): React.JSX.Element => {
   return (
-    <View style={styles.mainView}>
+    <GradientView>
       <Text style={[styles.textWhite, styles.title]}>Generated Voice</Text>
 
       <ScrollView>
@@ -54,19 +55,13 @@ const GeneratedVoice = (): React.JSX.Element => {
         </View>
       </ScrollView>
 
-    </View>
+    </GradientView>
   );
 };
 
 // @ts-ignore
 const styles = StyleSheet.create({
-  mainView: {
-        flex: 1,
-        padding: 10,
-        backgroundColor: DARK_BG_COLOR,
-  },
   title: {
-      marginTop: 60,
       fontSize: 26,
       fontWeight: 'bold',
       textAlign: 'center',
