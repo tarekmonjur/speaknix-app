@@ -10,7 +10,7 @@ interface PropsTypes {
     buttonPress?: () => void;
 };
 
-const PremiumCard = ({ title, subtitle, buttonText }: PropsTypes): React.JSX.Element => {
+const PremiumCard = ({ title, subtitle, buttonText, buttonPress }: PropsTypes): React.JSX.Element => {
     return (
         <BVLinearGradient
             start={{ x: 0, y: 0 }}
@@ -23,7 +23,7 @@ const PremiumCard = ({ title, subtitle, buttonText }: PropsTypes): React.JSX.Ele
                 {subtitle}
             </Text>
 
-            <TouchableOpacity style={styles.premiumCardButton}>
+            <TouchableOpacity style={styles.premiumCardButton} onPress={buttonPress}>
                 <Text style={styles.premiumCardButtonText}>{buttonText}</Text>
             </TouchableOpacity>
         </BVLinearGradient>

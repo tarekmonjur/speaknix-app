@@ -278,6 +278,28 @@ export const CrossIcon = ({
 };
 
 /**
+* CROSS BG ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const CrossBgIcon = ({ width = 28, height = 28, color = '#B7B6B6' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 28 28" fill="none">
+      <Path
+        d="M4.1005 23.8995C-1.36684 18.4322 -1.36684 9.56784 4.1005 4.1005C9.56784 -1.36684 18.4322 -1.36684 23.8995 4.1005C29.3668 9.56784 29.3668 18.4322 23.8995 23.8995C18.4322 29.3668 9.56784 29.3668 4.1005 23.8995Z"
+        fill={color}
+      />
+      <Path
+        d="M19 19L9 9M19 9L9 19"
+        stroke="#676767"
+        stroke-width="1.5"
+        stroke-linecap="square"
+      />
+    </Svg>
+  );
+};
+
+/**
  * PROFILE AVATAR ICON
  * @param param0 {width, height, color}
  * @returns
@@ -482,3 +504,25 @@ export const AddVoiceIcon = ({ width = 14, height = 14, color = 'white' }: IconP
     </Svg>
   );
 };
+
+
+/**
+* VOICE SMALL WAVE ICON
+* @param param0 {{ width: number, height: number, color: string }}
+* @returns 
+*/
+export const VoiceWaveSmallIcon = ({ width = 16, height = 16, color = '#6B83EF' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 16 16" fill="none">
+      <Path
+        d="M8 1V15M4.5 5.375V10.625M15 6.25V9.75M1 6.25V9.75M11.5 3.625V12.375"
+        stroke={color}
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+};
+
+

@@ -1,6 +1,13 @@
 export type RootStackParamList = {
-    VoiceLab: undefined
+    Login: undefined;
+    Main: undefined;
     VoiceLibrary: undefined;
-    Details: { itemId: number };
+    Package: undefined;
 };
-  
+
+export type MainTabParamList = {
+    Home: undefined;
+    VoiceLab: undefined;
+    SpeechSynthesis: undefined;
+    Profile: undefined;
+};

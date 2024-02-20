@@ -5,11 +5,14 @@ import { SECONDARY_DARK_BG_COLOR, DARK_BG_COLOR } from '../../types';
 
 interface PropsTypes {
     children?: ReactNode;
+    customStyles?: Object;
 };
 
-const GradientView = ({ children }: PropsTypes): React.JSX.Element => {
+const GradientView = ({ children, ...rest }: PropsTypes): React.JSX.Element => {
+    const { customStyles }: any = rest;
+
     return (
-        <BVLinearGradient colors={[SECONDARY_DARK_BG_COLOR, DARK_BG_COLOR]} style={styles.container}>
+        <BVLinearGradient colors={[SECONDARY_DARK_BG_COLOR, DARK_BG_COLOR]} style={[styles.container, customStyles]}>
             {children}
         </BVLinearGradient>
     );

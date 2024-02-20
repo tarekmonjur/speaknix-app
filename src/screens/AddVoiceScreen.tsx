@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { LINK_COLOR, NAV_COLOR, RootStackParamList } from '../types';
+import { LINK_COLOR, NAV_COLOR, RootStackParamList, MainTabParamList } from '../types';
 import { UserVoiceIcon } from '../components/icons';
 import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 
-type AddVoiceScreenRouteProp = RouteProp<RootStackParamList, 'VoiceLab'>;
-type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLab'>;
+type AddVoiceScreenRouteProp = RouteProp<MainTabParamList, 'VoiceLab'>;
+type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLibrary'>;
 
 interface AddVoiceScreenProps {
   route: AddVoiceScreenRouteProp;
@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 10,
+    marginTop: 30,
   },
   genVoiceView: {
     flexDirection: 'column',

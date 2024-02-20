@@ -9,6 +9,7 @@ import {
   VoiceWaveIcon,
   ProfileIcon,
 } from './components/icons.tsx';
+import { MainTabParamList, RootStackParamList } from './types';
 import LoginScreen from './screens/LoginScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
@@ -16,10 +17,11 @@ import ProfileScreen from './screens/ProfileScreen';
 import GeneratedVoiceScreen from './screens/GeneratedVoiceScreen';
 import AddVoiceScreen from './screens/AddVoiceScreen';
 import VoiceLibraryScreen from './screens/stacks/VoiceLibraryScreen';
+import PackageScreen from './screens/stacks/PackageScreen';
 
-const Stack = createStackNavigator();
-const Tab = createBottomTabNavigator();
 
+const Stack = createStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const TabNavigator = (): React.JSX.Element => {
   return (
@@ -57,7 +59,7 @@ const TabNavigator = (): React.JSX.Element => {
         component={AddVoiceScreen}
       />
       <Tab.Screen
-        name="Speech Synthesis"
+        name="SpeechSynthesis"
         options={({ route }) => ({
           tabBarIcon: ({ color, size }) => (
             <VoiceWaveIcon width={size} height={size} color={color} />
@@ -84,20 +86,25 @@ const App = (): React.JSX.Element => {
     <>
       <StatusBar barStyle="light-content" />
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="Home">
+        <Stack.Navigator initialRouteName="Main">
           <Stack.Screen
             name="Login"
             component={LoginScreen}
             options={{ headerShown: false }}
           />
           <Stack.Screen
-            name="Home"
+            name="Main"
             component={TabNavigator}
             options={{ headerShown: false }}
           />
           <Stack.Screen
             name="VoiceLibrary"
             component={VoiceLibraryScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Package"
+            component={PackageScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

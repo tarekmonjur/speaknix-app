@@ -3,8 +3,19 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { ProfileAvatarIcon, MusicListIcon } from '../components/icons';
 import PremiumCard from '../components/common/PremiumCard';
 import GradientView from '../components/common/GradientView';
+import { NavigationProp, RouteProp } from '@react-navigation/native';
+import { RootStackParamList, MainTabParamList } from '../types';
 
-const ProfileScreen = (): React.JSX.Element => {
+type ProfileScreenRouteProp = RouteProp<MainTabParamList, 'Profile'>;
+type ProfileScreenNavigationProp = NavigationProp<RootStackParamList, 'Package'>;
+
+interface ProfileScreenProps {
+  route: ProfileScreenRouteProp;
+  navigation: ProfileScreenNavigationProp;
+}
+
+const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
+
   return (
     <GradientView>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
@@ -71,6 +82,7 @@ const ProfileScreen = (): React.JSX.Element => {
             title="Experience Premium!"
             subtitle="Enjoy all voice effects and export files"
             buttonText="Get Started"
+            buttonPress={() => navigation.navigate('Package')}
           />
 
           <View style={[styles.musicListView, styles.borderNull]}>
