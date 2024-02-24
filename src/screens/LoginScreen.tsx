@@ -33,7 +33,7 @@ export default function LoginScreen({}) {
     loading: false,
   });
 
-  const handleChange = (a, b) => {};
+  const handleChange = (a: any, b: any): void => {};
 
   const handleLogin = async () => {};
 

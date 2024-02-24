@@ -11,68 +11,70 @@ interface PackageScreenProp extends StackScreenProps<RootStackParamList, 'Packag
 const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.Element => {
     return (
         <GradientView customStyles={styles.customView}>
-            <View>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.crossIcon}>
-                    <CrossBgIcon />
-                </TouchableOpacity>
+            <ScrollView showsVerticalScrollIndicator={false}>
+                <View>
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.crossIcon}>
+                        <CrossBgIcon />
+                    </TouchableOpacity>
 
-                <Image
-                    style={{ width: '100%', height: 100, }}
-                    source={require('../../../assets/bg2.png')}
-                />
-                <Image
-                    style={{ width: '100%', height: 100, }}
-                    source={require('../../../assets/bg2.png')}
-                />
-                <Image
-                    style={{ width: '100%', height: 200 }}
-                    source={require('../../../assets/bg1.png')}
-                />
-            </View>
+                    <Image
+                        style={{ width: '100%', height: 100, }}
+                        source={require('../../../assets/bg2.png')}
+                    />
+                    <Image
+                        style={{ width: '100%', height: 100, }}
+                        source={require('../../../assets/bg2.png')}
+                    />
+                    <Image
+                        style={{ width: '100%', height: 200 }}
+                        source={require('../../../assets/bg1.png')}
+                    />
+                </View>
 
 
-            <ScrollView style={styles.container} horizontal={true} showsHorizontalScrollIndicator={false}>
-                <PackageCard
-                    title="Basic"
-                    content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
-                    includes={[
-                        "All the benefits of the Starter Pack",
-                        "Monthly quota of 100,000 characters",
-                        "Craft up to 30 tailor-made voices",
-                        "Advanced Voice Cloning",
-                        "Pristine audio output at 96kbps"
-                    ]}
-                    trialText="Try 7 days free, then $20/month"
-                    buttonText="Get Started"
-                />
+                <ScrollView style={styles.container} horizontal={true} showsHorizontalScrollIndicator={false}>
+                    <PackageCard
+                        title="Basic"
+                        content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
+                        includes={[
+                            "All the benefits of the Starter Pack",
+                            "Monthly quota of 100,000 characters",
+                            "Craft up to 30 tailor-made voices",
+                            "Advanced Voice Cloning",
+                            "Pristine audio output at 96kbps"
+                        ]}
+                        trialText="Try 7 days free, then $20/month"
+                        buttonText="Get Started"
+                    />
 
-                <PackageCard
-                    title="Pro Plan"
-                    content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
-                    includes={[
-                        "All the benefits of the Starter Pack",
-                        "Monthly quota of 100,000 characters",
-                        "Craft up to 30 tailor-made voices",
-                        "Advanced Voice Cloning",
-                        "Pristine audio output at 96kbps"
-                    ]}
-                    trialText="Try 7 days free, then $20/month"
-                    buttonText="Get Started"
-                />
+                    <PackageCard
+                        title="Pro Plan"
+                        content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
+                        includes={[
+                            "All the benefits of the Starter Pack",
+                            "Monthly quota of 100,000 characters",
+                            "Craft up to 30 tailor-made voices",
+                            "Advanced Voice Cloning",
+                            "Pristine audio output at 96kbps"
+                        ]}
+                        trialText="Try 7 days free, then $20/month"
+                        buttonText="Get Started"
+                    />
 
-                <PackageCard
-                    title="Premium Plan"
-                    content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
-                    includes={[
-                        "All the benefits of the Starter Pack",
-                        "Monthly quota of 100,000 characters",
-                        "Craft up to 30 tailor-made voices",
-                        "Advanced Voice Cloning",
-                        "Pristine audio output at 96kbps"
-                    ]}
-                    trialText="Try 7 days free, then $20/month"
-                    buttonText="Get Started"
-                />
+                    <PackageCard
+                        title="Premium Plan"
+                        content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
+                        includes={[
+                            "All the benefits of the Starter Pack",
+                            "Monthly quota of 100,000 characters",
+                            "Craft up to 30 tailor-made voices",
+                            "Advanced Voice Cloning",
+                            "Pristine audio output at 96kbps"
+                        ]}
+                        trialText="Try 7 days free, then $20/month"
+                        buttonText="Get Started"
+                    />
+                </ScrollView>
             </ScrollView>
 
         </GradientView>

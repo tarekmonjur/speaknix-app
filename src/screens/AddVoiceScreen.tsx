@@ -6,7 +6,7 @@ import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 
 type AddVoiceScreenRouteProp = RouteProp<MainTabParamList, 'VoiceLab'>;
-type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLibrary'>;
+type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLibrary', 'VoiceLabAdd'>;
 
 interface AddVoiceScreenProps {
   route: AddVoiceScreenRouteProp;
@@ -15,8 +15,14 @@ interface AddVoiceScreenProps {
 
 const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JSX.Element => {
   // NAVIGATE FUNCTION..
-  const navigateToScreen = () => {
-    navigation.navigate('VoiceLibrary');
+  const navigateToScreen = (navigateTo: string) => {
+    if (navigateTo === 'VoiceLibrary') {
+      navigation.navigate('VoiceLibrary');
+    }
+
+    if (navigateTo === 'VoiceLabAdd') {
+      navigation.navigate('VoiceLabAdd');
+    }
   };
 
   return (
@@ -25,7 +31,10 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
         Type of Voice to Create
       </Text>
 
-      <TouchableOpacity style={styles.genVoiceView}>
+      <TouchableOpacity
+        onPress={() => navigateToScreen('VoiceLabAdd')}
+        style={styles.genVoiceView}
+      >
         <View style={styles.genVoiceFlexView}>
           <UserVoiceIcon />
 
@@ -39,7 +48,7 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={navigateToScreen}
+        onPress={() => navigateToScreen('VoiceLibrary')}
         style={[styles.genVoiceView, styles.secondaryBg]}>
         <View style={styles.genVoiceFlexView}>
           <UserVoiceIcon />
@@ -57,7 +66,7 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
   );
 };
 
-const styles = StyleSheet.create({
+const styles: any = StyleSheet.create({
   textWhite: {
     color: 'white',
   },
@@ -90,12 +99,12 @@ const styles = StyleSheet.create({
   genVoiceContentText: {
     fontSize: 14,
     color: 'white',
-    fontWeight: 300,
+    fontWeight: "300",
     padding: 10,
   },
   secondaryBg: {
     backgroundColor: NAV_COLOR,
-  },
+  }
 });
 
 export default AddVoiceScreen;

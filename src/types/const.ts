@@ -8,3 +8,7 @@ export const SECONDARY_DARK_BG_COLOR = '#150E48';
 export const SECONDARY_INPUT_FIELD_BG = '#161A27';
 export const SECONDARY_INPUT_FIELD_COLOR = '#7D848D';
 export const LINK_COLOR = '#6B83EF';
+
+export const MUTED_BTN_COLOR = '#161A27';
+export const AUDIO_PLAYER_BG = '#161A27';
+export const PRIMARY_DOWNLOAD_ICON_COLOR = '#6B83EF';

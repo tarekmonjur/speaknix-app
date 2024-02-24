@@ -526,3 +526,34 @@ export const VoiceWaveSmallIcon = ({ width = 16, height = 16, color = '#6B83EF' 
 };
 
 
+/**
+ * ADD VOICE ROUNDED ICON
+ * @param param0 
+ * @returns 
+ */
+export const AddVoiceRoundedIcon = ({ width = 25, height = 25, color = 'white' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 25 25" fill="none">
+      <Path
+        d="M6.75 12.5H18.25M12.5 6.75V18.25M24 12.5C24 18.8513 18.8513 24 12.5 24C6.14873 24 1 18.8513 1 12.5C1 6.14873 6.14873 1 12.5 1C18.8513 1 24 6.14873 24 12.5Z"
+        stroke={color}
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+}
+
+
+/**
+ * DOWN ARROW ICON
+ * @param param0 
+ * @returns 
+ */
+export const DownArrowIcon = ({ width = 12, height = 7, color = '#fff' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 12 7" fill="none">
+      <Path d="M1 1L6 6L11 1" stroke={color} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </Svg>
+  );
+};

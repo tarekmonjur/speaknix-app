@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableWithoutFeedback,
   Dimensions
 } from 'react-native';
@@ -16,8 +15,8 @@ import {
 } from '../../src/components/icons';
 import BottomSheet from '../../src/components/widgets/BottomSheet';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { LINK_COLOR } from '../types';
 import GradientView from '../components/common/GradientView';
+import TextArea from '../components/widgets/TextArea';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -153,14 +152,7 @@ const HomeScreen = (): React.JSX.Element => {
         </View>
       </TouchableWithoutFeedback>
 
-      <View style={styles.multilineTextFieldWrapper}>
-        <TextInput
-          multiline={true}
-          style={styles.multilineTextInput}
-          placeholder="Type your text here..."
-          placeholderTextColor="gray"
-        />
-      </View>
+     <TextArea />
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>
@@ -209,24 +201,6 @@ const styles = StyleSheet.create({
   pickerSelectText: {
     color: 'white',
     fontSize: 15,
-  },
-
-  multilineTextFieldWrapper: {
-    width: '100%',
-    marginBottom: 10,
-  },
-  multilineTextInput: {
-    backgroundColor: '#0c0730',
-    color: 'white',
-    padding: 10,
-    fontSize: 15,
-    borderWidth: 1,
-    borderColor: LINK_COLOR,
-    borderRadius: 5,
-    width: '100%',
-    marginBottom: 15,
-    height: 200,
-    paddingTop: 15,
   },
 
   // PLAYER..

@@ -3,7 +3,7 @@ import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-nati
 import GradientView from '../../components/common/GradientView';
 import { BackButtonIcon } from '../../components/icons';
 import { StackScreenProps } from '@react-navigation/stack';
-import { RootStackParamList, LINK_COLOR } from '../../types';
+import { RootStackParamList } from '../../types';
 import VoiceLibraryCard from '../../components/common/VoiceLibraryCard';
 
 interface VoiceLibraryScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLibrary'> { };
