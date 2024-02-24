@@ -4,7 +4,7 @@ interface IconProps {
   width?: number;
   height?: number;
   color?: string;
-};
+}
 
 /**
  * HOME ICON
@@ -27,7 +27,11 @@ export const HomeIcon = ({ width = 19, height = 19, color = '' }: IconProps) => 
  * @param param0 {width, height, color}
  * @returns
  */
-export const SpeakerIcon = ({ width = 19, height = 19, color = '' }: IconProps) => {
+export const SpeakerIcon = ({
+  width = 19,
+  height = 19,
+  color = '',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 19 20" fill="none">
       <Path
@@ -55,7 +59,11 @@ export const SpeakerIcon = ({ width = 19, height = 19, color = '' }: IconProps) 
  * @param param0 {width, height, color}
  * @returns
  */
-export const VoiceWaveIcon = ({ width = 19, height = 19, color = '' }: IconProps) => {
+export const VoiceWaveIcon = ({
+  width = 19,
+  height = 19,
+  color = '',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 19 18" fill="none">
       <Path
@@ -66,13 +74,16 @@ export const VoiceWaveIcon = ({ width = 19, height = 19, color = '' }: IconProps
   );
 };
 
-
 /**
  * PROFILE ICON
  * @param param0 {width, height, color}
  * @returns
  */
-export const ProfileIcon = ({ width = 19, height = 19, color = '' }: IconProps) => {
+export const ProfileIcon = ({
+  width = 19,
+  height = 19,
+  color = '',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 16 18" fill="none">
       <Path
@@ -88,7 +99,11 @@ export const ProfileIcon = ({ width = 19, height = 19, color = '' }: IconProps) 
  * @param param0 {width, height, color}
  * @returns
  */
-export const VoiceAssistanceIcon = ({ width = 19, height = 19, color = 'white' }: IconProps) => {
+export const VoiceAssistanceIcon = ({
+  width = 19,
+  height = 19,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 22 18" fill="none">
       <Path
@@ -107,7 +122,11 @@ export const VoiceAssistanceIcon = ({ width = 19, height = 19, color = 'white' }
  * @param param0 {width, height, color}
  * @returns
  */
-export const EnglishFlagIcon = ({ width = 25, height = 25, color = '' }: IconProps) => {
+export const EnglishFlagIcon = ({
+  width = 25,
+  height = 25,
+  color = '',
+}: IconProps) => {
   const svgXmlData = `
   <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <rect width="${width}" height="${height}" fill="url(#pattern0)"/>
@@ -123,13 +142,16 @@ export const EnglishFlagIcon = ({ width = 25, height = 25, color = '' }: IconPro
   return <SvgXml xml={svgXmlData} />;
 };
 
-
 /**
  * MUSIC PLAYERS PLAY ICON
  * @param param0 {width, height, color}
  * @returns
  */
-export const MusicPlayIcon = ({ width = 50, height = 50, color = "white" }: IconProps) => {
+export const MusicPlayIcon = ({
+  width = 50,
+  height = 50,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 50 50" fill="none">
       <Path
@@ -146,13 +168,16 @@ export const MusicPlayIcon = ({ width = 50, height = 50, color = "white" }: Icon
   );
 };
 
-
 /**
  * DOWNLOAD ICON
  * @param param0 {width, height, color}
  * @returns
  */
-export const DownloadIcon = ({ width = 22, height = 22, color = "white" }: IconProps) => {
+export const DownloadIcon = ({
+  width = 22,
+  height = 22,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 22 22" fill="none">
       <Path
@@ -167,18 +192,22 @@ export const DownloadIcon = ({ width = 22, height = 22, color = "white" }: IconP
   );
 };
 
-
 /**
  * MUSIC RECAP ICON
  * @param param0 {width, height, color}
  * @returns
  */
-export const MusicRecapIcon = ({ width = 20, height = 22, color = 'white' }: IconProps) => {
+export const MusicRecapIcon = ({
+  width = 20,
+  height = 22,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 20 15" fill="none">
       <Path
         d="M4.05756 11.5126L6.91446 8.73001C6.9834 8.66303 7.0391 8.58245 7.07839 8.49286C7.11767 8.40327 7.13976 8.30644 7.14341 8.20789C7.14705 8.10934 7.13218 8.01099 7.09963 7.91848C7.06708 7.82596 7.0175 7.74109 6.95371 7.66869C6.88992 7.5963 6.81318 7.53781 6.72787 7.49656C6.64256 7.45531 6.55034 7.43211 6.45649 7.42828C6.36264 7.42446 6.26899 7.44008 6.18089 7.47426C6.09278 7.50844 6.01196 7.5605 5.94302 7.62748L4.28621 9.24723V4.49967C4.27768 4.11207 4.34243 3.72655 4.47671 3.3654C4.61099 3.00425 4.81214 2.67464 5.06851 2.39565C5.32489 2.11666 5.6314 1.89382 5.97031 1.74003C6.30923 1.58624 6.67383 1.50454 7.043 1.49967H13.9779C14.1638 1.49416 14.3404 1.41274 14.47 1.27272C14.5996 1.1327 14.6722 0.945107 14.6722 0.74982C14.6722 0.554533 14.5996 0.366944 14.47 0.226921C14.3404 0.0868975 14.1638 0.00547928 13.9779 -3.05176e-05H7.043C6.48625 0.00478608 5.9359 0.125228 5.42366 0.354357C4.91142 0.583486 4.44741 0.916774 4.05836 1.33502C3.66932 1.75327 3.36292 2.24822 3.15681 2.79135C2.95071 3.33449 2.84898 3.91507 2.85747 4.49967V9.27769L1.20067 7.62748C1.06144 7.49205 0.876673 7.42024 0.687025 7.42786C0.497376 7.43548 0.318377 7.52189 0.189404 7.6681C0.0604309 7.8143 -0.00795051 8.00832 -0.000697366 8.20747C0.00655577 8.40661 0.0888494 8.59458 0.22808 8.73001L3.08498 11.5126C3.12056 11.5414 3.15865 11.5666 3.19873 11.5879C3.23025 11.6132 3.26374 11.6358 3.29883 11.6554C3.47066 11.7283 3.66278 11.7283 3.83461 11.6554C3.86971 11.6358 3.90319 11.6132 3.93471 11.5879C3.97794 11.5671 4.0191 11.5419 4.05756 11.5126ZM19.7702 6.69756L16.9133 3.91496C16.8413 3.86834 16.7698 3.82075 16.6989 3.77222C16.5718 3.73403 16.438 3.72704 16.308 3.75179C16.1779 3.77654 16.055 3.83237 15.9487 3.91496L13.0918 6.69756C13.0229 6.76454 12.9672 6.84513 12.9279 6.93471C12.8886 7.0243 12.8665 7.12113 12.8629 7.21968C12.8555 7.41872 12.9237 7.61267 13.0526 7.75888C13.1163 7.83127 13.1931 7.88976 13.2784 7.93101C13.3637 7.97226 13.4559 7.99546 13.5498 7.99929C13.7393 8.00702 13.924 7.93536 14.0633 7.80009L15.7127 6.18751V10.6872C15.701 11.4434 15.4043 12.1638 14.8877 12.6906C14.371 13.2175 13.6765 13.5078 12.9564 13.4979H6.02151C5.92604 13.4951 5.83099 13.5124 5.742 13.5488C5.65301 13.5852 5.57187 13.64 5.50339 13.7099C5.43491 13.7798 5.38048 13.8634 5.34331 13.9558C5.30613 14.0482 5.28698 14.1474 5.28698 14.2477C5.28698 14.348 5.30613 14.4473 5.34331 14.5397C5.38048 14.6321 5.43491 14.7157 5.50339 14.7856C5.57187 14.8555 5.65301 14.9103 5.742 14.9467C5.83099 14.9831 5.92604 15.0004 6.02151 14.9976H12.9564C14.0544 15.007 15.1112 14.5593 15.8956 13.7525C16.68 12.9457 17.1282 11.8455 17.142 10.6926V6.19467L18.7988 7.80726C18.938 7.94253 19.1227 8.01419 19.3123 8.00646C19.5018 7.99873 19.6806 7.91225 19.8095 7.76605C19.9383 7.61984 20.0065 7.42589 19.9992 7.22685C19.9918 7.02782 19.9095 6.84 19.7702 6.70473V6.69756Z"
-        fill={color} />
+        fill={color}
+      />
     </Svg>
   );
 };
@@ -188,12 +217,19 @@ export const MusicRecapIcon = ({ width = 20, height = 22, color = 'white' }: Ico
  * @param param0 {width, height, color}
  * @returns
  */
-export const SmallTickIcon = ({ width = 16, height = 12, color = 'white' }: IconProps) => {
+export const SmallTickIcon = ({
+  width = 16,
+  height = 12,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 16 12" fill="none">
-      <Path fill-rule="evenodd" clip-rule="evenodd"
+      <Path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
         d="M14.7263 0.536682C14.3697 0.536682 14.0512 0.676789 13.822 0.906056L5.81039 8.93038L2.89361 6.00087C2.66434 5.7716 2.34592 5.63149 1.98928 5.63149C1.28874 5.63149 0.715576 6.20466 0.715576 6.9052C0.715576 7.26183 0.855683 7.58026 1.08495 7.80952L4.90606 11.6306C5.13532 11.8599 5.45375 12 5.81039 12C6.16702 12 6.48545 11.8599 6.71472 11.6306L15.6306 2.71471C15.8599 2.48545 16 2.16702 16 1.81038C16 1.10985 15.4268 0.536682 14.7263 0.536682Z"
-        fill={color} />
+        fill={color}
+      />
     </Svg>
   );
 };
@@ -203,12 +239,17 @@ export const SmallTickIcon = ({ width = 16, height = 12, color = 'white' }: Icon
  * @param param0 {width, height, color}
  * @returns
  */
-export const PlusIcon = ({ width = 22, height = 22, color = 'white' }: IconProps) => {
+export const PlusIcon = ({
+  width = 22,
+  height = 22,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 22 22" fill="none">
       <Path
         d="M16.6407 9.63416H11.3857V4.37916C11.3857 4.14687 11.2934 3.9241 11.1291 3.75985C10.9649 3.5956 10.7421 3.50333 10.5098 3.50333C10.2776 3.50333 10.0548 3.5956 9.89053 3.75985C9.72628 3.9241 9.63401 4.14687 9.63401 4.37916V9.63416H4.37901C4.14672 9.63416 3.92395 9.72644 3.7597 9.89069C3.59545 10.0549 3.50317 10.2777 3.50317 10.51C3.50317 10.7423 3.59545 10.9651 3.7597 11.1293C3.92395 11.2936 4.14672 11.3858 4.37901 11.3858H9.63401V16.6408C9.63401 16.8731 9.72628 17.0959 9.89053 17.2601C10.0548 17.4244 10.2776 17.5167 10.5098 17.5167C10.7421 17.5167 10.9649 17.4244 11.1291 17.2601C11.2934 17.0959 11.3857 16.8731 11.3857 16.6408V11.3858H16.6407C16.873 11.3858 17.0957 11.2936 17.26 11.1293C17.4242 10.9651 17.5165 10.7423 17.5165 10.51C17.5165 10.2777 17.4242 10.0549 17.26 9.89069C17.0957 9.72644 16.873 9.63416 16.6407 9.63416Z"
-        fill={color} />
+        fill={color}
+      />
     </Svg>
   );
 };
@@ -218,10 +259,323 @@ export const PlusIcon = ({ width = 22, height = 22, color = 'white' }: IconProps
  * @param param0 {width, height, color}
  * @returns
  */
-export const CrossIcon = ({ width = 18, height = 18, color = 'white' }: IconProps) => {
+export const CrossIcon = ({
+  width = 18,
+  height = 18,
+  color = 'white',
+}: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 18 18" fill="none">
-      <Path d="M1 1L17 17M17 1L1 17" stroke={color} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <Path
+        d="M1 1L17 17M17 1L1 17"
+        stroke={color}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+};
+
+/**
+ * CROSS ROUNDED ICON
+ * @param param0 {width, height, color}
+ * @returns
+ */
+export const CrossRoundedIcon = ({
+  width = 26,
+  height = 27,
+  color = '#979797',
+}: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 26 27" fill="none">
+      <Path 
+        d="M17.5275 17.6658L8.88752 9.02583M17.5275 9.02583L8.88752 17.6658M4.72224 21.8311C0.0359468 17.1448 0.0359468 9.54683 4.72224 4.86054C9.40853 0.174253 17.0065 0.174253 21.6928 4.86054C26.3791 9.54683 26.3791 17.1448 21.6928 21.8311C17.0065 26.5174 9.40853 26.5174 4.72224 21.8311Z" 
+        stroke={color}
+        stroke-width="1.5" 
+        stroke-linecap="square" 
+      />
+    </Svg>
+  );
+};
+
+/**
+* CROSS BG ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const CrossBgIcon = ({ width = 28, height = 28, color = '#B7B6B6' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 28 28" fill="none">
+      <Path
+        d="M4.1005 23.8995C-1.36684 18.4322 -1.36684 9.56784 4.1005 4.1005C9.56784 -1.36684 18.4322 -1.36684 23.8995 4.1005C29.3668 9.56784 29.3668 18.4322 23.8995 23.8995C18.4322 29.3668 9.56784 29.3668 4.1005 23.8995Z"
+        fill={color}
+      />
+      <Path
+        d="M19 19L9 9M19 9L9 19"
+        stroke="#676767"
+        stroke-width="1.5"
+        stroke-linecap="square"
+      />
+    </Svg>
+  );
+};
+
+/**
+ * PROFILE AVATAR ICON
+ * @param param0 {width, height, color}
+ * @returns
+ */
+export const ProfileAvatarIcon = ({
+  width = 34,
+  height = 41,
+  color = 'white',
+}: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 34 41" fill="none">
+      <Path d="M16.9942 26.7996C8.33649 26.7996 0.941406 28.1646 0.941406 33.6246C0.941406 39.0866 8.29033 40.4998 16.9942 40.4998C25.6519 40.4998 33.047 39.1368 33.047 33.6748C33.047 28.2128 25.7001 26.7996 16.9942 26.7996Z" fill={color} />
+      <Path opacity="0.4" d="M16.9942 21.5993C22.8919 21.5993 27.6172 16.872 27.6172 10.9764C27.6172 5.08083 22.8919 0.353516 16.9942 0.353516C11.0987 0.353516 6.37134 5.08083 6.37134 10.9764C6.37134 16.872 11.0987 21.5993 16.9942 21.5993Z" fill={color} />
+    </Svg>
+  );
+}
+
+
+/**
+ * CROSS ICON
+ * @param param0 {width, height, color}
+ * @returns
+ */
+export const MusicListIcon = ({
+  width = 20,
+  height = 19,
+  color = '#6B83EF',
+}: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 20 19" fill="none">
+      <Path
+        d="M14.5 14.149V6.33331C14.4992 5.08892 14.9507 3.88443 15.7745 2.93375C16.5983 1.98307 17.7411 1.34768 19 1.14028M1 4.50878H10M1 8.01752H10M1 1H10M10.9 17.6667C12.8882 17.6667 14.5 16.0958 14.5 14.1579C14.5 12.2201 12.8882 10.6491 10.9 10.6491C8.91181 10.6491 7.3 12.2201 7.3 14.1579C7.3 16.0958 8.91181 17.6667 10.9 17.6667Z"
+        stroke={color}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+};
+
+/**
+ * VOICE CIRCLE ICON
+ * @param param0 {width, height, color}
+ * @returns
+ */
+export const VoiceCircleIcon = ({
+  width = 24,
+  height = 24,
+  color = 'white',
+}: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+        fill={color}
+      />
+      <Path
+        d="M6 14.8901C5.59 14.8901 5.25 14.5501 5.25 14.1401V9.8501C5.25 9.4401 5.59 9.1001 6 9.1001C6.41 9.1001 6.75 9.4401 6.75 9.8501V14.1401C6.75 14.5601 6.41 14.8901 6 14.8901Z"
+        fill="black"
+      />
+      <Path
+        d="M9 16.3202C8.59 16.3202 8.25 15.9802 8.25 15.5702V8.43018C8.25 8.02018 8.59 7.68018 9 7.68018C9.41 7.68018 9.75 8.02018 9.75 8.43018V15.5702C9.75 15.9902 9.41 16.3202 9 16.3202Z"
+        fill="black"
+      />
+      <Path
+        d="M12 17.75C11.59 17.75 11.25 17.41 11.25 17V7C11.25 6.59 11.59 6.25 12 6.25C12.41 6.25 12.75 6.59 12.75 7V17C12.75 17.41 12.41 17.75 12 17.75Z"
+        fill="black"
+      />
+      <Path
+        d="M15 16.3202C14.59 16.3202 14.25 15.9802 14.25 15.5702V8.43018C14.25 8.02018 14.59 7.68018 15 7.68018C15.41 7.68018 15.75 8.02018 15.75 8.43018V15.5702C15.75 15.9902 15.41 16.3202 15 16.3202Z"
+        fill="black"
+      />
+      <Path
+        d="M18 14.8901C17.59 14.8901 17.25 14.5501 17.25 14.1401V9.8501C17.25 9.4401 17.59 9.1001 18 9.1001C18.41 9.1001 18.75 9.4401 18.75 9.8501V14.1401C18.75 14.5601 18.41 14.8901 18 14.8901Z"
+        fill="black"
+      />
+    </Svg>
+  );
+};
+
+/**
+* EXPAND ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const ExpandIcon = ({ width = 0, height = 0, color = '' }: IconProps) => {
+  return (
+    <Svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <Path d="M7.46429 4.21429C7.74043 4.21429 7.96429 3.99043 7.96429 3.71429C7.96429 3.43814 7.74043 3.21429 7.46429 3.21429V4.21429ZM12.7857 8.53571C12.7857 8.25957 12.5619 8.03571 12.2857 8.03571C12.0096 8.03571 11.7857 8.25957 11.7857 8.53571H12.7857ZM7.64645 7.64645C7.45119 7.84171 7.45118 8.1583 7.64645 8.35356C7.84171 8.54882 8.15829 8.54882 8.35355 8.35356L7.64645 7.64645ZM15.1721 1.53503C15.3674 1.33977 15.3674 1.02319 15.1721 0.827927C14.9769 0.632664 14.6603 0.632663 14.465 0.827925L15.1721 1.53503ZM10.1429 0C9.86672 0 9.64286 0.223858 9.64286 0.5C9.64286 0.776142 9.86672 1 10.1429 1V0ZM15.5 0.5H16C16 0.223858 15.7761 0 15.5 0V0.5ZM15 5.85714C15 6.13328 15.2239 6.35714 15.5 6.35714C15.7761 6.35714 16 6.13328 16 5.85714H15ZM7.46429 3.21429H2.10714V4.21429H7.46429V3.21429ZM2.10714 3.21429C0.943397 3.21429 0 4.15768 0 5.32143H1C1 4.70997 1.49568 4.21429 2.10714 4.21429V3.21429ZM0 5.32143V13.8929H1V5.32143H0ZM0 13.8929C0 15.0566 0.943391 16 2.10714 16V15C1.49569 15 1 14.5043 1 13.8929H0ZM2.10714 16H10.6786V15H2.10714V16ZM10.6786 16C11.8423 16 12.7857 15.0566 12.7857 13.8929H11.7857C11.7857 14.5043 11.29 15 10.6786 15V16ZM12.7857 13.8929V8.53571H11.7857V13.8929H12.7857ZM8.35355 8.35356L15.1721 1.53503L14.465 0.827925L7.64645 7.64645L8.35355 8.35356ZM10.1429 1H15.5V0H10.1429V1ZM15 0.5V5.85714H16V0.5H15Z" fill="white" />
+    </Svg>
+  );
+};
+
+/**
+* DELETE ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const DeleteIcon = ({ width = 16, height = 18, color = 'white' }: IconProps) => {
+  return (
+    <Svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+      <Path d="M1 4.5H15M2.75 7.125L4.23873 15.3131C4.39003 16.1452 5.11476 16.75 5.96051 16.75H10.0395C10.8852 16.75 11.61 16.1451 11.7613 15.3131L13.25 7.125M5.375 2.75C5.375 1.7835 6.1585 1 7.125 1H8.875C9.84153 1 10.625 1.7835 10.625 2.75V4.5H5.375V2.75Z" stroke={color} stroke-linecap="round" stroke-linejoin="round" />
+    </Svg>
+  );
+};
+
+/**
+* USER VOICE ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const UserVoiceIcon = ({ width = 26, height = 26, color = 'white' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 26 26" fill="none">
+      <Path
+        d="M0.166748 25.6667C0.166748 23.1913 1.15008 20.8173 2.90042 19.067C4.65076 17.3167 7.02473 16.3333 9.50008 16.3333C11.9754 16.3333 14.3494 17.3167 16.0997 19.067C17.8501 20.8173 18.8334 23.1913 18.8334 25.6667H0.166748ZM9.50008 15.1667C5.63258 15.1667 2.50008 12.0342 2.50008 8.16667C2.50008 4.29917 5.63258 1.16667 9.50008 1.16667C13.3676 1.16667 16.5001 4.29917 16.5001 8.16667C16.5001 12.0342 13.3676 15.1667 9.50008 15.1667ZM20.2871 3.71467C20.8698 5.12652 21.1687 6.63931 21.1667 8.16667C21.1687 9.69403 20.8698 11.2068 20.2871 12.6187L18.3306 11.1953C18.6644 10.2205 18.8344 9.19708 18.8334 8.16667C18.8347 7.13633 18.6652 6.1129 18.3317 5.13801L20.2871 3.71467ZM24.1394 0.914673C25.2573 3.16847 25.8372 5.65086 25.8334 8.16667C25.8334 10.7718 25.2232 13.2347 24.1394 15.4187L22.2202 14.0233C23.0663 12.187 23.503 10.1886 23.5001 8.16667C23.5001 6.07601 23.0416 4.09151 22.2202 2.31001L24.1394 0.914673Z"
+        fill={color}
+      />
+    </Svg>
+  );
+};
+
+
+/**
+* BACK BUTTON ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const BackButtonIcon = ({ width = 11, height = 18, color = 'white' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 11 18" fill="none">
+      <Path
+        d="M1.16607 8.42123L9.56608 0.239638C9.89407 -0.0798885 10.426 -0.0798886 10.754 0.239693C11.082 0.55922 11.082 1.07724 10.754 1.39676L2.94793 8.99985L10.754 16.6033C11.082 16.9228 11.082 17.4409 10.754 17.7604C10.59 17.9201 10.375 18 10.16 18C9.94503 18 9.73005 17.9201 9.56603 17.7603L1.16607 9.5783C1.00848 9.42487 0.920001 9.21677 0.920001 8.99979C0.920001 8.78281 1.00848 8.57467 1.16607 8.42123Z"
+        fill={color}
+      />
+    </Svg>
+  );
+};
+
+
+/**
+* AVATAR ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const AvatarIcon = ({ width = 13, height = 16, color = '#979797' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 13 16" fill="none">
+      <Path d="M6.5 6.5C8.01878 6.5 9.25 5.26878 9.25 3.75C9.25 2.23122 8.01878 1 6.5 1C4.98122 1 3.75 2.23122 3.75 3.75C3.75 5.26878 4.98122 6.5 6.5 6.5Z" stroke={color} />
+      <Path d="M12 11.6563C12 13.3649 12 14.75 6.5 14.75C1 14.75 1 13.3649 1 11.6563C1 9.94761 3.46243 8.5625 6.5 8.5625C9.53758 8.5625 12 9.94761 12 11.6563Z" stroke={color} />
+    </Svg>
+  );
+}
+
+
+/**
+* VOICE SMALL WAVE ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const VoiceSmallWaveIcon = ({ width = 15, height = 15, color = '#979797' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 15 15" fill="none">
+      <Path d="M6.62162 1V12.2432M3.81081 4.51351V8.72973M12.2432 5.21622V8.02703M1 5.21622V8.02703M9.43243 3.10811V9.43243M9.08108 12.5946L10.4865 14L14 10.4865" stroke={color} stroke-linecap="round" stroke-linejoin="round" />
+    </Svg>
+  );
+}
+
+
+/**
+* VOLUME ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const VolumeIcon = ({ width = 12, height = 10, color = '#6B83EF' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 12 10" fill="none">
+      <Path
+        d="M6.3413 9.4689V0.531504C6.3413 -0.0346241 6.01041 -0.170123 5.60641 0.229878L2.89178 2.91759H1.03861C0.763454 2.91857 0.499855 3.02723 0.305292 3.21986C0.110729 3.41249 0.000987985 3.67348 0 3.94591V6.0545C0.000987985 6.32692 0.110729 6.58791 0.305292 6.78054C0.499855 6.97318 0.763454 7.08183 1.03861 7.08281H2.89178L5.60641 9.77053C6.00948 10.1696 6.3413 10.035 6.3413 9.4689ZM8.65473 2.68372C9.27522 3.2981 9.62381 4.13136 9.62381 5.0002C9.62381 5.86904 9.27522 6.7023 8.65473 7.31669C8.55728 7.41317 8.4251 7.46738 8.28728 7.46738C8.14946 7.46738 8.01729 7.41317 7.91983 7.31669C7.82238 7.2202 7.76763 7.08933 7.76763 6.95288C7.76763 6.81643 7.82238 6.68556 7.91983 6.58907C8.34485 6.16718 8.58353 5.59562 8.58353 4.99974C8.58353 4.40386 8.34485 3.8323 7.91983 3.4104C7.87164 3.36263 7.83343 3.30592 7.80737 3.24352C7.78131 3.18112 7.76792 3.11425 7.76796 3.04673C7.76801 2.97921 7.78148 2.91236 7.80762 2.84999C7.83376 2.78763 7.87205 2.73097 7.9203 2.68325C7.96856 2.63554 8.02583 2.5977 8.08885 2.5719C8.15188 2.5461 8.21942 2.53285 8.28761 2.53289C8.35581 2.53293 8.42334 2.54627 8.48633 2.57215C8.54932 2.59803 8.60654 2.63594 8.65473 2.68372ZM10.3336 1.0206C10.8618 1.54287 11.2809 2.16314 11.5669 2.84592C11.8528 3.5287 12 4.26059 12 4.99974C12 5.73888 11.8528 6.47078 11.5669 7.15356C11.2809 7.83634 10.8618 8.4566 10.3336 8.97887C10.2854 9.02665 10.2281 9.06456 10.1652 9.09044C10.1022 9.11632 10.0346 9.12966 9.96644 9.1297C9.89825 9.12975 9.83071 9.11649 9.76768 9.09069C9.70466 9.06489 9.64739 9.02705 9.59913 8.97934C9.55088 8.93162 9.51259 8.87497 9.48645 8.8126C9.46031 8.75023 9.44684 8.68338 9.44679 8.61586C9.44675 8.54834 9.46014 8.48147 9.4862 8.41907C9.51225 8.35667 9.55047 8.29997 9.59866 8.25219C10.03 7.82516 10.3722 7.31818 10.6057 6.7602C10.8392 6.20221 10.9593 5.60417 10.9593 5.0002C10.9593 4.39624 10.8392 3.79819 10.6057 3.24021C10.3722 2.68223 10.03 2.17525 9.59866 1.74821C9.50121 1.65173 9.44646 1.52086 9.44646 1.38441C9.44646 1.24795 9.50121 1.11709 9.59866 1.0206C9.69612 0.924114 9.82829 0.869907 9.96611 0.869907C10.1039 0.869907 10.2361 0.924114 10.3336 1.0206Z"
+        fill={color}
+      />
+    </Svg>
+  );
+};
+
+
+/**
+* ADD VOICE ICON
+* @param param0 {width, height, color}
+* @returns
+*/
+export const AddVoiceIcon = ({ width = 14, height = 14, color = 'white' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 14 14" fill="none">
+      <Path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M7.7 9.1C7.7 9.4866 7.38661 9.8 7 9.8C6.61339 9.8 6.3 9.4866 6.3 9.1V7.7H4.9C4.5134 7.7 4.2 7.38661 4.2 7C4.2 6.61339 4.5134 6.3 4.9 6.3H6.3V4.9C6.3 4.51339 6.61339 4.2 7 4.2C7.38661 4.2 7.7 4.51339 7.7 4.9V6.3H9.1C9.48661 6.3 9.8 6.61339 9.8 7C9.8 7.38661 9.48661 7.7 9.1 7.7H7.7V9.1ZM0 7C0 10.866 3.134 14 7 14C10.866 14 14 10.866 14 7C14 3.13404 10.866 0 7 0C3.134 0 0 3.13404 0 7Z"
+        fill={color}
+      />
+    </Svg>
+  );
+};
+
+
+/**
+* VOICE SMALL WAVE ICON
+* @param param0 {{ width: number, height: number, color: string }}
+* @returns 
+*/
+export const VoiceWaveSmallIcon = ({ width = 16, height = 16, color = '#6B83EF' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 16 16" fill="none">
+      <Path
+        d="M8 1V15M4.5 5.375V10.625M15 6.25V9.75M1 6.25V9.75M11.5 3.625V12.375"
+        stroke={color}
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+};
+
+
+/**
+ * ADD VOICE ROUNDED ICON
+ * @param param0 
+ * @returns 
+ */
+export const AddVoiceRoundedIcon = ({ width = 25, height = 25, color = 'white' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 25 25" fill="none">
+      <Path
+        d="M6.75 12.5H18.25M12.5 6.75V18.25M24 12.5C24 18.8513 18.8513 24 12.5 24C6.14873 24 1 18.8513 1 12.5C1 6.14873 6.14873 1 12.5 1C18.8513 1 24 6.14873 24 12.5Z"
+        stroke={color}
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+}
+
+
+/**
+ * DOWN ARROW ICON
+ * @param param0 
+ * @returns 
+ */
+export const DownArrowIcon = ({ width = 12, height = 7, color = '#fff' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 12 7" fill="none">
+      <Path d="M1 1L6 6L11 1" stroke={color} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
     </Svg>
   );
 };
