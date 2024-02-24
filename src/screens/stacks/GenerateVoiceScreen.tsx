@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import GradientView from '../../components/common/GradientView';
 import { BackButtonIcon } from '../../components/icons';
@@ -14,6 +14,8 @@ import AudioPlayer from '../../components/widgets/AudioPlayer';
 interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> { };
 
 const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }): React.JSX.Element => {
+    const [isAudioStarted, setAudioStart] = useState<Boolean>(false);
+
     // SLIDER RANGE VALUE CHANGE..
     const handleSliderValueChange = (value: number): void => {
         console.log('Slider value:', value);
@@ -32,17 +34,20 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }):
                 <SelectorDropdown title="Age" />
                 <SelectorDropdown title="Accent" />
 
-                <SliderRange 
+                <SliderRange
                     title="Accent Strength"
-                    handleSliderValueChange={handleSliderValueChange} 
+                    handleSliderValueChange={handleSliderValueChange}
                 />
+                
                 <TextArea />
 
-                <AudioPlayer />
+                {isAudioStarted && <AudioPlayer />}
 
-                <View style={styles.mb}>
-                    <Button title="Generate" />
-                </View>
+                {!isAudioStarted && (
+                    <View style={styles.mb}>
+                        <Button title="Generate" onPress={() => setAudioStart(true)} />
+                    </View>
+                )}
 
                 <View style={styles.mb}>
                     <Button title="Create Voice" variant='muted' />

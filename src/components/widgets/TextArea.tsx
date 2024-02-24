@@ -1,14 +1,33 @@
-import React from 'react';
-import { View, TextInput, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, TextInput, Text, StyleSheet } from 'react-native';
 import { LINK_COLOR } from '../../types';
 
 interface TextAreaProp {
     placeholderText?: string;
     placeholderColor?: string;
     multiline?: boolean;
+    maxWords?: number;
+    maxLength?: number;
 };
 
-const TextArea = ({ placeholderText = 'Type your text here..', placeholderColor = 'gray', multiline = true }: TextAreaProp): React.JSX.Element => {
+const TextArea = ({ 
+    placeholderText = 'Type your text here..', 
+    placeholderColor = 'gray', 
+    multiline = true,
+    maxWords = 250,
+    maxLength = 10000,
+}: TextAreaProp): React.JSX.Element => {
+    const [text, setText] = useState<String>("");
+
+    // HANDLE CHANGE TEXT..
+    const handleChangeText = (text: String) => {
+        setText(text);
+    };
+
+    // WORDS COUNTING AND REMAINNIG CHARACTERS..
+    const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+    const remainingCharecters = maxLength - wordCount;
+
     return (
         <View style={styles.multilineTextFieldWrapper}>
             <TextInput
@@ -16,7 +35,13 @@ const TextArea = ({ placeholderText = 'Type your text here..', placeholderColor 
                 style={styles.multilineTextInput}
                 placeholder={placeholderText}
                 placeholderTextColor={placeholderColor}
+                onChangeText={handleChangeText}
             />
+
+            <View style={{ flexDirection: 'row', justifyContent:'space-between', marginTop: 5 }}>
+                <Text style={styles.textWhite}>{wordCount} / {maxWords}</Text>
+                <Text style={styles.textWhite}>Total quota remaining: {remainingCharecters}</Text>
+            </View>
         </View>
     );
 };
@@ -38,6 +63,9 @@ const styles = StyleSheet.create({
         width: '100%',
         height: 200,
         paddingTop: 15,
+    },
+    textWhite: {
+        color: '#fff',
     },
 });
 
