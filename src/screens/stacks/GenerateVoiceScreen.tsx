@@ -74,7 +74,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }):
 
                 {!isAudioStarted && (
                     <View style={styles.mb}>
-                        <Button title="Generate" onPress={() => setAudioStart(true)} />
+                        <Button title="Generate" onPress={() => setAudioStart(!isAudioStarted)} />
                     </View>
                 )}
 

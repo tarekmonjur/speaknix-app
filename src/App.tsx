@@ -22,7 +22,8 @@ import VoiceLibraryScreen from './screens/stacks/VoiceLibraryScreen';
 import PackageScreen from './screens/stacks/PackageScreen';
 import VoiceLabScreen from './screens/stacks/VoiceLabScreen';
 import GenerateVoiceScreen from './screens/stacks/GenerateVoiceScreen';
-import SpeechSynthesisScreen from './screens/SpeechSynthesisScreen.tsx';
+import SpeechSynthesisScreen from './screens/SpeechSynthesisScreen';
+import SpeechHistoryScreen from './screens/stacks/SpeechHistoryScreen';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -125,6 +126,11 @@ const App = (): React.JSX.Element => {
           <Stack.Screen 
             name="GeneratedVoice"
             component={GeneratedVoiceScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen 
+            name="SpeechHistory"
+            component={SpeechHistoryScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

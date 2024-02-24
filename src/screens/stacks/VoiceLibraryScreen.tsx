@@ -1,7 +1,6 @@
 import React from 'react';
-import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import GradientView from '../../components/common/GradientView';
-import { BackButtonIcon } from '../../components/icons';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
 import VoiceLibraryCard from '../../components/common/VoiceLibraryCard';

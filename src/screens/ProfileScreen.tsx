@@ -20,7 +20,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
   return (
     <GradientView>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={{flexDirection: 'row', justifyContent:'space-between'}}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Header title="Profile" />
         </View>
 
@@ -45,9 +45,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
               <MusicListIcon />
             </View>
 
-            <View>
+            <TouchableOpacity onPress={() => navigation.navigate('SpeechHistory')}>
               <Text style={[styles.textWhite]}>Speech History</Text>
-            </View>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.musicListView}>
@@ -55,9 +55,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
               <MusicListIcon />
             </View>
 
-            <View>
+            <TouchableOpacity onPress={() => navigation.navigate('VoiceLibrary')}>
               <Text style={[styles.textWhite]}>Voice Lab</Text>
-            </View>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.musicListView}>
@@ -65,9 +65,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
               <MusicListIcon />
             </View>
 
-            <View>
+            <TouchableOpacity onPress={() => navigation.navigate('VoiceLibrary')}>
               <Text style={[styles.textWhite]}>Voice Library</Text>
-            </View>
+            </TouchableOpacity>
           </View>
 
           <View style={[styles.musicListView, styles.borderNull]}>

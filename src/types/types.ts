@@ -6,6 +6,7 @@ export type RootStackParamList = {
     VoiceLabAdd: undefined;
     GenerateVoice: undefined;
     GeneratedVoice: undefined;
+    SpeechHistory: undefined;
 };
 
 export type MainTabParamList = {

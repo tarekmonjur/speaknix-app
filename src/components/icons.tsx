@@ -289,11 +289,11 @@ export const CrossRoundedIcon = ({
 }: IconProps) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 26 27" fill="none">
-      <Path 
-        d="M17.5275 17.6658L8.88752 9.02583M17.5275 9.02583L8.88752 17.6658M4.72224 21.8311C0.0359468 17.1448 0.0359468 9.54683 4.72224 4.86054C9.40853 0.174253 17.0065 0.174253 21.6928 4.86054C26.3791 9.54683 26.3791 17.1448 21.6928 21.8311C17.0065 26.5174 9.40853 26.5174 4.72224 21.8311Z" 
+      <Path
+        d="M17.5275 17.6658L8.88752 9.02583M17.5275 9.02583L8.88752 17.6658M4.72224 21.8311C0.0359468 17.1448 0.0359468 9.54683 4.72224 4.86054C9.40853 0.174253 17.0065 0.174253 21.6928 4.86054C26.3791 9.54683 26.3791 17.1448 21.6928 21.8311C17.0065 26.5174 9.40853 26.5174 4.72224 21.8311Z"
         stroke={color}
-        stroke-width="1.5" 
-        stroke-linecap="square" 
+        stroke-width="1.5"
+        stroke-linecap="square"
       />
     </Svg>
   );
@@ -576,6 +576,26 @@ export const DownArrowIcon = ({ width = 12, height = 7, color = '#fff' }: IconPr
   return (
     <Svg width={width} height={height} viewBox="0 0 12 7" fill="none">
       <Path d="M1 1L6 6L11 1" stroke={color} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </Svg>
+  );
+};
+
+
+/**
+ * MUSIC ICON
+ * @param param0 
+ * @returns 
+ */
+export const MusicIcon = ({ width = 22, height = 23, color = '#939393' }: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 22 23" fill="none">
+      <Path
+        d="M9 17.525V8.32273C8.99907 6.85759 9.5008 5.43941 10.4162 4.32008C11.3315 3.20075 12.6012 2.45263 14 2.20844L21 1V15.4594M5 21.6667C7.20914 21.6667 9 19.8171 9 17.5354C9 15.2538 7.20914 13.4042 5 13.4042C2.79086 13.4042 1 15.2538 1 17.5354C1 19.8171 2.79086 21.6667 5 21.6667ZM17 19.601C19.2091 19.601 21 17.7515 21 15.4698C21 13.1882 19.2091 11.3385 17 11.3385C14.7909 11.3385 13 13.1882 13 15.4698C13 17.7515 14.7909 19.601 17 19.601Z"
+        stroke={color}
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
     </Svg>
   );
 };
