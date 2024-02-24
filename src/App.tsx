@@ -13,6 +13,8 @@ import { MainTabParamList, RootStackParamList } from './types';
 import LoginScreen from './screens/LoginScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
+import AnimatedTabBar from './components/common/AnimatedTabBar.tsx';
+import LoginScreen from './screens/LoginScreen.tsx';
 import ProfileScreen from './screens/ProfileScreen';
 import GeneratedVoiceScreen from './screens/stacks/GeneratedVoiceScreen';
 import AddVoiceScreen from './screens/AddVoiceScreen';

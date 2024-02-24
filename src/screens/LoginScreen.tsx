@@ -123,7 +123,6 @@ export default function LoginScreen({}) {
   );
 }
 
-
 // const screen = Dimensions.get('screen');
 // const logo_height = screen.height * 0.15;
 // console.log(StatusBar.currentHeight);
