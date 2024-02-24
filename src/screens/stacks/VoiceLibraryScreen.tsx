@@ -5,6 +5,7 @@ import { BackButtonIcon } from '../../components/icons';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
 import VoiceLibraryCard from '../../components/common/VoiceLibraryCard';
+import Header from '../../components/common/Header';
 
 interface VoiceLibraryScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLibrary'> { };
 
@@ -120,13 +121,9 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({ navigation }): R
 
     return (
         <GradientView>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-                <BackButtonIcon />
-            </TouchableOpacity>
+            <Header title="Voice Library" variant='stack' navigation={navigation} />
 
-            <Text style={styles.titleText}>Voice Library</Text>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView style={{marginTop: 10}} showsVerticalScrollIndicator={false}>
                 <View style={styles.mainContainer}>
                     {dummyVoiceLibraryData?.length ? renderVoiceLibraryCards(dummyVoiceLibraryData) : <Text style={styles.titleText}>No voices found.</Text>}
                 </View>

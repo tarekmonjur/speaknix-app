@@ -1,25 +1,18 @@
 import React, { useRef, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TouchableWithoutFeedback,
-  Dimensions
 } from 'react-native';
 import {
-  VoiceAssistanceIcon,
   MusicRecapIcon,
   MusicPlayIcon,
   DownloadIcon,
-  EnglishFlagIcon,
 } from '../../src/components/icons';
-import BottomSheet from '../../src/components/widgets/BottomSheet';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import GradientView from '../components/common/GradientView';
 import TextArea from '../components/widgets/TextArea';
-
-// GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
-const screenHeight = Dimensions.get('window').height;
+import Header from '../components/common/Header';
+import PickerSelector from '../components/widgets/PickerSelector';
 
 const voiceOptions = [
   {
@@ -108,51 +101,24 @@ const HomeScreen = (): React.JSX.Element => {
 
   return (
     <GradientView>
-      <BottomSheet
-        bottomSheetRef={voicesBottomSheetRef}
-        title={"Select Voice"}
-        options={voiceOptions}
+      <Header title="Genarate Voice AI" />
+
+      <PickerSelector
+        pickerRef={voicesBottomSheetRef}
+        pickerOptions={voiceOptions}
+        selectedOption={selectedVoice}
         setSelectedOption={setSelectedVoice}
-        height={screenHeight * 0.8}
       />
 
-      <BottomSheet
-        bottomSheetRef={languagesBottomSheetRef}
-        title={"Select Langauge"}
-        options={languageOptions}
+      <PickerSelector
+        pickerRef={languagesBottomSheetRef}
+        variant='lang'
+        pickerOptions={languageOptions}
+        selectedOption={selectedLang}
         setSelectedOption={setSelectedLang}
-        height={screenHeight * 0.8}
       />
 
-      <Text style={styles.title}>Genarate Voice AI</Text>
-
-      <TouchableWithoutFeedback
-        onPress={() => voicesBottomSheetRef?.current?.open()}>
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.pickerSelectText}>Alexa</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <VoiceAssistanceIcon />
-          </View>
-        </View>
-      </TouchableWithoutFeedback>
-
-      <TouchableWithoutFeedback
-        onPress={() => languagesBottomSheetRef?.current?.open()}>
-        <View style={styles.pickerSelect}>
-          <View style={styles.leftContainer}>
-            <Text style={styles.pickerSelectText}>English</Text>
-          </View>
-
-          <View style={styles.rightContainer}>
-            <EnglishFlagIcon />
-          </View>
-        </View>
-      </TouchableWithoutFeedback>
-
-     <TextArea />
+      <TextArea />
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>

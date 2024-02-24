@@ -1,26 +1,30 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { SmallTickIcon, PlusIcon, CrossIcon } from '../icons.tsx';
-import {LINK_COLOR} from '../../types';
+import { SmallTickIcon, PlusIcon, CrossIcon, CrossRoundedIcon } from '../icons.tsx';
+import { LINK_COLOR } from '../../types';
 
 interface BottomSheetProps {
   bottomSheetRef: React.RefObject<RBSheet>;
+  variant?: string;
   height?: number;
   title?: string;
-  options: any[];
-  setSelectedOption: (arg1: string) => void;
-  // children?: ReactNode;
+  options?: any[];
+  setSelectedOption?: (arg1: string) => void;
+  children?: React.ReactNode;
 }
 
-const BottomSheet: React.FC<BottomSheetProps> = ({
-  bottomSheetRef,
-  title,
-  options,
-  height = 500,
-  setSelectedOption,
-}) => {
-  const [bottomSheetOptions, setOptions] = useState<any[]>([...options]);
+const BottomSheet: React.FC<BottomSheetProps> = ({children, ...rest}) => {
+  const {
+    bottomSheetRef,
+    variant,
+    title,
+    options,
+    height = 500,
+    setSelectedOption,
+  } = rest;
+
+  const [bottomSheetOptions, setOptions] = useState<any[]>(() => options?.length && [...options] || []);
 
   // CHANGE THE OPTION WHEN CLICKS ON OTHER OPTION..
   const handleSelectOption = (id: number) => {
@@ -33,7 +37,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
     );
 
     const findOption = bottomSheetOptions.find(option => option.id === id);
-    setSelectedOption(findOption?.title);
+    setSelectedOption && setSelectedOption(findOption?.title);
   };
 
   // LIST OF ITEMS RENDERER..
@@ -59,41 +63,83 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
     );
   };
 
-  return (
-    <RBSheet
-      ref={bottomSheetRef}
-      closeOnDragDown={true}
-      closeOnPressMask={true}
-      customStyles={{
-        wrapper: {
-          backgroundColor: 'transparent',
-        },
-        draggableIcon: {
-          backgroundColor: LINK_COLOR,
-        },
-        container: {
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          backgroundColor: LINK_COLOR,
-          height,
-        },
-      }}>
-      <ScrollView style={styles.mainView}>
-        {/* Your X button component goes here */}
-        <TouchableOpacity
-          style={styles.xButton}
-          onPress={() => {
-            bottomSheetRef?.current?.close();
+  switch (variant?.toUpperCase()) {
+    case "POPUP":
+      return (
+        <RBSheet
+          ref={bottomSheetRef}
+          closeOnDragDown={true}
+          closeOnPressMask={true}
+          customStyles={{
+            wrapper: {
+              backgroundColor: 'transparent',
+            },
+            draggableIcon: {
+              backgroundColor: 'white',
+            },
+            container: {
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              backgroundColor: 'white',
+              height,
+            },
           }}>
-          <CrossIcon />
-        </TouchableOpacity>
+          <View style={styles.mainView}>
+            {/* Your X button component goes here */}
+            <TouchableOpacity
+              style={styles.xButton}
+              onPress={() => {
+                bottomSheetRef?.current?.close();
+              }}>
+              <CrossRoundedIcon />
+            </TouchableOpacity>
 
-        {title && <Text style={styles.mainText}>{title}</Text>}
+            {title && <Text style={styles.mainText}>{title}</Text>}
 
-        {renderItems(bottomSheetOptions)}
-      </ScrollView>
-    </RBSheet>
-  );
+            <View>
+              {children}
+            </View>
+          </View>
+        </RBSheet>
+      );
+
+    default:
+      return (
+        <RBSheet
+          ref={bottomSheetRef}
+          closeOnDragDown={true}
+          closeOnPressMask={true}
+          customStyles={{
+            wrapper: {
+              backgroundColor: 'transparent',
+            },
+            draggableIcon: {
+              backgroundColor: LINK_COLOR,
+            },
+            container: {
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              backgroundColor: LINK_COLOR,
+              height,
+            },
+          }}>
+          <ScrollView style={styles.mainView}>
+            {/* Your X button component goes here */}
+            <TouchableOpacity
+              style={styles.xButton}
+              onPress={() => {
+                bottomSheetRef?.current?.close();
+              }}>
+              <CrossIcon />
+            </TouchableOpacity>
+
+            {title && <Text style={styles.mainText}>{title}</Text>}
+
+            {renderItems(bottomSheetOptions)}
+          </ScrollView>
+        </RBSheet>
+      );
+  }
 };
 
 

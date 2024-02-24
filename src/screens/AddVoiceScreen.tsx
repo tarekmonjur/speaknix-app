@@ -4,6 +4,7 @@ import { LINK_COLOR, NAV_COLOR, RootStackParamList, MainTabParamList } from '../
 import { UserVoiceIcon } from '../components/icons';
 import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
+import Header from '../components/common/Header';
 
 type AddVoiceScreenRouteProp = RouteProp<MainTabParamList, 'VoiceLab'>;
 type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLibrary', 'VoiceLabAdd'>;
@@ -27,9 +28,7 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
 
   return (
     <GradientView>
-      <Text style={[styles.textWhite, styles.title]}>
-        Type of Voice to Create
-      </Text>
+      <Header title="Type of Voice to Create" />
 
       <TouchableOpacity
         onPress={() => navigateToScreen('VoiceLabAdd')}
@@ -69,13 +68,6 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
 const styles: any = StyleSheet.create({
   textWhite: {
     color: 'white',
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 10,
-    marginTop: 30,
   },
   genVoiceView: {
     flexDirection: 'column',

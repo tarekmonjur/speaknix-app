@@ -14,12 +14,13 @@ import LoginScreen from './screens/LoginScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
 import ProfileScreen from './screens/ProfileScreen';
-import GeneratedVoiceScreen from './screens/GeneratedVoiceScreen';
+import GeneratedVoiceScreen from './screens/stacks/GeneratedVoiceScreen';
 import AddVoiceScreen from './screens/AddVoiceScreen';
 import VoiceLibraryScreen from './screens/stacks/VoiceLibraryScreen';
 import PackageScreen from './screens/stacks/PackageScreen';
 import VoiceLabScreen from './screens/stacks/VoiceLabScreen';
 import GenerateVoiceScreen from './screens/stacks/GenerateVoiceScreen';
+import SpeechSynthesisScreen from './screens/SpeechSynthesisScreen.tsx';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -67,7 +68,7 @@ const TabNavigator = (): React.JSX.Element => {
             <VoiceWaveIcon width={size} height={size} color={color} />
           ),
         })}
-        component={GeneratedVoiceScreen}
+        component={SpeechSynthesisScreen}
       />
       <Tab.Screen
         name="Profile"
@@ -117,6 +118,11 @@ const App = (): React.JSX.Element => {
           <Stack.Screen
             name="GenerateVoice"
             component={GenerateVoiceScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen 
+            name="GeneratedVoice"
+            component={GeneratedVoiceScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

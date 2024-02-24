@@ -4,19 +4,16 @@ import GradientView from '../../components/common/GradientView';
 import { BackButtonIcon, AddVoiceRoundedIcon } from '../../components/icons';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
+import Header from '../../components/common/Header';
 
 interface VoiceLabAddScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLabAdd'> { };
 
 const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): React.JSX.Element => {
     return (
         <GradientView>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-                <BackButtonIcon />
-            </TouchableOpacity>
+            <Header title="Generated Voice" variant='stack' navigation={navigation} />
 
             <View style={styles.mainView}>
-                <Text style={[styles.title, styles.textWhite]}>Voice Lab</Text>
-
                 <TouchableOpacity style={styles.addVoiceSection} onPress={() => navigation.navigate('GenerateVoice')}>
                     <Text style={[styles.textWhite]}>Add Voice</Text>
                     <AddVoiceRoundedIcon />
@@ -29,7 +26,7 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
 
 const styles = StyleSheet.create({
     mainView: {
-        marginTop: 30,
+        flex: 1,
     },
     title: {
         fontSize: 26,

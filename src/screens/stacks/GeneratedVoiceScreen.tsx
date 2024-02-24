@@ -1,13 +1,18 @@
 import React from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
-import { LINK_COLOR } from '../types';
-import { VoiceCircleIcon, ExpandIcon, DeleteIcon } from '../components/icons';
-import GradientView from '../components/common/GradientView';
+import { LINK_COLOR } from '../../types';
+import { VoiceCircleIcon, ExpandIcon, DeleteIcon, BackButtonIcon } from '../../components/icons';
+import GradientView from '../../components/common/GradientView';
+import { StackScreenProps } from '@react-navigation/stack';
+import { RootStackParamList } from '../../types';
+import Header from '../../components/common/Header';
 
-const GeneratedVoice = (): React.JSX.Element => {
+interface GeneratedVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GeneratedVoice'> { };
+
+const GeneratedVoice: React.FC<GeneratedVoiceScreenProp> = ({ navigation }): React.JSX.Element => {
   return (
     <GradientView>
-      <Text style={[styles.textWhite, styles.title]}>Generated Voice</Text>
+      <Header title="Generated Voice" variant='stack' navigation={navigation} />
 
       <ScrollView>
         <View style={styles.genVoiceView}>

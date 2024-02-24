@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { ProfileAvatarIcon, MusicListIcon } from '../components/icons';
 import PremiumCard from '../components/common/PremiumCard';
 import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 import { RootStackParamList, MainTabParamList } from '../types';
+import Header from '../components/common/Header';
 
 type ProfileScreenRouteProp = RouteProp<MainTabParamList, 'Profile'>;
 type ProfileScreenNavigationProp = NavigationProp<RootStackParamList, 'Package'>;
@@ -19,7 +20,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
   return (
     <GradientView>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.textWhite, styles.mainText]}>Profile</Text>
+        <View style={{flexDirection: 'row', justifyContent:'space-between'}}>
+          <Header title="Profile" />
+        </View>
 
         <View style={styles.profileContainer}>
           <View>
@@ -72,9 +75,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
               <MusicListIcon />
             </View>
 
-            <View>
+            <TouchableOpacity onPress={() => navigation.navigate('GeneratedVoice')}>
               <Text style={[styles.textWhite]}>Generated Voice</Text>
-            </View>
+            </TouchableOpacity>
           </View>
 
           {/* THE PREMIUM CARD */}

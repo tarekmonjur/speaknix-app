@@ -278,6 +278,28 @@ export const CrossIcon = ({
 };
 
 /**
+ * CROSS ROUNDED ICON
+ * @param param0 {width, height, color}
+ * @returns
+ */
+export const CrossRoundedIcon = ({
+  width = 26,
+  height = 27,
+  color = '#979797',
+}: IconProps) => {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 26 27" fill="none">
+      <Path 
+        d="M17.5275 17.6658L8.88752 9.02583M17.5275 9.02583L8.88752 17.6658M4.72224 21.8311C0.0359468 17.1448 0.0359468 9.54683 4.72224 4.86054C9.40853 0.174253 17.0065 0.174253 21.6928 4.86054C26.3791 9.54683 26.3791 17.1448 21.6928 21.8311C17.0065 26.5174 9.40853 26.5174 4.72224 21.8311Z" 
+        stroke={color}
+        stroke-width="1.5" 
+        stroke-linecap="square" 
+      />
+    </Svg>
+  );
+};
+
+/**
 * CROSS BG ICON
 * @param param0 {width, height, color}
 * @returns
