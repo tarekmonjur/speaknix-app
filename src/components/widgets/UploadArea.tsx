@@ -1,20 +1,36 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SECONDARY_BG_COLOR } from '../../types';
-import { MusicIcon } from '../icons';
+import { MusicIcon, FileUploadIcon } from '../icons';
 
-const UploadArea = (): React.JSX.Element => {
-    return (
-        <View style={styles.mainView}>
-            <MusicIcon />
-            <Text style={styles.uploadMainText}>Upload audio file, up to 30 MB</Text>
-            <Text style={styles.uploadMainText}>or</Text>
+interface UploadAreaProp {
+    variant?: String;
+};
 
-            <TouchableOpacity>
-                <Text style={styles.recordAudioText}>Record audio</Text>
-            </TouchableOpacity>
-        </View>
-    );
+const UploadArea = ({ variant }: UploadAreaProp): React.JSX.Element => {
+    switch (variant?.toUpperCase()) {
+        case "AUDIO":
+            return (
+                <View style={styles.mainView}>
+                    <MusicIcon />
+                    <Text style={styles.uploadMainText}>Upload audio file, up to 30 MB</Text>
+                    <Text style={styles.uploadMainText}>or</Text>
+
+                    <TouchableOpacity>
+                        <Text style={styles.recordAudioText}>Record audio</Text>
+                    </TouchableOpacity>
+                </View>
+            );
+
+        default:
+            return (
+                <View style={styles.mainView}>
+                    <FileUploadIcon />
+                    <Text style={[styles.uploadMainText, styles.textWhite]}>Drag and drop or click to upload a file</Text>
+                    <Text style={styles.uploadMainText}>pdf/txt/doc file</Text>
+                </View>
+            );
+    }
 };
 
 const styles = StyleSheet.create({
@@ -36,6 +52,9 @@ const styles = StyleSheet.create({
     recordAudioText: {
         color: SECONDARY_BG_COLOR,
         marginTop: 10,
+    },
+    textWhite: {
+        color: '#fff',
     },
 });
 

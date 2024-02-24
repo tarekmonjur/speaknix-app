@@ -136,7 +136,7 @@ const SpeechSynthesisScreen = (): React.JSX.Element => {
                 />
 
                 <View style={{ marginBottom: 20 }}>
-                    {!isTextToSpeech ? <UploadArea /> : <TextArea />}
+                    {!isTextToSpeech ? <UploadArea variant="audio" /> : <TextArea />}
                 </View>
 
                 <Button title="Generate" onPress={() => setAudioStart(!isAudioStarted)} />

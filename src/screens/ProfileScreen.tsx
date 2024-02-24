@@ -40,45 +40,50 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
         </View>
 
         <View style={styles.musicListViewWrapper}>
-          <View style={styles.musicListView}>
+          {/* ===== SPEECH HISTORY ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('SpeechHistory')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <TouchableOpacity onPress={() => navigation.navigate('SpeechHistory')}>
-              <Text style={[styles.textWhite]}>Speech History</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={[styles.textWhite]}>Speech History</Text>
+          </TouchableOpacity>
 
-          <View style={styles.musicListView}>
+          {/* ===== VOICE LAB ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceLabAdd')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <TouchableOpacity onPress={() => navigation.navigate('VoiceLibrary')}>
-              <Text style={[styles.textWhite]}>Voice Lab</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={[styles.textWhite]}>Voice Lab</Text>
+          </TouchableOpacity>
 
-          <View style={styles.musicListView}>
+          {/* ===== VOICE LIBRARY ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceLibrary')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <TouchableOpacity onPress={() => navigation.navigate('VoiceLibrary')}>
-              <Text style={[styles.textWhite]}>Voice Library</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={[styles.textWhite]}>Voice Library</Text>
+          </TouchableOpacity>
 
-          <View style={[styles.musicListView, styles.borderNull]}>
+          {/* ===== GENERATED VOICE ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('GeneratedVoice')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <TouchableOpacity onPress={() => navigation.navigate('GeneratedVoice')}>
-              <Text style={[styles.textWhite]}>Generated Voice</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={[styles.textWhite]}>Generated Voice</Text>
+          </TouchableOpacity>
+
+          {/* ===== PROJECTS ===== */}
+          <TouchableOpacity style={[styles.musicListView, styles.borderNull]} onPress={() => navigation.navigate('Projects')}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <Text style={[styles.textWhite]}>Projects</Text>
+          </TouchableOpacity>
 
           {/* THE PREMIUM CARD */}
           <PremiumCard
@@ -88,6 +93,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
             buttonPress={() => navigation.navigate('Package')}
           />
 
+          {/* ===== TERMS OF SERVICES ===== */}
           <View style={[styles.musicListView, styles.borderNull]}>
             <View>
               <MusicListIcon />
@@ -97,8 +103,6 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
               <Text style={[styles.textWhite]}>Terms of Service</Text>
             </View>
           </View>
-
-
         </View>
       </ScrollView>
     </GradientView>

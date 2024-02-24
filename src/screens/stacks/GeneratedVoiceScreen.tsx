@@ -1,65 +1,56 @@
 import React from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { LINK_COLOR } from '../../types';
-import { VoiceCircleIcon, ExpandIcon, DeleteIcon, BackButtonIcon } from '../../components/icons';
+import { VoiceCircleIcon, ExpandIcon, DeleteIcon } from '../../components/icons';
 import GradientView from '../../components/common/GradientView';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
 import Header from '../../components/common/Header';
+import AudioCard from '../../components/widgets/AudioCard';
+import AudioPlayer from '../../components/widgets/AudioPlayer';
 
 interface GeneratedVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GeneratedVoice'> { };
 
 const GeneratedVoice: React.FC<GeneratedVoiceScreenProp> = ({ navigation }): React.JSX.Element => {
+  const [isAudioPlaying, setAudioPlaying] = React.useState<Boolean>(false);
+
   return (
     <GradientView>
       <Header title="Generated Voice" variant='stack' navigation={navigation} />
 
       <ScrollView>
-        <View style={styles.genVoiceView}>
-          <View style={styles.genVoiceMainIcon}>
-            <VoiceCircleIcon />
-
-            <View style={styles.genVoiceTitleWrapper}>
-              <Text style={[styles.textWhite, styles.genVoiceTitleMainText]}>Did you know that...</Text>
-              <Text style={[styles.textWhite, styles.genVoiceDateText]}>Zara 23-6-2024</Text>
-            </View>
-          </View>
-
-          <View style={styles.genVoiceIconContainer}>
-            <TouchableOpacity>
-              <ExpandIcon />
-            </TouchableOpacity>
-
-            <TouchableOpacity>
-              <DeleteIcon />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-
-        <View style={styles.genVoiceView}>
-          <View style={styles.genVoiceMainIcon}>
-
-            <VoiceCircleIcon />
-
-            <View style={styles.genVoiceTitleWrapper}>
-              <Text style={[styles.textWhite, styles.genVoiceTitleMainText]}>There was a kingdom...</Text>
-              <Text style={[styles.textWhite, styles.genVoiceDateText]}>Zara 23-6-2024</Text>
-            </View>
-          </View>
-
-          <View style={styles.genVoiceIconContainer}>
-            <TouchableOpacity>
-              <ExpandIcon />
-            </TouchableOpacity>
-
-            <TouchableOpacity>
-              <DeleteIcon />
-            </TouchableOpacity>
-          </View>
-        </View>
+        <AudioCard
+          title="Did you know that..."
+          variant="voice"
+          voiceName="Zara" date="23-6-2024"
+          onPress={() => setAudioPlaying(!isAudioPlaying)}
+        />
+        <AudioCard
+          title="I love coding..."
+          variant="voice"
+          voiceName="Zara"
+          date="23-6-2024"
+          onPress={() => setAudioPlaying(!isAudioPlaying)}
+        />
+        <AudioCard
+          title="Macbook is Awesome..."
+          variant="voice"
+          voiceName="Zara"
+          date="23-6-2024"
+          onPress={() => setAudioPlaying(!isAudioPlaying)}
+        />
+        <AudioCard
+          title="Ryan for Node world..."
+          variant="voice"
+          voiceName="Zara"
+          date="23-6-2024"
+          onPress={() => setAudioPlaying(!isAudioPlaying)}
+        />
       </ScrollView>
 
+      <View style={{ marginBottom: 80 }}>
+        {isAudioPlaying && <AudioPlayer />}
+      </View>
     </GradientView>
   );
 };
@@ -67,23 +58,23 @@ const GeneratedVoice: React.FC<GeneratedVoiceScreenProp> = ({ navigation }): Rea
 // @ts-ignore
 const styles = StyleSheet.create({
   title: {
-      fontSize: 26,
-      fontWeight: 'bold',
-      textAlign: 'center',
-      marginBottom: 10,
-      marginTop: 30,
+    fontSize: 26,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 10,
+    marginTop: 30,
   },
   textWhite: {
-      color: 'white',
+    color: 'white',
   },
   genVoiceView: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginTop: 8,
-      marginBottom: 8,
-      backgroundColor: LINK_COLOR,
-      padding: 10,
-      borderRadius: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 8,
+    marginBottom: 8,
+    backgroundColor: LINK_COLOR,
+    padding: 10,
+    borderRadius: 10,
   },
   genVoiceMainIcon: {
     flexDirection: 'row',
