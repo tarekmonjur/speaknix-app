@@ -33,7 +33,7 @@ export default function LoginScreen({}) {
     loading: false,
   });
 
-  const handleChange = (a, b) => {};
+  const handleChange = (a: any, b: any): void => {};
 
   const handleLogin = async () => {};
 
@@ -67,10 +67,9 @@ export default function LoginScreen({}) {
             <View style={[styles.form_group]}>
               <TextInput
                 style={styles.form_input}
-                placeholder="Enter Username"
-                autoComplete="username"
-                autoCapitalize="none"
-                onChangeText={value => handleChange('username', value)}
+                placeholder="Enter Password"
+                autoComplete="password"
+                onChangeText={value => handleChange('password', value)}
               />
               <TouchableOpacity
                 style={{paddingLeft: 15}}
@@ -92,7 +91,7 @@ export default function LoginScreen({}) {
             </View>
           </View>
           {formData.errors?.password ? (
-            <Text style={styles.error}>{formData.errors?.username}</Text>
+            <Text style={styles.error}>{formData.errors?.password}</Text>
           ) : null}
         </View>
 
