@@ -49,8 +49,17 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
             <Text style={[styles.textWhite]}>Speech History</Text>
           </TouchableOpacity>
 
+          {/* ===== VOICE HISTORY ===== */}
+          {/* <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceHistory')}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <Text style={[styles.textWhite]}>Voice History</Text>
+          </TouchableOpacity> */}
+
           {/* ===== VOICE LAB ===== */}
-          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceLabAdd')}>
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceHistory')}>
             <View>
               <MusicListIcon />
             </View>

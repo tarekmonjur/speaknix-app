@@ -1,8 +1,8 @@
 import React from 'react';
-import {StatusBar, Text, View} from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {createStackNavigator} from '@react-navigation/stack';
+import { StatusBar } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
 import {
   HomeIcon,
   SpeakerIcon,
@@ -24,6 +24,8 @@ import SpeechSynthesisScreen from './screens/SpeechSynthesisScreen';
 import SpeechHistoryScreen from './screens/stacks/SpeechHistoryScreen';
 import ProjectScreen from './screens/stacks/ProjectScreen';
 import AddProjectScreen from './screens/stacks/AddProjectScreen';
+import VoiceHistoryScreen from './screens/stacks/VoiceHistoryScreen';
+import EditVoiceScreen from './screens/stacks/EditVoiceScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -33,17 +35,11 @@ const TabNavigator = (): React.JSX.Element => {
     <Tab.Navigator
       tabBar={props => <AnimatedTabBar {...props} />}
       screenOptions={() => ({
-        // tabBarActiveTintColor: 'tomato',
-        // tabBarInactiveTintColor: 'white',
         style: {
           backgroundColor: 'black',
         },
         tabBarStyle: {position: 'absolute'},
         headerShown: false,
-        // headerStyle: {
-        //   display: 'none'
-        // },
-        // headerTintColor: 'white',
       })}>
       <Tab.Screen
         name="Home"
@@ -141,29 +137,20 @@ const App = (): React.JSX.Element => {
             component={AddProjectScreen}
             options={{headerShown: false}}
           />
+          <Stack.Screen
+            name="VoiceHistory"
+            component={VoiceHistoryScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="EditVoice"
+            component={EditVoiceScreen}
+            options={{ headerShown: false }}
+          />
         </Stack.Navigator>
       </NavigationContainer>
     </>
   );
 };
-
-function DemoScreen({route, navigation, options}: any): React.JSX.Element {
-  return (
-    <View
-      style={
-        {
-          flex: 1,
-          backgroundColor: '#150E48',
-          color: 'white',
-          justifyContent: 'center',
-          alignItems: 'center',
-        } as object
-      }>
-      <Text style={{color: 'white'}}>
-        {route.name} screen content with be here....
-      </Text>
-    </View>
-  );
-}
 
 export default App;

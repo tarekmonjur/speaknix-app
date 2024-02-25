@@ -9,6 +9,8 @@ export type RootStackParamList = {
     SpeechHistory: undefined;
     Projects: undefined;
     AddProject: undefined;
+    VoiceHistory: undefined;
+    EditVoice: undefined;
 };
 
 export type MainTabParamList = {
