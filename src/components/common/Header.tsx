@@ -39,12 +39,14 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         textAlign: 'center',
         marginBottom: 10,
-        marginTop: 10,
+        marginTop: 20,
     },
     backButton: {
-        position: 'relative',
-        top: 30,
+        position: 'absolute',
+        top: 25,
         zIndex: 999,
+        width: 40,
+        height: 40,
     },
 });
 
