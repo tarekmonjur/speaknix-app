@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableWithoutFeedback, Text, View, StyleSheet, Dimensions } from 'react-native';
 import { VoiceAssistanceIcon, EnglishFlagIcon } from '../icons';
-import BottomSheet from './BottomSheet';
+import BottomSheet from '../widgets/BottomSheet';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -15,6 +15,23 @@ interface PickerProp {
 };
 
 const PickerSelector = ({ pickerRef, variant, pickerOptions, selectedOption, setSelectedOption }: PickerProp): React.JSX.Element => {
+    // VIEW THE SELECTED OPTION..
+    const selectOptionText = (): String => {
+        if (variant?.toUpperCase() === 'LANG') {
+            if (selectedOption?.trim() === '') {
+                return 'Select Language';
+            } else {
+                return `${selectedOption}`;
+            }
+        } else {
+            if (selectedOption?.trim() === '') {
+                return 'Voice Mode';
+            } else {
+                return `${selectedOption}`;
+            }
+        }
+    };
+
     return (
         <View>
             <BottomSheet
@@ -29,7 +46,7 @@ const PickerSelector = ({ pickerRef, variant, pickerOptions, selectedOption, set
                 onPress={() => pickerRef?.current?.open()}>
                 <View style={styles.pickerSelect}>
                     <View style={styles.leftContainer}>
-                        <Text style={styles.pickerSelectText}>{selectedOption || "Select"}</Text>
+                        <Text style={styles.pickerSelectText}>{selectOptionText()}</Text>
                     </View>
 
                     <View style={styles.rightContainer}>

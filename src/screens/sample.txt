@@ -1,0 +1,18 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import GradientView from '../../components/common/GradientView';
+import Header from '../../components/common/Header';
+
+const EditVoice = (): React.JSX.Element => {
+    return (
+        <GradientView>
+            <Header title='Edit Voice' />
+        </GradientView>
+    );
+};
+
+const styles = StyleSheet.create({
+
+});
+
+export default EditVoice;

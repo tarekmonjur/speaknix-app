@@ -20,7 +20,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
   return (
     <GradientView>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={{flexDirection: 'row', justifyContent:'space-between'}}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Header title="Profile" />
         </View>
 
@@ -40,45 +40,59 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
         </View>
 
         <View style={styles.musicListViewWrapper}>
-          <View style={styles.musicListView}>
+          {/* ===== SPEECH HISTORY ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('SpeechHistory')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <View>
-              <Text style={[styles.textWhite]}>Speech History</Text>
-            </View>
-          </View>
+            <Text style={[styles.textWhite]}>Speech History</Text>
+          </TouchableOpacity>
 
-          <View style={styles.musicListView}>
-            <View>
-              <MusicListIcon />
-            </View>
-
-            <View>
-              <Text style={[styles.textWhite]}>Voice Lab</Text>
-            </View>
-          </View>
-
-          <View style={styles.musicListView}>
+          {/* ===== VOICE HISTORY ===== */}
+          {/* <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceHistory')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <View>
-              <Text style={[styles.textWhite]}>Voice Library</Text>
-            </View>
-          </View>
+            <Text style={[styles.textWhite]}>Voice History</Text>
+          </TouchableOpacity> */}
 
-          <View style={[styles.musicListView, styles.borderNull]}>
+          {/* ===== VOICE LAB ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceHistory')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <TouchableOpacity onPress={() => navigation.navigate('GeneratedVoice')}>
-              <Text style={[styles.textWhite]}>Generated Voice</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={[styles.textWhite]}>Voice Lab</Text>
+          </TouchableOpacity>
+
+          {/* ===== VOICE LIBRARY ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceLibrary')}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <Text style={[styles.textWhite]}>Voice Library</Text>
+          </TouchableOpacity>
+
+          {/* ===== GENERATED VOICE ===== */}
+          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('GeneratedVoice')}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <Text style={[styles.textWhite]}>Generated Voice</Text>
+          </TouchableOpacity>
+
+          {/* ===== PROJECTS ===== */}
+          <TouchableOpacity style={[styles.musicListView, styles.borderNull]} onPress={() => navigation.navigate('Projects')}>
+            <View>
+              <MusicListIcon />
+            </View>
+
+            <Text style={[styles.textWhite]}>Projects</Text>
+          </TouchableOpacity>
 
           {/* THE PREMIUM CARD */}
           <PremiumCard
@@ -88,6 +102,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
             buttonPress={() => navigation.navigate('Package')}
           />
 
+          {/* ===== TERMS OF SERVICES ===== */}
           <View style={[styles.musicListView, styles.borderNull]}>
             <View>
               <MusicListIcon />
@@ -97,8 +112,6 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
               <Text style={[styles.textWhite]}>Terms of Service</Text>
             </View>
           </View>
-
-
         </View>
       </ScrollView>
     </GradientView>
