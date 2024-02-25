@@ -13,9 +13,11 @@ const Header = ({ variant, title = 'Screen Header', navigation }: HeaderProp): R
         case "STACK":
             return (
                 <View>
-                    <TouchableOpacity onPress={() => navigation.goBack()}>
-                        <BackButtonIcon />
-                    </TouchableOpacity>
+                    <View style={styles.backButton}>
+                        <TouchableOpacity onPress={() => navigation.goBack()}>
+                            <BackButtonIcon />
+                        </TouchableOpacity>
+                    </View>
 
                     <Text style={styles.title}>{title}</Text>
                 </View>
@@ -38,6 +40,13 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 10,
         marginTop: 20,
+    },
+    backButton: {
+        position: 'absolute',
+        top: 25,
+        zIndex: 999,
+        width: 40,
+        height: 40,
     },
 });
 
