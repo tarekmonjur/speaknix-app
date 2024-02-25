@@ -12,3 +12,7 @@ export const LINK_COLOR = '#6B83EF';
 export const MUTED_BTN_COLOR = '#161A27';
 export const AUDIO_PLAYER_BG = '#161A27';
 export const PRIMARY_DOWNLOAD_ICON_COLOR = '#6B83EF';
+
+export const PRIMARY_TAG_COLOR = '#9AFFF3';
+export const SECONDARY_TAG_COLOR = '#FFC59B';
+export const THIRD_TAG_COLOR = '#FF9BD1';
