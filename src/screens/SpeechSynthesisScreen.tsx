@@ -1,14 +1,25 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import Button from '../components/widgets/Button';
-import { SECONDARY_DARK_BG_COLOR, SECONDARY_BG_COLOR } from '../types';
+import { SECONDARY_DARK_BG_COLOR, SECONDARY_BG_COLOR, LINK_COLOR, MainTabParamList, RootStackParamList } from '../types';
 import PickerSelector from '../components/common/PickerSelector';
 import TextArea from '../components/widgets/TextArea';
 import AudioPlayer from '../components/widgets/AudioPlayer';
 import UploadArea from '../components/widgets/UploadArea';
+import { PlusIcon } from '../components/icons';
+import { NavigationProp, RouteProp } from '@react-navigation/native';
+
+type SpeechSynthesisRouteProps = RouteProp<MainTabParamList, 'SpeechSynthesis'>;
+type SpeechSynthesisNavigationProp = NavigationProp<RootStackParamList, 'GenerateVoice'>;
+
+interface SpeechSynthesisScreenProp {
+  route: SpeechSynthesisRouteProps;
+  navigation: SpeechSynthesisNavigationProp;
+}
+
 
 const voiceOptions = [
     {
@@ -86,7 +97,7 @@ const languageOptions = [
     }
 ];
 
-const SpeechSynthesisScreen = (): React.JSX.Element => {
+const SpeechSynthesisScreen: React.FC<SpeechSynthesisScreenProp> = ({ navigation }): React.JSX.Element => {
     const languagesBottomSheetRef = useRef<RBSheet>(null);
     const voicesBottomSheetRef = useRef<RBSheet>(null);
     const [selectedVoice, setSelectedVoice] = useState<String>('');
@@ -128,12 +139,20 @@ const SpeechSynthesisScreen = (): React.JSX.Element => {
                     setSelectedOption={setSelectedLang}
                 />
 
-                <PickerSelector
-                    pickerRef={voicesBottomSheetRef}
-                    pickerOptions={voiceOptions}
-                    selectedOption={selectedVoice}
-                    setSelectedOption={setSelectedVoice}
-                />
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <View style={{ width: '85%' }}>
+                        <PickerSelector
+                            pickerRef={voicesBottomSheetRef}
+                            pickerOptions={voiceOptions}
+                            selectedOption={selectedVoice}
+                            setSelectedOption={setSelectedVoice}
+                        />
+                    </View>
+
+                    <TouchableOpacity onPress={() => navigation.navigate("GenerateVoice")} style={styles.plusBlock}>
+                        <PlusIcon width={22} height={22} />
+                    </TouchableOpacity>
+                </View>
 
                 <View style={{ marginBottom: 20 }}>
                     {!isTextToSpeech ? <UploadArea variant="audio" /> : <TextArea />}
@@ -162,6 +181,15 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderColor: SECONDARY_BG_COLOR,
         borderWidth: 1,
+    },
+    plusBlock: {
+        borderColor: LINK_COLOR,
+        borderWidth: 1,
+        height: 45,
+        width: 45,
+        borderRadius: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });
 

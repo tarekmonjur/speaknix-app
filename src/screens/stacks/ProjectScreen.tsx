@@ -3,7 +3,7 @@ import { StyleSheet, ScrollView, Text, View } from 'react-native';
 import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
 import Button from '../../components/widgets/Button';
-import AudioCard from '../../components/widgets/AudioCard';
+import AudioCard from '../../components/common/VoiceCard';
 import AudioPlayer from '../../components/widgets/AudioPlayer';
 
 const ProjectScreen = ({ navigation }: any): React.ReactElement => {

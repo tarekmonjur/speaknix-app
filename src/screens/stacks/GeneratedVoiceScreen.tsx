@@ -1,12 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import { LINK_COLOR } from '../../types';
-import { VoiceCircleIcon, ExpandIcon, DeleteIcon } from '../../components/icons';
+import { View, ScrollView } from 'react-native';
 import GradientView from '../../components/common/GradientView';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
 import Header from '../../components/common/Header';
-import AudioCard from '../../components/widgets/AudioCard';
+import AudioCard from '../../components/common/VoiceCard';
 import AudioPlayer from '../../components/widgets/AudioPlayer';
 
 interface GeneratedVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GeneratedVoice'> { };
@@ -54,43 +52,5 @@ const GeneratedVoice: React.FC<GeneratedVoiceScreenProp> = ({ navigation }): Rea
     </GradientView>
   );
 };
-
-// @ts-ignore
-const styles = StyleSheet.create({
-  title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 10,
-    marginTop: 30,
-  },
-  textWhite: {
-    color: 'white',
-  },
-  genVoiceView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 8,
-    marginBottom: 8,
-    backgroundColor: LINK_COLOR,
-    padding: 10,
-    borderRadius: 10,
-  },
-  genVoiceMainIcon: {
-    flexDirection: 'row',
-    alignItems: 'center'
-  },
-  genVoiceTitleWrapper: {
-    marginLeft: 20,
-  },
-  genVoiceIconContainer: {
-    flexDirection: 'row',
-    gap: 15,
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  genVoiceTitleMainText: { fontSize: 16 },
-  genVoiceDateText: { fontSize: 12, color: '#DDDDDD', marginTop: 3 },
-});
 
 export default GeneratedVoice;
