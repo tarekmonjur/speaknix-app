@@ -14,7 +14,7 @@ interface BottomSheetProps {
   children?: React.ReactNode;
 }
 
-const BottomSheet: React.FC<BottomSheetProps> = ({children, ...rest}) => {
+const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   const {
     bottomSheetRef,
     variant,

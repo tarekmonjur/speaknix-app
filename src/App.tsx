@@ -10,10 +10,8 @@ import {
   ProfileIcon,
 } from './components/icons.tsx';
 import { MainTabParamList, RootStackParamList } from './types';
-import LoginScreen from './screens/LoginScreen.tsx';
 import AnimatedTabBar from './components/common/AnimatedTabBar';
 import HomeScreen from './screens/HomeScreen.tsx';
-import AnimatedTabBar from './components/common/AnimatedTabBar.tsx';
 import LoginScreen from './screens/LoginScreen.tsx';
 import ProfileScreen from './screens/ProfileScreen';
 import GeneratedVoiceScreen from './screens/stacks/GeneratedVoiceScreen';
@@ -22,7 +20,10 @@ import VoiceLibraryScreen from './screens/stacks/VoiceLibraryScreen';
 import PackageScreen from './screens/stacks/PackageScreen';
 import VoiceLabScreen from './screens/stacks/VoiceLabScreen';
 import GenerateVoiceScreen from './screens/stacks/GenerateVoiceScreen';
-import SpeechSynthesisScreen from './screens/SpeechSynthesisScreen.tsx';
+import SpeechSynthesisScreen from './screens/SpeechSynthesisScreen';
+import SpeechHistoryScreen from './screens/stacks/SpeechHistoryScreen';
+import ProjectScreen from './screens/stacks/ProjectScreen';
+import AddProjectScreen from './screens/stacks/AddProjectScreen';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -125,6 +126,21 @@ const App = (): React.JSX.Element => {
           <Stack.Screen 
             name="GeneratedVoice"
             component={GeneratedVoiceScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen 
+            name="SpeechHistory"
+            component={SpeechHistoryScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen 
+            name="Projects"
+            component={ProjectScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen 
+            name="AddProject"
+            component={AddProjectScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

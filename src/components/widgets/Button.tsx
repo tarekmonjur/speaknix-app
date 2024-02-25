@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { SECONDARY_BG_COLOR, MUTED_BTN_COLOR } from '../../types';
+import { AddVoiceRoundedIcon } from '../icons';
 
 interface ButtonProp {
     children?: React.ReactNode;
@@ -18,6 +19,14 @@ const Button = ({ children, ...rest }: ButtonProp & RestProp): React.JSX.Element
     const { title, variant, onPress, customStyles, customTitleStyles } = rest;
 
     switch (variant?.toUpperCase()) {
+        case "ADD":
+            return (
+                <TouchableOpacity style={styles.addVoiceSection} onPress={onPress}>
+                    <Text style={[styles.textWhite]}>{title}</Text>
+                    <AddVoiceRoundedIcon />
+                </TouchableOpacity>
+            );
+
         case "MUTED":
             return (
                 <TouchableOpacity style={[styles.baseButton, styles.mutedButton, customStyles]} onPress={onPress}>
@@ -57,6 +66,21 @@ const styles = StyleSheet.create({
     },
     mutedButtonTextColor: {
         color: '#7D848D'
+    },
+    textWhite: {
+        color: 'white',
+    },
+    addVoiceSection: {
+        backgroundColor: '#150E48',
+        width: '100%',
+        padding: 15,
+        borderRadius: 10,
+        shadowColor: 'black',
+        shadowOpacity: 0.2,
+        marginTop: 20,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center'
     },
 });
 

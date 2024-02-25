@@ -12,7 +12,7 @@ import RBSheet from 'react-native-raw-bottom-sheet';
 import GradientView from '../components/common/GradientView';
 import TextArea from '../components/widgets/TextArea';
 import Header from '../components/common/Header';
-import PickerSelector from '../components/widgets/PickerSelector';
+import PickerSelector from '../components/common/PickerSelector';
 
 const voiceOptions = [
   {
@@ -93,8 +93,8 @@ const languageOptions = [
 const HomeScreen = (): React.JSX.Element => {
   const voicesBottomSheetRef = useRef<RBSheet>(null);
   const languagesBottomSheetRef = useRef<RBSheet>(null);
-  const [selectedVoice, setSelectedVoice] = useState<string>('');
-  const [selectedLang, setSelectedLang] = useState<string>('');
+  const [selectedVoice, setSelectedVoice] = useState<String>('');
+  const [selectedLang, setSelectedLang] = useState<String>('');
 
   console.log("SELECTED VOICE: ", selectedVoice);
   console.log("SELECTED LANG: ", selectedLang);
@@ -145,28 +145,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 30,
     marginBottom: 15,
-  },
-  pickerSelect: {
-    backgroundColor: '#150e48',
-    width: '100%',
-    marginBottom: 15,
-    padding: 10,
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: 5,
-    borderColor: '#150e48',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  leftContainer: {
-    flex: 1,
-  },
-  rightContainer: {
-    marginLeft: 10,
-  },
-  pickerSelectText: {
-    color: 'white',
-    fontSize: 15,
   },
 
   // PLAYER..

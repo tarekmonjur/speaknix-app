@@ -3,6 +3,7 @@ import { View, TextInput, Text, StyleSheet } from 'react-native';
 import { LINK_COLOR } from '../../types';
 
 interface TextAreaProp {
+    variant?: string;
     placeholderText?: string;
     placeholderColor?: string;
     multiline?: boolean;
@@ -10,9 +11,10 @@ interface TextAreaProp {
     maxLength?: number;
 };
 
-const TextArea = ({ 
-    placeholderText = 'Type your text here..', 
-    placeholderColor = 'gray', 
+const TextArea = ({
+    variant,
+    placeholderText = 'Type your text here..',
+    placeholderColor = 'gray',
     multiline = true,
     maxWords = 250,
     maxLength = 10000,
@@ -28,22 +30,35 @@ const TextArea = ({
     const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
     const remainingCharecters = maxLength - wordCount;
 
-    return (
-        <View style={styles.multilineTextFieldWrapper}>
-            <TextInput
-                multiline={multiline}
-                style={styles.multilineTextInput}
-                placeholder={placeholderText}
-                placeholderTextColor={placeholderColor}
-                onChangeText={handleChangeText}
-            />
+    switch (variant?.toUpperCase()) {
+        case "SINGLE-LINE":
+            return (
+                <TextInput
+                    style={styles.singleLineInput}
+                    placeholder={placeholderText}
+                    placeholderTextColor={placeholderColor}
+                    onChangeText={handleChangeText}
+                />
+            );
 
-            <View style={{ flexDirection: 'row', justifyContent:'space-between', marginTop: 5 }}>
-                <Text style={styles.textWhite}>{wordCount} / {maxWords}</Text>
-                <Text style={styles.textWhite}>Total quota remaining: {remainingCharecters}</Text>
-            </View>
-        </View>
-    );
+        default:
+            return (
+                <View style={styles.multilineTextFieldWrapper}>
+                    <TextInput
+                        multiline={multiline}
+                        style={styles.multilineTextInput}
+                        placeholder={placeholderText}
+                        placeholderTextColor={placeholderColor}
+                        onChangeText={handleChangeText}
+                    />
+
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 5 }}>
+                        <Text style={styles.textGray}>{wordCount} / {maxWords}</Text>
+                        <Text style={styles.textGray}>Total quota remaining: {remainingCharecters}</Text>
+                    </View>
+                </View>
+            );
+    }
 };
 
 const styles = StyleSheet.create({
@@ -66,6 +81,19 @@ const styles = StyleSheet.create({
     },
     textWhite: {
         color: '#fff',
+    },
+    textGray: {
+        color: 'lightgray',
+    },
+    singleLineInput: {
+        borderColor: LINK_COLOR,
+        borderWidth: 1,
+        borderRadius: 10,
+        height: 48,
+        paddingLeft: 10,
+        paddingRight: 10,
+        fontSize: 14,
+        color: 'white',
     },
 });
 

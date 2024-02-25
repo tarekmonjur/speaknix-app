@@ -1,13 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { ScrollView, Text, View, TextInput, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, View, TextInput, StyleSheet, Dimensions } from 'react-native';
 import GradientView from '../../components/common/GradientView';
-import { BackButtonIcon } from '../../components/icons';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
 import TextArea from '../../components/widgets/TextArea';
 import Button from '../../components/widgets/Button';
 import SliderRange from '../../components/widgets/SliderRange';
-import SelectorDropdown from '../../components/widgets/SelectorDropdown';
+import SelectorDropdown from '../../components/common/SelectorDropdown';
 import AudioPlayer from '../../components/widgets/AudioPlayer';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import BottomSheet from '../../components/widgets/BottomSheet';
@@ -19,9 +18,71 @@ const screenHeight = Dimensions.get('window').height;
 
 interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> { };
 
+const genderOptions = [
+    {
+        id: 1,
+        title: 'Male',
+        isSelected: false,
+    },
+    {
+        id: 2,
+        title: 'Female',
+        isSelected: false,
+    },
+    {
+        id: 3,
+        title: 'Other',
+        isSelected: false,
+    }
+];
+
+const ageOptions = [
+    {
+        id: 1,
+        title: 'Mid Aged',
+        isSelected: false,
+    },
+    {
+        id: 2,
+        title: 'Old Aged',
+        isSelected: false,
+    },
+    {
+        id: 3,
+        title: 'Young Aged',
+        isSelected: false,
+    }
+];
+
+const accentOptions = [
+    {
+        id: 1,
+        title: 'American',
+        isSelected: false,
+    },
+    {
+        id: 2,
+        title: 'European',
+        isSelected: false,
+    },
+    {
+        id: 3,
+        title: 'Indian',
+        isSelected: false,
+    }
+];
+
+
 const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }): React.JSX.Element => {
     const [isAudioStarted, setAudioStart] = useState<Boolean>(false);
+    const genderSheetRef = useRef<RBSheet>(null);
+    const ageSheetRef = useRef<RBSheet>(null);
+    const accentScheetRef = useRef<RBSheet>(null);
     const createVoicePopupRef = useRef<RBSheet>(null);
+
+    const [selectedGender, setGenderSelect] = useState<String>('');
+    const [selectedAge, setAgeSelect] = useState<String>('');
+    const [selectedAccent, setAccentSelect] = useState<String>('');
 
     // SLIDER RANGE VALUE CHANGE..
     const handleSliderValueChange = (value: number): void => {
@@ -59,9 +120,29 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }):
             <Header title="Generate Voice" variant='stack' navigation={navigation} />
 
             <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-                <SelectorDropdown title="Gender" />
-                <SelectorDropdown title="Age" />
-                <SelectorDropdown title="Accent" />
+                <SelectorDropdown 
+                    title="Gender"
+                    pickerRef={genderSheetRef}
+                    selectedOption={selectedGender}
+                    setSelectedOption={setGenderSelect}
+                    options={genderOptions}
+                />
+
+                <SelectorDropdown 
+                    title="Age" 
+                    pickerRef={ageSheetRef}
+                    selectedOption={selectedAge}
+                    setSelectedOption={setAgeSelect}
+                    options={ageOptions}
+                />
+
+                <SelectorDropdown 
+                    title="Accent" 
+                    pickerRef={accentScheetRef}
+                    selectedOption={selectedAccent}
+                    setSelectedOption={setAccentSelect}
+                    options={accentOptions}
+                />
 
                 <SliderRange
                     title="Accent Strength"
@@ -74,7 +155,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }):
 
                 {!isAudioStarted && (
                     <View style={styles.mb}>
-                        <Button title="Generate" onPress={() => setAudioStart(true)} />
+                        <Button title="Generate" onPress={() => setAudioStart(!isAudioStarted)} />
                     </View>
                 )}
 

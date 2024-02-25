@@ -40,7 +40,6 @@ const AudioPlayer = ({ title = 'Lets make app..', timeStamp = '10:00' }: AudioPl
 
 const styles = StyleSheet.create({
     mainView: {
-        flex: 1,
         backgroundColor: AUDIO_PLAYER_BG,
         paddingBottom: 10,
         paddingRight: 10,
