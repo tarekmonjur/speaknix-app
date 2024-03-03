@@ -1,0 +1,7 @@
+{
+  // put this in your settings object
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": false,
+  },
+  "editor.tabSize": 2,
+}
