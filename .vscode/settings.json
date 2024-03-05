@@ -1,0 +1,8 @@
+{
+  // put this in your settings object
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+  },
+  "editor.tabSize": 2,
+  "editor.wordWrap": 100
+}
