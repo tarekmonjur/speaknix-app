@@ -1,13 +1,17 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { LINK_COLOR, NAV_COLOR, RootStackParamList, MainTabParamList } from '../types';
-import { UserVoiceIcon } from '../components/icons';
-import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
+import { UserVoiceIcon } from '../components/icons';
+import { LINK_COLOR, MainTabParamList, NAV_COLOR, RootStackParamList } from '../types';
 
 type AddVoiceScreenRouteProp = RouteProp<MainTabParamList, 'VoiceLab'>;
-type AddVoiceScreenNavigationProp = NavigationProp<RootStackParamList, 'VoiceLibrary', 'VoiceLabAdd'>;
+type AddVoiceScreenNavigationProp = NavigationProp<
+  RootStackParamList,
+  'VoiceLibrary',
+  'VoiceLabAdd'
+>;
 
 interface AddVoiceScreenProps {
   route: AddVoiceScreenRouteProp;
@@ -30,10 +34,7 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
     <GradientView>
       <Header title="Type of Voice to Create" />
 
-      <TouchableOpacity
-        onPress={() => navigateToScreen('VoiceLabAdd')}
-        style={styles.genVoiceView}
-      >
+      <TouchableOpacity onPress={() => navigateToScreen('VoiceLabAdd')} style={styles.genVoiceView}>
         <View style={styles.genVoiceFlexView}>
           <UserVoiceIcon />
 
@@ -41,8 +42,8 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
         </View>
 
         <Text style={styles.genVoiceContentText}>
-          Design entirely new voices by adjusting their parameters. Every voice
-          you create is randomly.
+          Design entirely new voices by adjusting their parameters. Every voice you create is
+          randomly.
         </Text>
       </TouchableOpacity>
 
@@ -52,9 +53,7 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
         <View style={styles.genVoiceFlexView}>
           <UserVoiceIcon />
 
-          <Text style={[styles.genVoiceTitleText, { color: 'white' }]}>
-            Voice Library
-          </Text>
+          <Text style={[styles.genVoiceTitleText, { color: 'white' }]}>Voice Library</Text>
         </View>
 
         <Text style={[styles.genVoiceContentText, { color: 'white' }]}>
@@ -91,12 +90,12 @@ const styles: any = StyleSheet.create({
   genVoiceContentText: {
     fontSize: 14,
     color: 'white',
-    fontWeight: "300",
+    fontWeight: '300',
     padding: 10,
   },
   secondaryBg: {
     backgroundColor: NAV_COLOR,
-  }
+  },
 });
 
 export default AddVoiceScreen;

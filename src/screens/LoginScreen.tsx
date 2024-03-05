@@ -1,125 +1,195 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
-  View,
-  Platform,
-  StatusBar,
   TouchableOpacity,
+  View,
 } from 'react-native';
 
 import FIcon from 'react-native-vector-icons/FontAwesome';
 // import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-// import Loading from '../components/Loading';
 
+import { NavigationProp } from '@react-navigation/native';
+import { unwrapResult } from '@reduxjs/toolkit';
+import { useDispatch } from 'react-redux';
+import GradientView from '../components/common/GradientView';
+import { authLogin } from '../store';
 import {
+  LINK_COLOR,
+  PRIMARY_BG_COLOR,
   PRIMARY_COLOR,
+  RootStackParamList,
+  SECONDARY_BG_COLOR,
   SECONDARY_INPUT_FIELD_BG,
   SECONDARY_INPUT_FIELD_COLOR,
-  LINK_COLOR,
-  SECONDARY_BG_COLOR,
-  PRIMARY_BG_COLOR,
+  UnSafeObject,
 } from './../types';
 
-export default function LoginScreen({}) {
-  const [formData, setFormData] = React.useState({
-    username: 'sdfsf',
-    password: 'asfadf',
+interface IFormInput {
+  username: string;
+  password: string;
+  secure?: boolean;
+}
+
+export default function LoginScreen({
+  navigation,
+}: {
+  navigation: NavigationProp<RootStackParamList, 'Signup'>;
+}): React.JSX.Element {
+  const dispatch = useDispatch();
+  const [formData, setFormData] = useState({
+    username: 'kminchelle',
+    password: '0lelplR',
     secure: true,
-    // errors: {username: 'required', password: 'required'} as unknown,
-    errors: {} as unknown,
-    unauthorized: null,
+  } as IFormInput);
+
+  const [formValidation, setFormValidation] = useState({
+    errors: {} as IFormInput,
+    message: '',
     loading: false,
+    valid: true,
   });
 
-  const handleChange = (a: any, b: any): void => {};
+  const handleChange = (field: string, value: unknown) => {
+    setFormData({
+      ...formData,
+      [field]: field === 'secure' ? !formData.secure : value,
+    });
+  };
 
-  const handleLogin = async () => {};
+  const handleValidation = () => {
+    const errors = {} as IFormInput;
+    let valid = true;
+    if (!formData.username.trim()) {
+      errors.username = 'username is required';
+    }
+    if (!formData.password.trim()) {
+      errors.password = 'password is required';
+    }
+
+    if (Object.keys(errors).length) {
+      valid = false;
+    }
+
+    return { valid, errors };
+  };
+
+  const handleSubmit = async () => {
+    const { valid, errors } = handleValidation();
+    if (!valid) {
+      setFormValidation({
+        ...formValidation,
+        errors,
+        loading: false,
+        valid,
+      });
+      return;
+    }
+
+    try {
+      setFormValidation({
+        ...formValidation,
+        loading: true,
+      });
+      const response = await dispatch(authLogin({ ...formData }));
+      console.log(unwrapResult(response));
+    } catch (err) {
+      const error = err as unknown as UnSafeObject;
+      const message = error.message as string;
+      console.log('login failed: ', error);
+      setFormValidation({
+        ...formValidation,
+        message: message ?? 'Login failed',
+        loading: false,
+      });
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Login</Text>
-        <Text style={[styles.title, styles.subTitle]}>
-          Please Login to continue our app
-        </Text>
-      </View>
-
-      <View style={styles.form}>
-        <View style={[styles.form_row]}>
-          <View style={styles.form_control}>
-            <TextInput
-              style={[styles.form_input]}
-              placeholder="Enter Username"
-              autoComplete="username"
-              autoCapitalize="none"
-              onChangeText={value => handleChange('username', value)}
-            />
+    <>
+      <GradientView>
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <Text style={styles.title}>Login</Text>
+            <Text style={[styles.title, styles.subTitle]}>Please Login to continue our app</Text>
+            <Text style={[styles.title, styles.subTitle, { color: 'red' }]}>
+              {formValidation.message}
+            </Text>
           </View>
-          {formData.errors?.username ? (
-            <Text style={styles.error}>{formData.errors?.username}</Text>
-          ) : null}
-        </View>
 
-        <View style={styles.form_row}>
-          <View style={[styles.form_control]}>
-            <View style={[styles.form_group]}>
-              <TextInput
-                style={styles.form_input}
-                placeholder="Enter Password"
-                autoComplete="password"
-                onChangeText={value => handleChange('password', value)}
-              />
-              <TouchableOpacity
-                style={{paddingLeft: 15}}
-                onPress={() => handleChange('secure', true)}>
-                {formData.secure ? (
-                  <FIcon
-                    name="eye-slash"
-                    size={22}
-                    color={SECONDARY_INPUT_FIELD_COLOR}
-                  />
-                ) : (
-                  <FIcon
-                    name="eye"
-                    size={22}
-                    color={SECONDARY_INPUT_FIELD_COLOR}
-                  />
-                )}
-              </TouchableOpacity>
+          <View style={styles.form}>
+            <View style={[styles.form_row]}>
+              <View style={styles.form_control}>
+                <TextInput
+                  style={[styles.form_input]}
+                  placeholder="Enter Username"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  value={formData.username}
+                  onChangeText={value => handleChange('username', value)}
+                  placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
+                />
+              </View>
+              {formValidation?.errors?.username ? (
+                <Text style={styles.error}>{formValidation?.errors?.username}</Text>
+              ) : null}
             </View>
+
+            <View style={styles.form_row}>
+              <View style={[styles.form_control]}>
+                <View style={[styles.form_group]}>
+                  <TextInput
+                    style={styles.form_input}
+                    placeholder="Enter Password"
+                    autoComplete="password"
+                    secureTextEntry={formData.secure}
+                    value={formData.password}
+                    onChangeText={value => handleChange('password', value)}
+                    placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
+                  />
+                  <TouchableOpacity
+                    style={{ paddingLeft: 15 }}
+                    onPress={() => handleChange('secure', true)}>
+                    {formData.secure ? (
+                      <FIcon name="eye-slash" size={22} color={SECONDARY_INPUT_FIELD_COLOR} />
+                    ) : (
+                      <FIcon name="eye" size={22} color={SECONDARY_INPUT_FIELD_COLOR} />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+              {formValidation.errors?.password ? (
+                <Text style={styles.error}>{formValidation.errors?.password}</Text>
+              ) : null}
+            </View>
+
+            <TouchableOpacity onPress={() => {}}>
+              <Text style={styles.forget_password}>Forget Password?</Text>
+            </TouchableOpacity>
           </View>
-          {formData.errors?.password ? (
-            <Text style={styles.error}>{formData.errors?.password}</Text>
-          ) : null}
+
+          <TouchableOpacity
+            onPress={handleSubmit}
+            style={styles.button}
+            disabled={formValidation.loading}>
+            {formValidation.loading && (
+              <ActivityIndicator size="small" style={styles.button_loading} />
+            )}
+            <Text style={styles.button_text}>Sign In</Text>
+          </TouchableOpacity>
+
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={{ color: SECONDARY_INPUT_FIELD_COLOR }}>Don't have and account? </Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
+              <Text style={{ color: SECONDARY_BG_COLOR, fontWeight: '600' }}>Sign up for free</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-
-        <Text style={styles.forget_password}>Forget Password?</Text>
-      </View>
-
-      <View style={styles.button}>
-        <Text style={styles.button_text}>Sign In</Text>
-      </View>
-
-      <View>
-        <Text style={{color: SECONDARY_INPUT_FIELD_COLOR}}>
-          Don't have and account?{' '}
-          <Text style={{color: SECONDARY_BG_COLOR, fontWeight: '600'}}>
-            Sign up for free
-          </Text>
-        </Text>
-      </View>
-
-      {/* <View>
-        <Text style={{color: SECONDARY_INPUT_FIELD_COLOR}}>
-          Alerady have account?{' '}
-          <Text style={{color: SECONDARY_BG_COLOR, fontWeight: '600'}}>
-            Login
-          </Text>
-        </Text>
-      </View> */}
-    </View>
+      </GradientView>
+    </>
   );
 }
 
@@ -131,12 +201,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     gap: 40,
-    backgroundColor: PRIMARY_BG_COLOR,
     justifyContent: 'center',
     alignItems: 'center',
     alignContent: 'center',
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
-    padding: 30,
   },
   header: {
     gap: 15,
@@ -169,7 +236,9 @@ const styles = StyleSheet.create({
     backgroundColor: SECONDARY_INPUT_FIELD_BG,
     borderRadius: 14,
     padding: 15,
-    height: 50,
+    paddingTop: Platform.OS === 'android' ? 5 : 15,
+    paddingBottom: Platform.OS === 'android' ? 5 : 15,
+    height: 55,
   },
   form_input: {
     color: SECONDARY_INPUT_FIELD_COLOR,
@@ -183,8 +252,10 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   button: {
+    flexDirection: 'row',
     backgroundColor: SECONDARY_BG_COLOR,
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 15,
     borderRadius: 14,
     width: '100%',
@@ -194,6 +265,10 @@ const styles = StyleSheet.create({
     color: PRIMARY_COLOR,
     fontSize: 16,
     textAlign: 'center',
+  },
+  button_loading: {
+    color: PRIMARY_BG_COLOR,
+    paddingRight: 10,
   },
   error: {
     color: 'red',

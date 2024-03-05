@@ -1,16 +1,17 @@
 import React from 'react';
 import { StatusBar } from 'react-native';
 import { useSelector } from 'react-redux';
+import AuthNavigator from './navigators/AuthNavigator';
 import MainNavigator from './navigators/MainNavigator';
-import { userSelector } from './store';
-import LoginScreen from './screens/LoginScreen';
+import { selectUser } from './store';
 
 const App = (): React.JSX.Element => {
-  const user = useSelector(userSelector);
+  const user = useSelector(selectUser);
+  console.log('APP.....');
   if (!user) {
     return (
       <>
-        <LoginScreen />
+        <AuthNavigator />
       </>
     );
   }

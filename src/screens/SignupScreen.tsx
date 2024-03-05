@@ -1,0 +1,294 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+import FIcon from 'react-native-vector-icons/FontAwesome';
+// import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
+// import Loading from '../components/Loading';
+
+import { NavigationProp } from '@react-navigation/native';
+import { unwrapResult } from '@reduxjs/toolkit';
+import { useDispatch } from 'react-redux';
+import GradientView from '../components/common/GradientView';
+import { authLogin } from '../store';
+import {
+  LINK_COLOR,
+  PRIMARY_BG_COLOR,
+  PRIMARY_COLOR,
+  RootStackParamList,
+  SECONDARY_BG_COLOR,
+  SECONDARY_INPUT_FIELD_BG,
+  SECONDARY_INPUT_FIELD_COLOR,
+  UnSafeObject,
+} from '../types';
+
+interface IFormInput {
+  name: string;
+  email: string;
+  password: string;
+  secure?: boolean;
+}
+
+export default function SignupScreen({
+  navigation,
+}: {
+  navigation: NavigationProp<RootStackParamList, 'Login'>;
+}): React.JSX.Element {
+  const dispatch = useDispatch();
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    secure: true,
+  } as IFormInput);
+
+  const [formValidation, setFormValidation] = useState({
+    errors: {} as IFormInput,
+    message: '',
+    loading: false,
+    valid: true,
+  });
+
+  const handleChange = (field: string, value: unknown) => {
+    setFormData({
+      ...formData,
+      [field]: field === 'secure' ? !formData.secure : value,
+    });
+  };
+
+  const handleValidation = () => {
+    const errors = {} as IFormInput;
+    let valid = true;
+    if (!formData.name.trim()) {
+      errors.name = 'name is required';
+    }
+    if (!formData.email.trim()) {
+      errors.email = 'email is required';
+    }
+    if (!formData.password.trim()) {
+      errors.password = 'password is required';
+    }
+
+    if (Object.keys(errors).length) {
+      valid = false;
+    }
+
+    return { valid, errors };
+  };
+
+  const handleSubmit = async () => {
+    const { valid, errors } = handleValidation();
+    if (!valid) {
+      setFormValidation({
+        ...formValidation,
+        errors,
+        loading: false,
+        valid,
+      });
+      return;
+    }
+
+    try {
+      setFormValidation({
+        ...formValidation,
+        loading: true,
+      });
+      const response = await dispatch(authLogin({ ...formData }));
+      console.log(unwrapResult(response));
+    } catch (err) {
+      const error = err as unknown as UnSafeObject;
+      const message = error.message as string;
+      console.log('login failed: ', error);
+      setFormValidation({
+        ...formValidation,
+        message: message ?? 'Login failed',
+        loading: false,
+      });
+    }
+  };
+
+  return (
+    <>
+      <GradientView>
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <Text style={styles.title}>Login</Text>
+            <Text style={[styles.title, styles.subTitle]}>Please Signup to continue our app</Text>
+            <Text style={[styles.title, styles.subTitle, { color: 'red' }]}>
+              {formValidation.message}
+            </Text>
+          </View>
+
+          <View style={styles.form}>
+            <View style={[styles.form_row]}>
+              <View style={styles.form_control}>
+                <TextInput
+                  style={[styles.form_input]}
+                  placeholder="Enter Name"
+                  autoComplete="name"
+                  autoCapitalize="none"
+                  onChangeText={value => handleChange('name', value)}
+                  placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
+                />
+              </View>
+              {formValidation?.errors?.name ? (
+                <Text style={styles.error}>{formValidation?.errors?.name}</Text>
+              ) : null}
+            </View>
+
+            <View style={[styles.form_row]}>
+              <View style={styles.form_control}>
+                <TextInput
+                  style={[styles.form_input]}
+                  placeholder="youremail@gmail.com"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  onChangeText={value => handleChange('email', value)}
+                  placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
+                />
+              </View>
+              {formValidation?.errors?.email ? (
+                <Text style={styles.error}>{formValidation?.errors?.email}</Text>
+              ) : null}
+            </View>
+
+            <View style={styles.form_row}>
+              <View style={[styles.form_control]}>
+                <View style={[styles.form_group]}>
+                  <TextInput
+                    style={styles.form_input}
+                    placeholder="Enter Password"
+                    autoComplete="password"
+                    secureTextEntry={formData.secure}
+                    onChangeText={value => handleChange('password', value)}
+                    placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
+                  />
+                  <TouchableOpacity
+                    style={{ paddingLeft: 15 }}
+                    onPress={() => handleChange('secure', true)}>
+                    {formData.secure ? (
+                      <FIcon name="eye-slash" size={22} color={SECONDARY_INPUT_FIELD_COLOR} />
+                    ) : (
+                      <FIcon name="eye" size={22} color={SECONDARY_INPUT_FIELD_COLOR} />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+              {formValidation.errors?.password ? (
+                <Text style={styles.error}>{formValidation.errors?.password}</Text>
+              ) : null}
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={handleSubmit}
+            style={styles.button}
+            disabled={formValidation.loading}>
+            {formValidation.loading && (
+              <ActivityIndicator size="small" style={styles.button_loading} />
+            )}
+            <Text style={styles.button_text}>Sign In</Text>
+          </TouchableOpacity>
+
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={{ color: SECONDARY_INPUT_FIELD_COLOR }}>Alerady have account? </Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+              <Text style={{ color: SECONDARY_BG_COLOR, fontWeight: '600' }}>Login</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </GradientView>
+    </>
+  );
+}
+
+// const screen = Dimensions.get('screen');
+// const logo_height = screen.height * 0.15;
+// console.log(StatusBar.currentHeight);
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    gap: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignContent: 'center',
+  },
+  header: {
+    gap: 15,
+  },
+  title: {
+    color: PRIMARY_COLOR,
+    fontSize: 26,
+    fontWeight: '600',
+    textShadowColor: 'black',
+    textShadowRadius: 1,
+    textAlign: 'center',
+  },
+  subTitle: {
+    fontSize: 16,
+  },
+  form: {
+    gap: 10,
+    width: '100%',
+  },
+  form_row: {
+    minHeight: 60,
+  },
+  form_group: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    // paddingRight: 15,
+  },
+  form_control: {
+    backgroundColor: SECONDARY_INPUT_FIELD_BG,
+    borderRadius: 14,
+    padding: 15,
+    paddingTop: Platform.OS === 'android' ? 5 : 15,
+    paddingBottom: Platform.OS === 'android' ? 5 : 15,
+    height: 55,
+  },
+  form_input: {
+    color: SECONDARY_INPUT_FIELD_COLOR,
+    fontWeight: '600',
+    fontSize: 16,
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  forget_password: {
+    color: LINK_COLOR,
+    textAlign: 'right',
+  },
+  button: {
+    flexDirection: 'row',
+    backgroundColor: SECONDARY_BG_COLOR,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 15,
+    borderRadius: 14,
+    width: '100%',
+  },
+  button_text: {
+    fontWeight: 'bold',
+    color: PRIMARY_COLOR,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button_loading: {
+    color: PRIMARY_BG_COLOR,
+    paddingRight: 10,
+  },
+  error: {
+    color: 'red',
+    paddingLeft: 5,
+    paddingTop: 3,
+  },
+});

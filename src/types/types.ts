@@ -1,5 +1,8 @@
+import { UnsafeObject } from 'react-native/Libraries/Types/CodegenTypes';
+
 export type RootStackParamList = {
   Login: undefined;
+  Signup: undefined;
   Main: undefined;
   VoiceLibrary: undefined;
   Package: undefined;
@@ -19,3 +22,18 @@ export type MainTabParamList = {
   SpeechSynthesis: undefined;
   Profile: undefined;
 };
+
+export type UnSafeObject<T = unknown> = Record<string, T>;
+
+export interface IApiError {
+  message: string;
+  code?: number;
+  extra?: UnSafeObject | string | UnSafeObject[];
+}
+
+export interface IApiResponse<T = unknown> {
+  metadata?: UnsafeObject;
+  message?: string;
+  errors: IApiError;
+  result: T;
+}

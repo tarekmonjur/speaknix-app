@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  ImageBackground,
-  View,
-  StyleSheet,
-  useColorScheme,
-} from 'react-native';
-import {Colors} from 'react-native/Libraries/NewAppScreen';
+import { ActivityIndicator, ImageBackground, StyleSheet, View, useColorScheme } from 'react-native';
+import { Colors } from 'react-native/Libraries/NewAppScreen';
 
 const styles = StyleSheet.create({
   container: {
@@ -21,14 +15,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  text: {color: ''},
+  text: { color: '' },
 });
 
 type Props = React.PropsWithoutRef<{
   loading?: boolean;
 }>;
 
-export default function SplashScreen({loading}: Props): React.JSX.Element {
+export default function SplashScreen({ loading }: Props): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
   styles.text.color = isDarkMode ? Colors.lighter : Colors.darker;
   return (
@@ -37,9 +31,7 @@ export default function SplashScreen({loading}: Props): React.JSX.Element {
         source={require('./../../assets/logo.png')}
         resizeMode="center"
         style={styles.item}>
-        {loading && (
-          <ActivityIndicator size="large" color={styles.text.color} />
-        )}
+        {loading && <ActivityIndicator size="large" color={styles.text.color} />}
       </ImageBackground>
     </View>
   );
