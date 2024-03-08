@@ -1,11 +1,33 @@
-import { configureStore } from '@reduxjs/toolkit';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import { persistReducer, persistStore } from 'redux-persist';
 import authReducer, { AuthSlice } from './slices/authSlice';
 
-export const store = configureStore({
-  reducer: {
-    [AuthSlice.name]: authReducer,
-  },
+const rootPersistConfig = {
+  key: 'root',
+  storage: AsyncStorage,
+  blacklist: [AuthSlice.name],
+};
+
+const authPersistConfig = {
+  key: 'auth',
+  storage: AsyncStorage,
+  whitelist: ['user', 'accessToken'],
+};
+
+const rootReducer = combineReducers({
+  [AuthSlice.name]: persistReducer(authPersistConfig, authReducer),
 });
+
+const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
+
+export const store = configureStore({
+  reducer: persistedReducer,
+  middleware: getDefaultMiddleware => getDefaultMiddleware({ serializableCheck: false }),
+  devTools: true,
+});
+
+export const persistedStore = persistStore(store);
 
 // Infer the `RootState` and `AppDispatch` types from the store itself
 export type AppState = ReturnType<typeof store.getState>;

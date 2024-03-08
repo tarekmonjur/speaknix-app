@@ -10,14 +10,11 @@ import {
 } from 'react-native';
 
 import FIcon from 'react-native-vector-icons/FontAwesome';
-// import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-// import Loading from '../components/Loading';
 
 import { NavigationProp } from '@react-navigation/native';
-import { unwrapResult } from '@reduxjs/toolkit';
 import { useDispatch } from 'react-redux';
 import GradientView from '../components/common/GradientView';
-import { authLogin } from '../store';
+import { authSignup } from '../store';
 import {
   LINK_COLOR,
   PRIMARY_BG_COLOR,
@@ -28,6 +25,7 @@ import {
   SECONDARY_INPUT_FIELD_COLOR,
   UnSafeObject,
 } from '../types';
+import { unwrapResult } from '@reduxjs/toolkit';
 
 interface IFormInput {
   name: string;
@@ -43,9 +41,9 @@ export default function SignupScreen({
 }): React.JSX.Element {
   const dispatch = useDispatch();
   const [formData, setFormData] = useState({
-    name: '',
+    name: 'kminchelle',
     email: '',
-    password: '',
+    password: '0lelplR',
     secure: true,
   } as IFormInput);
 
@@ -67,13 +65,13 @@ export default function SignupScreen({
     const errors = {} as IFormInput;
     let valid = true;
     if (!formData.name.trim()) {
-      errors.name = 'name is required';
+      errors.name = 'Name is required';
     }
     if (!formData.email.trim()) {
-      errors.email = 'email is required';
+      errors.email = 'Email is required';
     }
     if (!formData.password.trim()) {
-      errors.password = 'password is required';
+      errors.password = 'Password is required';
     }
 
     if (Object.keys(errors).length) {
@@ -98,17 +96,19 @@ export default function SignupScreen({
     try {
       setFormValidation({
         ...formValidation,
+        errors: {} as IFormInput,
+        message: '',
         loading: true,
       });
-      const response = await dispatch(authLogin({ ...formData }));
-      console.log(unwrapResult(response));
+      unwrapResult(await dispatch(authSignup({ ...formData })));
     } catch (err) {
       const error = err as unknown as UnSafeObject;
       const message = error.message as string;
-      console.log('login failed: ', error);
+      console.log('Signup failed: ', error);
       setFormValidation({
         ...formValidation,
-        message: message ?? 'Login failed',
+        errors: {} as IFormInput,
+        message: message ?? 'Signup failed',
         loading: false,
       });
     }
@@ -119,7 +119,7 @@ export default function SignupScreen({
       <GradientView>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.title}>Login</Text>
+            <Text style={styles.title}>Signup</Text>
             <Text style={[styles.title, styles.subTitle]}>Please Signup to continue our app</Text>
             <Text style={[styles.title, styles.subTitle, { color: 'red' }]}>
               {formValidation.message}
@@ -133,6 +133,7 @@ export default function SignupScreen({
                   style={[styles.form_input]}
                   placeholder="Enter Name"
                   autoComplete="name"
+                  value={formData.name}
                   autoCapitalize="none"
                   onChangeText={value => handleChange('name', value)}
                   placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
@@ -147,7 +148,7 @@ export default function SignupScreen({
               <View style={styles.form_control}>
                 <TextInput
                   style={[styles.form_input]}
-                  placeholder="youremail@gmail.com"
+                  placeholder="Enter Email"
                   autoComplete="email"
                   autoCapitalize="none"
                   onChangeText={value => handleChange('email', value)}
@@ -166,6 +167,7 @@ export default function SignupScreen({
                     style={styles.form_input}
                     placeholder="Enter Password"
                     autoComplete="password"
+                    value={formData.password}
                     secureTextEntry={formData.secure}
                     onChangeText={value => handleChange('password', value)}
                     placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
@@ -194,7 +196,7 @@ export default function SignupScreen({
             {formValidation.loading && (
               <ActivityIndicator size="small" style={styles.button_loading} />
             )}
-            <Text style={styles.button_text}>Sign In</Text>
+            <Text style={styles.button_text}>Sign Up</Text>
           </TouchableOpacity>
 
           <View style={{ flexDirection: 'row' }}>

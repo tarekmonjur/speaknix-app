@@ -7,9 +7,14 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "start-dev": "npm run start && npm run android",
+    "start-dev-debug": "react-native start --experimental-debugger",
+    "start-dev-rnd": "react-native start && react-native-debugger",
+    "rnddebug": "open 'rndebugger://localhost?host=localhost&port=8081'"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "^1.22.3",
     "@react-navigation/bottom-tabs": "^6.5.12",
     "@react-navigation/native": "^6.1.10",
     "@react-navigation/stack": "^6.3.21",
@@ -27,7 +32,8 @@
     "react-native-select-dropdown": "^3.4.0",
     "react-native-svg": "^14.1.0",
     "react-native-vector-icons": "^10.0.3",
-    "react-redux": "^9.1.0"
+    "react-redux": "^9.1.0",
+    "redux-persist": "^6.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
@@ -44,7 +50,10 @@
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
     "prettier": "2.8.8",
+    "react-native-devsettings": "^1.0.5",
+    "react-native-flipper": "^0.212.0",
     "react-test-renderer": "18.2.0",
+    "redux-flipper": "^2.0.3",
     "typescript": "5.0.4"
   },
   "engines": {

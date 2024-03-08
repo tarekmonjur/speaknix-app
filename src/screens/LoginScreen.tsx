@@ -83,6 +83,7 @@ export default function LoginScreen({
       setFormValidation({
         ...formValidation,
         errors,
+        message: '',
         loading: false,
         valid,
       });
@@ -92,16 +93,19 @@ export default function LoginScreen({
     try {
       setFormValidation({
         ...formValidation,
+        errors: {} as IFormInput,
+        message: '',
         loading: true,
       });
       const response = await dispatch(authLogin({ ...formData }));
-      console.log(unwrapResult(response));
+      unwrapResult(response);
     } catch (err) {
       const error = err as unknown as UnSafeObject;
       const message = error.message as string;
       console.log('login failed: ', error);
       setFormValidation({
         ...formValidation,
+        errors: {} as IFormInput,
         message: message ?? 'Login failed',
         loading: false,
       });

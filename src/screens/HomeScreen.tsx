@@ -1,18 +1,11 @@
 import React, { useRef, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-} from 'react-native';
-import {
-  MusicRecapIcon,
-  MusicPlayIcon,
-  DownloadIcon,
-} from '../../src/components/icons';
+import { StyleSheet, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
+import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../src/components/icons';
 import GradientView from '../components/common/GradientView';
-import TextArea from '../components/widgets/TextArea';
 import Header from '../components/common/Header';
 import PickerSelector from '../components/common/PickerSelector';
+import TextArea from '../components/widgets/TextArea';
 
 const voiceOptions = [
   {
@@ -49,7 +42,7 @@ const voiceOptions = [
     id: 7,
     title: 'Rabista',
     isSelected: false,
-  }
+  },
 ];
 
 const languageOptions = [
@@ -87,7 +80,7 @@ const languageOptions = [
     id: 7,
     title: 'Bangla',
     isSelected: false,
-  }
+  },
 ];
 
 const HomeScreen = (): React.JSX.Element => {
@@ -96,8 +89,8 @@ const HomeScreen = (): React.JSX.Element => {
   const [selectedVoice, setSelectedVoice] = useState<String>('');
   const [selectedLang, setSelectedLang] = useState<String>('');
 
-  console.log("SELECTED VOICE: ", selectedVoice);
-  console.log("SELECTED LANG: ", selectedLang);
+  console.log('SELECTED VOICE:', selectedVoice);
+  console.log('SELECTED LANG: ', selectedLang);
 
   return (
     <GradientView>
@@ -112,7 +105,7 @@ const HomeScreen = (): React.JSX.Element => {
 
       <PickerSelector
         pickerRef={languagesBottomSheetRef}
-        variant='lang'
+        variant="lang"
         pickerOptions={languageOptions}
         selectedOption={selectedLang}
         setSelectedOption={setSelectedLang}
