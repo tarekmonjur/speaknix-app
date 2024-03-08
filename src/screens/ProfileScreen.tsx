@@ -6,6 +6,8 @@ import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 import { RootStackParamList, MainTabParamList } from '../types';
 import Header from '../components/common/Header';
+import { useDispatch } from 'react-redux';
+import { logout } from '../store/slices/authSlice';
 
 type ProfileScreenRouteProp = RouteProp<MainTabParamList, 'Profile'>;
 type ProfileScreenNavigationProp = NavigationProp<RootStackParamList, 'Package'>;
@@ -16,7 +18,7 @@ interface ProfileScreenProps {
 }
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
-
+  const dispatch = useDispatch();
   return (
     <GradientView>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
@@ -29,19 +31,20 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
             <ProfileAvatarIcon />
           </View>
 
-          <View>
-            <Text style={[styles.textWhite, styles.profileName]}>
-              Itunuoluwa Abidoye
-            </Text>
-            <Text style={[styles.textWhite, styles.profileEmail]}>
-              @Itunuoluwa
-            </Text>
+          <View style={{ marginTop: -15 }}>
+            <Text style={[styles.textWhite, styles.profileName]}>Itunuoluwa Abidoye</Text>
+            <Text style={[styles.textWhite, styles.profileEmail]}>@Itunuoluwa</Text>
+            <TouchableOpacity onPress={() => dispatch(logout({}))}>
+              <Text style={[styles.textWhite, styles.profileEmail]}>Logout</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
         <View style={styles.musicListViewWrapper}>
           {/* ===== SPEECH HISTORY ===== */}
-          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('SpeechHistory')}>
+          <TouchableOpacity
+            style={styles.musicListView}
+            onPress={() => navigation.navigate('SpeechHistory')}>
             <View>
               <MusicListIcon />
             </View>
@@ -59,7 +62,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           </TouchableOpacity> */}
 
           {/* ===== VOICE LAB ===== */}
-          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceHistory')}>
+          <TouchableOpacity
+            style={styles.musicListView}
+            onPress={() => navigation.navigate('VoiceHistory')}>
             <View>
               <MusicListIcon />
             </View>
@@ -68,7 +73,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           </TouchableOpacity>
 
           {/* ===== VOICE LIBRARY ===== */}
-          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceLibrary')}>
+          <TouchableOpacity
+            style={styles.musicListView}
+            onPress={() => navigation.navigate('VoiceLibrary')}>
             <View>
               <MusicListIcon />
             </View>
@@ -77,7 +84,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           </TouchableOpacity>
 
           {/* ===== GENERATED VOICE ===== */}
-          <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('GeneratedVoice')}>
+          <TouchableOpacity
+            style={styles.musicListView}
+            onPress={() => navigation.navigate('GeneratedVoice')}>
             <View>
               <MusicListIcon />
             </View>
@@ -86,7 +95,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           </TouchableOpacity>
 
           {/* ===== PROJECTS ===== */}
-          <TouchableOpacity style={[styles.musicListView, styles.borderNull]} onPress={() => navigation.navigate('Projects')}>
+          <TouchableOpacity
+            style={[styles.musicListView, styles.borderNull]}
+            onPress={() => navigation.navigate('Projects')}>
             <View>
               <MusicListIcon />
             </View>

@@ -3,6 +3,7 @@ import {
   // createSelector,
   createSlice,
 } from '@reduxjs/toolkit';
+import { REHYDRATE } from 'redux-persist';
 import apiClient from '../api/api';
 import { AppState } from './../index';
 
@@ -47,8 +48,19 @@ const initialState = {
 export const AuthSlice = createSlice({
   name: authSlice,
   initialState,
-  reducers: {},
+  reducers: {
+    logout(state, action) {
+      console.log(action);
+      state.user = null;
+      state.accessToken = null;
+    },
+  },
   extraReducers: builder => {
+    builder.addCase(REHYDRATE, state => {
+      if (state.user) {
+        state.accessToken = state.user?.token;
+      }
+    });
     builder.addCase(authLogin.pending, state => {
       // state.isLoading = true;
     });
@@ -74,5 +86,5 @@ export const selectUser = (state: AppState) => state.authSlice.user;
 
 // export const userSelector = createSelector(selectUser, user => user);
 
-export const {} = AuthSlice.actions;
+export const { logout } = AuthSlice.actions;
 export default AuthSlice.reducer;
