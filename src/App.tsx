@@ -1,6 +1,5 @@
 import React from 'react';
 import { StatusBar } from 'react-native';
-import 'react-native-devsettings';
 import { useSelector } from 'react-redux';
 import AuthNavigator from './navigators/AuthNavigator';
 import MainNavigator from './navigators/MainNavigator';

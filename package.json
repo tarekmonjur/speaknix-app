@@ -8,8 +8,10 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "start-dev": "react-native start",
-    "debug": "open 'rndebugger://localhost?host=localhost&port=8081'"
+    "start-dev": "npm run start && npm run android",
+    "start-dev-debug": "react-native start --experimental-debugger",
+    "start-dev-rnd": "react-native start && react-native-debugger",
+    "rnddebug": "open 'rndebugger://localhost?host=localhost&port=8081'"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^1.22.3",
