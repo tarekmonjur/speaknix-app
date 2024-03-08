@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
 import authReducer, { AuthSlice } from './slices/authSlice';
-const createDebugger = require('redux-flipper').default;
 
 const rootPersistConfig = {
   key: 'root',
@@ -24,9 +23,7 @@ const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
 
 export const store = configureStore({
   reducer: persistedReducer,
-  middleware: getDefaultMiddleware =>
-    getDefaultMiddleware({ serializableCheck: false }).concat(createDebugger()),
-
+  middleware: getDefaultMiddleware => getDefaultMiddleware({ serializableCheck: false }),
   devTools: true,
 });
 
