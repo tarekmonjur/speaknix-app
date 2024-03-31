@@ -1,3 +1,10 @@
+# Speaknix - AI Voice Generate APP
+
+
+> API Docs URL: https://dev.speaknix.com/api/docs
+<br>
+API URL: https://dev.speaknix.com
+
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
 # Getting Started
