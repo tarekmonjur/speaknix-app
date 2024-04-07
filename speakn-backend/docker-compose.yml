@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  api:
+    ports:
+    - "8000:8000"
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: prod
+    image: speakn:${SPEAKN_VERSION:-latest}
+    restart: always
+    env_file:
+    - .env.dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPEAKN_HOST: ${SPEAKN_HOST}
+      SPEAKN_DB_HOST: ${SPEAKN_DB_HOST}
+      SPEAKN_DB_PORT: ${SPEAKN_DB_PORT}
+      SPEAKN_DB_USER: ${SPEAKN_DB_USER}
+      SPEAKN_DB_PASS: ${SPEAKN_DB_PASS}
+      SPEAKN_DB_BASE: ${SPEAKN_DB_BASE}
+      SPEAKN_XI_API_KEY: ${SPEAKN_XI_API_KEY}
+      SPEAKN_SECRET_KEY: ${SPEAKN_SECRET_KEY}
+      SPEAKN_STRIPE_SECRET_KEY: ${SPEAKN_STRIPE_SECRET_KEY}
+      SPEAKN_STRIPE_PUBLISHABLE_KEY: ${SPEAKN_STRIPE_PUBLISHABLE_KEY}
+      SPEAKN_ENCRYPTION_KEY: ${SPEAKN_ENCRYPTION_KEY}
+  db:
+    ports:
+      - "5432:5432"
+    image: bitnami/postgresql:15
+    hostname: ${SPEAKN_DB_HOST}
+    environment:
+      POSTGRES_USER: ${SPEAKN_DB_USER}
+      POSTGRES_PASSWORD: ${SPEAKN_DB_PASS}
+      POSTGRES_DB: ${SPEAKN_DB_BASE}
+    volumes:
+    - speakn-db-data:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: pg_isready -U postgres # Change to use the default PostgreSQL user
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: bitnami/redis:6.2-debian-11
+    hostname: "speaknix-redis"
+    restart: always
+    environment:
+      ALLOW_EMPTY_PASSWORD: "yes"
+    healthcheck:
+      test: redis-cli ping
+      interval: 1s
+      timeout: 3s
+      retries: 50
+volumes:
+  speakn-db-data:
+    name: speakn-db-data

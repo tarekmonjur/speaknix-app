@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  api:
+    ports:
+    - "8000:8000"
+    build:
+      target: dev
+    volumes:
+    - .:/app/src/
+    environment:
+      speakn_RELOAD: "True"
+      speakn_DB_HOST: "db" # Update to use the service name of the database container
