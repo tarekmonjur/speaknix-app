@@ -1,7 +1,8 @@
-const API_BASE_URL = 'https://dummyjson.com';
+// const API_BASE_URL = 'https://dev.speaknix.com/api';
+const API_BASE_URL = 'http://192.168.1.105:8000/api';
 const DEFAULT_TIMEOUT = 30_000;
 import axios, { AxiosError } from 'axios';
-import { IApiError, IApiResponse } from '../../types';
+import { IApiResponse } from '../../types';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -24,17 +25,16 @@ apiClient.interceptors.request.use(config => {
 apiClient.interceptors.response.use(
   response => response,
   (error: AxiosError) => {
+    // console.log('request error', error);
     const errors = error as AxiosError<IApiResponse>;
-    let errorData = {} as IApiError;
-
-    if (errors?.response?.data.errors) {
-      errorData = errors.response.data.errors;
-    } else if (errors?.response?.data.message) {
-      errorData = { message: errors?.response?.data?.message };
+    let errorData: IApiResponse;
+    if (errors.response?.status === 422) {
+      errorData = { error: 'Validation Failed', message: 'Validation Error' } as IApiResponse;
+    } else if (errors?.response?.data) {
+      errorData = errors?.response?.data;
     } else {
-      errorData = { message: error?.message };
+      errorData = { error: errors.message, message: errors.code } as IApiResponse;
     }
-    console.log('request error', errorData);
     return Promise.reject(errorData);
   },
 );

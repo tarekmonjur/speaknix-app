@@ -14,10 +14,11 @@ import FIcon from 'react-native-vector-icons/FontAwesome';
 
 import { NavigationProp } from '@react-navigation/native';
 import { unwrapResult } from '@reduxjs/toolkit';
-import { useDispatch } from 'react-redux';
 import GradientView from '../components/common/GradientView';
 import { authLogin } from '../store';
+import { useAppDispatch } from '../store/hooks';
 import {
+  IUnSafeObject,
   LINK_COLOR,
   PRIMARY_BG_COLOR,
   PRIMARY_COLOR,
@@ -25,11 +26,10 @@ import {
   SECONDARY_BG_COLOR,
   SECONDARY_INPUT_FIELD_BG,
   SECONDARY_INPUT_FIELD_COLOR,
-  UnSafeObject,
 } from './../types';
 
 interface IFormInput {
-  username: string;
+  email: string;
   password: string;
   secure?: boolean;
 }
@@ -39,10 +39,10 @@ export default function LoginScreen({
 }: {
   navigation: NavigationProp<RootStackParamList, 'Signup'>;
 }): React.JSX.Element {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const [formData, setFormData] = useState({
-    username: 'kminchelle',
-    password: '0lelplR',
+    email: 'tarekmonjur@gmail.com',
+    password: 'tarekmonjur',
     secure: true,
   } as IFormInput);
 
@@ -63,8 +63,8 @@ export default function LoginScreen({
   const handleValidation = () => {
     const errors = {} as IFormInput;
     let valid = true;
-    if (!formData.username.trim()) {
-      errors.username = 'username is required';
+    if (!formData.email.trim()) {
+      errors.email = 'username is required';
     }
     if (!formData.password.trim()) {
       errors.password = 'password is required';
@@ -100,8 +100,8 @@ export default function LoginScreen({
       const response = await dispatch(authLogin({ ...formData }));
       unwrapResult(response);
     } catch (err) {
-      const error = err as unknown as UnSafeObject;
-      const message = error.message as string;
+      const error = err as unknown as IUnSafeObject;
+      const message = error.error as string;
       console.log('login failed: ', error);
       setFormValidation({
         ...formValidation,
@@ -132,13 +132,13 @@ export default function LoginScreen({
                   placeholder="Enter Username"
                   autoComplete="username"
                   autoCapitalize="none"
-                  value={formData.username}
+                  value={formData.email}
                   onChangeText={value => handleChange('username', value)}
                   placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
                 />
               </View>
-              {formValidation?.errors?.username ? (
-                <Text style={styles.error}>{formValidation?.errors?.username}</Text>
+              {formValidation?.errors?.email ? (
+                <Text style={styles.error}>{formValidation?.errors?.email}</Text>
               ) : null}
             </View>
 

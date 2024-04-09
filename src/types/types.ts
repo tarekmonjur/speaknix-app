@@ -1,4 +1,3 @@
-import { UnsafeObject } from 'react-native/Libraries/Types/CodegenTypes';
 
 export type RootStackParamList = {
   Login: undefined;
@@ -23,17 +22,26 @@ export type MainTabParamList = {
   Profile: undefined;
 };
 
-export type UnSafeObject<T = unknown> = Record<string, T>;
+export type IUnSafeObject<T = unknown> = Record<string, T>;
 
-export interface IApiError {
-  message: string;
-  code?: number;
-  extra?: UnSafeObject | string | UnSafeObject[];
-}
+// export interface IApiError {
+//   message: string;
+//   code?: number;
+//   extra?: IUnSafeObject | string | IUnSafeObject[];
+// }
+
+// export interface IApiResponse<T = unknown> {
+//   metadata?: IUnSafeObject;
+//   message?: string;
+//   errors: IApiError;
+//   result: T;
+// }
 
 export interface IApiResponse<T = unknown> {
-  metadata?: UnsafeObject;
-  message?: string;
-  errors: IApiError;
-  result: T;
+  status: number;
+  success: boolean;
+  data: T | IUnSafeObject | null;
+  message: string;
+  error?: string;
+  pagination?: null | IUnSafeObject;
 }

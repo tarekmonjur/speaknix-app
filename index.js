@@ -11,6 +11,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { name as appName } from './app.json';
 import App from './src/App';
+import SplashScreen from './src/screens/SplashScreen';
 import { persistedStore, store } from './src/store';
 
 const Root = () => {
@@ -18,7 +19,7 @@ const Root = () => {
     <>
       <StrictMode>
         <Provider store={store}>
-          <PersistGate loading={null} persistor={persistedStore}>
+          <PersistGate loading={<SplashScreen />} persistor={persistedStore}>
             <App />
           </PersistGate>
         </Provider>

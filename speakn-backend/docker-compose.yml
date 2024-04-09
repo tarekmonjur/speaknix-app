@@ -11,6 +11,9 @@ services:
       target: prod
     image: speakn:${SPEAKN_VERSION:-latest}
     restart: always
+    # workding_dir: /app/src
+    volumes:
+      - ./:/app/src
     env_file:
     - .env.dev
     depends_on:

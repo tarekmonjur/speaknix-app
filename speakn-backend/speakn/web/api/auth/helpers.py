@@ -25,7 +25,7 @@ from speakn.db.models.verification_codes import VerificationCode
 from speakn.settings import settings
 from speakn.web.api.auth.schemas import FirebaseUser, UserCreate
 
-ACCESS_TOKEN_MINUTES_TO_EXPIRE = 15
+ACCESS_TOKEN_MINUTES_TO_EXPIRE = 3
 REFRESH_TOKEN_DAYS_TO_EXPIRE = 7
 REFRESH_TOKEN_TYPE = "refresh"  # noqa: S105
 ACCESS_TOKEN_TYPE = "access"  # noqa: S105
@@ -631,11 +631,11 @@ async def process_new_registration(user: UserCreate, db: AsyncSession) -> bool:
     await check_existing_user(db, user.email)
     verification_code = VerificationCode.generate_verification_code()
     await VerificationCode.add_verification_code(db, user.email, verification_code)
-    VerificationCode.send_verification_code(
-        email=user.email,
-        name=user.name,
-        code=verification_code,
-    )
+    # VerificationCode.send_verification_code(
+    #     email=user.email,
+    #     name=user.name,
+    #     code=verification_code,
+    # )
     return True
 
 

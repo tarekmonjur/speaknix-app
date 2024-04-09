@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
-import authReducer, { AuthSlice } from './slices/authSlice';
+import authReducer, { AuthSlice } from './slices';
 
 const rootPersistConfig = {
   key: 'root',
@@ -12,7 +12,7 @@ const rootPersistConfig = {
 const authPersistConfig = {
   key: 'auth',
   storage: AsyncStorage,
-  whitelist: ['user', 'accessToken'],
+  whitelist: ['user', 'accessToken', 'refreshToken'],
 };
 
 const rootReducer = combineReducers({
