@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "164443526019",
+    "project_id": "speaknix-app",
+    "storage_bucket": "speaknix-app.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164443526019:android:d177444683b883e116dcb6",
+        "android_client_info": {
+          "package_name": "com.speaknix.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "164443526019-kfvlrto2jhnq5hj5ck5a0daoq21dq3r0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.speaknix.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "164443526019-7fee5ho9o9foa8u3u6gk8oij2qj67usj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfaC9hHTBGu4l9dMDBzcEs2s88Zkf11SY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "164443526019-7fee5ho9o9foa8u3u6gk8oij2qj67usj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

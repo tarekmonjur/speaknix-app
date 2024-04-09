@@ -13,6 +13,7 @@ import FIcon from 'react-native-vector-icons/FontAwesome';
 
 import { NavigationProp } from '@react-navigation/native';
 import { unwrapResult } from '@reduxjs/toolkit';
+import GoogleSignIn from '../components/common/GoogleSignIn';
 import GradientView from '../components/common/GradientView';
 import { authSignup } from '../store';
 import { useAppDispatch } from '../store/hooks';
@@ -243,6 +244,8 @@ export default function SignupScreen({
               <Text style={styles.button_text}>Sign Up</Text>
             )}
           </TouchableOpacity>
+
+          <GoogleSignIn authAction="signup" />
 
           <View style={{ flexDirection: 'row' }}>
             <Text style={{ color: SECONDARY_INPUT_FIELD_COLOR }}>Alerady have account? </Text>

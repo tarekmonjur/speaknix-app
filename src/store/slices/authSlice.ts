@@ -64,13 +64,32 @@ export const authRefreshToken = createAsyncThunk('token/refresh', async (_payloa
 });
 
 export const authSignup = createAsyncThunk(
-  'auth/signup',
+  'auth/register',
   async (payload: ISignupInput, thunkAPI) => {
     try {
       const response = await apiClient.request({
         method: 'post',
         url: '/auth/register',
         data: payload,
+      });
+      return response.data;
+    } catch (error) {
+      console.log('failed auth signup', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
+export const authProviderSignup = createAsyncThunk(
+  'auth/register/provider',
+  async (token: string, thunkAPI) => {
+    try {
+      const response = await apiClient.request({
+        method: 'post',
+        url: '/auth/register/provider',
+        headers: {
+          Authorization: 'Bearer ' + token,
+        },
       });
       return response.data;
     } catch (error) {
@@ -165,6 +184,25 @@ export const AuthSlice = createSlice({
       }
     });
     builder.addCase(authSignup.rejected, (state, action) => {
+      state.isLoading = false;
+      state.errors = action.payload as IUnSafeObject;
+    });
+
+    // provider signup action
+    builder.addCase(authProviderSignup.pending, state => {
+      state.isLoading = true;
+    });
+    builder.addCase(authProviderSignup.fulfilled, (state, action) => {
+      state.isLoading = false;
+      console.log(action);
+      // if (action.payload?.status === 200 && action.payload?.data) {
+      //   state.user = {
+      //     ...(action.payload?.data?.user ?? {}),
+      //     ...(action.payload?.data?.token ?? {}),
+      //   };
+      // }
+    });
+    builder.addCase(authProviderSignup.rejected, (state, action) => {
       state.isLoading = false;
       state.errors = action.payload as IUnSafeObject;
     });
