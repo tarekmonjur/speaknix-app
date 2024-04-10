@@ -14,10 +14,12 @@ import FIcon from 'react-native-vector-icons/FontAwesome';
 
 import { NavigationProp } from '@react-navigation/native';
 import { unwrapResult } from '@reduxjs/toolkit';
+import GoogleSignIn from '../components/common/GoogleSignIn';
 import GradientView from '../components/common/GradientView';
 import { authLogin } from '../store';
 import { useAppDispatch } from '../store/hooks';
 import {
+  EAuthAction,
   IUnSafeObject,
   LINK_COLOR,
   PRIMARY_BG_COLOR,
@@ -184,6 +186,8 @@ export default function LoginScreen({
             )}
             <Text style={styles.button_text}>Sign In</Text>
           </TouchableOpacity>
+
+          <GoogleSignIn authAction={EAuthAction.LOGIN} />
 
           <View style={{ flexDirection: 'row' }}>
             <Text style={{ color: SECONDARY_INPUT_FIELD_COLOR }}>Don't have and account? </Text>

@@ -13,3 +13,19 @@ export interface IAuthSliceState {
   isLoading: boolean;
   errors: null | IUnSafeObject;
 }
+
+export enum EAuthProvider {
+  SPEAKNIX = 'speaknix.com',
+  GOOGLE = 'google.com',
+}
+
+export enum EAuthAction {
+  LOGIN = 'login',
+  SIGNUP = 'signup',
+}
+
+export interface IAuthProvider {
+  authAction: EAuthAction;
+  firebaseToken: string;
+  provider?: EAuthProvider;
+}

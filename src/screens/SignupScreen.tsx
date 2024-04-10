@@ -18,6 +18,7 @@ import GradientView from '../components/common/GradientView';
 import { authSignup } from '../store';
 import { useAppDispatch } from '../store/hooks';
 import {
+  EAuthAction,
   ISignupInput,
   IUnSafeObject,
   LINK_COLOR,
@@ -245,7 +246,7 @@ export default function SignupScreen({
             )}
           </TouchableOpacity>
 
-          <GoogleSignIn authAction="signup" />
+          <GoogleSignIn authAction={EAuthAction.SIGNUP} />
 
           <View style={{ flexDirection: 'row' }}>
             <Text style={{ color: SECONDARY_INPUT_FIELD_COLOR }}>Alerady have account? </Text>

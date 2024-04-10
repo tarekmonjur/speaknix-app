@@ -29,11 +29,19 @@ apiClient.interceptors.response.use(
     const errors = error as AxiosError<IApiResponse>;
     let errorData: IApiResponse;
     if (errors.response?.status === 422) {
-      errorData = { error: 'Validation Failed', message: 'Validation Error' } as IApiResponse;
+      errorData = {
+        status: errors.response?.status,
+        error: 'Validation Failed',
+        message: 'Validation Error',
+      } as IApiResponse;
     } else if (errors?.response?.data) {
       errorData = errors?.response?.data;
     } else {
-      errorData = { error: errors.message, message: errors.code } as IApiResponse;
+      errorData = {
+        status: errors.response?.status || 500,
+        error: errors.message,
+        message: errors.code,
+      } as IApiResponse;
     }
     return Promise.reject(errorData);
   },

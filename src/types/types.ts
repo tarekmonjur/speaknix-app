@@ -1,3 +1,4 @@
+import { DANGER_COLOR, SUCCESS_COLOR, WARNING_COLOR } from './const';
 
 export type RootStackParamList = {
   Login: undefined;
@@ -44,4 +45,10 @@ export interface IApiResponse<T = unknown> {
   message: string;
   error?: string;
   pagination?: null | IUnSafeObject;
+}
+
+export enum EMessageType {
+  SUCCESS = SUCCESS_COLOR,
+  ERROR = DANGER_COLOR,
+  WARNING = WARNING_COLOR,
 }

@@ -22,6 +22,10 @@ interface ProfileScreenProps {
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
   const dispatch = useAppDispatch();
   const authLoading = useSelector(authSelector).isLoading;
+  const handleLogout = () => {
+    dispatch(authLogout());
+  };
+
   return (
     <GradientView>
       {authLoading && <Loading />}
@@ -38,7 +42,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           <View style={{ marginTop: -15 }}>
             <Text style={[styles.textWhite, styles.profileName]}>Itunuoluwa Abidoye</Text>
             <Text style={[styles.textWhite, styles.profileEmail]}>@Itunuoluwa</Text>
-            <TouchableOpacity onPress={() => dispatch(authLogout())}>
+            <TouchableOpacity onPress={handleLogout}>
               <Text style={[styles.textWhite, styles.profileEmail]}>Logout</Text>
             </TouchableOpacity>
           </View>
