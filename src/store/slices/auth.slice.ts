@@ -1,5 +1,6 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+import { REHYDRATE } from 'redux-persist';
 import {
   EAuthAction,
   EAuthProvider,
@@ -7,9 +8,9 @@ import {
   IAuthSliceState,
   ISignupInput,
 } from '../../types';
+import { IApiResponse, IUnSafeObject } from '../../types/types';
 import apiClient from '../api/api';
-import { IApiResponse, IUnSafeObject } from './../../types/types';
-import { AppState } from './../index';
+import { AppState } from '../index';
 
 const AuthSliceName = 'authSlice';
 
@@ -173,11 +174,12 @@ export const AuthSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    // builder.addCase(REHYDRATE, state => {
-    //   if (state.user) {
-    //     state.user = state.user ?? null;
-    //   }
-    // });
+    builder.addCase(REHYDRATE, (state, action) => {
+      console.log('REHYDRATE', action);
+      if (state.errors?.status === 401 && state.user) {
+        state.user = { ...state.user, access_token: null };
+      }
+    });
 
     // login action
     builder.addCase(authLogin.pending, state => {
@@ -225,6 +227,7 @@ export const AuthSlice = createSlice({
     builder.addCase(authRefreshToken.rejected, (state, action) => {
       state.isLoading = false;
       state.errors = action.payload as IUnSafeObject;
+      state.user = null;
     });
 
     // signup action

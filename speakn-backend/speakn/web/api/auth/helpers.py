@@ -25,7 +25,7 @@ from speakn.db.models.verification_codes import VerificationCode
 from speakn.settings import settings
 from speakn.web.api.auth.schemas import FirebaseUser, UserCreate
 
-ACCESS_TOKEN_MINUTES_TO_EXPIRE = 3
+ACCESS_TOKEN_MINUTES_TO_EXPIRE = 60
 REFRESH_TOKEN_DAYS_TO_EXPIRE = 7
 REFRESH_TOKEN_TYPE = "refresh"  # noqa: S105
 ACCESS_TOKEN_TYPE = "access"  # noqa: S105

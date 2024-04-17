@@ -96,7 +96,7 @@ class Settings(BaseSettings):
     secret_key: str
     encryption_key: str
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 3  # noqa: WPS432
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60  # noqa: WPS432
     REFRESH_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 42  # noqa: WPS432
     RESET_CODE_EXPIRE_MINUTES: int = 30
 

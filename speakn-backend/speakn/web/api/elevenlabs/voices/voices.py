@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -87,6 +88,23 @@ async def get_voices(
     :return: The response model containing the retrieved voices.
     :rtype: ResponseModel
     """
+
+    # project_root=project_root = Path(__file__).resolve().parent.parent.parent.parent.parent
+    # print(project_root/"mock/voice.json")
+
+    # with open(project_root/"../mock/voice.json", "r") as json_file:
+    # # Load the JSON data
+    #     json_array = json.load(json_file)
+
+    # for json_data in json_array:
+    #     print(json_data)
+    #     created_voice = await store_voice_in_db(
+    #         dependancies.db,
+    #         json_data['voice_id'],
+    #         json_data,
+    #         dependancies.payload["user"].id,
+    #     )
+
     user_id = dependancies.payload["user"].id
     cache_key = f"voices-{user_id}-{page}-{per_page}"
     voices = await retrieve_cached_data(
