@@ -1,0 +1,49 @@
+{
+  "status": 400,
+  "success": false,
+  "data": null,
+  "error": "Invalid verification code",
+  "pagination": null,
+  "message": "Error occurred"
+}
+
+
+{
+  "status": 409,
+  "success": false,
+  "data": null,
+  "error": "User already exists",
+  "pagination": null,
+  "message": "Error occurred"
+}
+
+
+{
+  "status": 200,
+  "success": true,
+  "data": {
+    "user": {
+      "id": "5d666e95-bf99-4950-8deb-076d6ef65648",
+      "name": "tarekmonjur",
+      "email": "tarekmonjur@gmail.com",
+      "created_at": "2024-04-07T10:01:35.666159",
+      "updated_at": "2024-04-07T10:01:36.382937",
+      "session_id": "0d4d907b-c4e6-43c8-9889-341d16fc662c",
+      "profile_pic_url": "None",
+      "is_session_active": true,
+      "stripe_customer_id": "cus_Psdp9ZqzHU6I5B",
+      "provider": "speaknix.com"
+    },
+    "token": {
+      "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOnsiZW1haWwiOiJ0YXJla21vbmp1ckBnbWFpbC5jb20iLCJpZCI6IjVkNjY2ZTk1LWJmOTktNDk1MC04ZGViLTA3NmQ2ZWY2NTY0OCIsInN0cmlwZV9jdXN0b21lcl9pZCI6ImN1c19Qc2RwOVpxekhVNkk1QiIsInJvbGUiOiJnQUFBQUFCbUVtMDV4TVZJUi1LbVd2MEgtcTZ3YkNFZFBBVjE1RzVDNC02RmNUeEZDY0lpYi1mN3JJRWROZ1NySFVVUDkxdzBUbi1VUUFNcmtiTW82eHczNFM2cDhVSGZsdz09In0sImp0aSI6ImZlMGFiYzg1YTNhZTRjNTQ4ZjVlZWJkODE0ODY0NzU0IiwiZXhwIjoxNzE1OTQwMDk3LCJ0b2tlbl90eXBlIjoiYWNjZXNzIn0.D4MYhi0Pja6_7r1OOzU5XwsCwgU81f6Dt90jN3rBsLU",
+      "token_type": "bearer",
+      "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOnsiZW1haWwiOiJ0YXJla21vbmp1ckBnbWFpbC5jb20iLCJpZCI6IjVkNjY2ZTk1LWJmOTktNDk1MC04ZGViLTA3NmQ2ZWY2NTY0OCIsInN0cmlwZV9jdXN0b21lcl9pZCI6ImN1c19Qc2RwOVpxekhVNkk1QiIsInJvbGUiOiJnQUFBQUFCbUVtMDV4TVZJUi1LbVd2MEgtcTZ3YkNFZFBBVjE1RzVDNC02RmNUeEZDY0lpYi1mN3JJRWROZ1NySFVVUDkxdzBUbi1VUUFNcmtiTW82eHczNFM2cDhVSGZsdz09In0sImp0aSI6ImZlMGFiYzg1YTNhZTRjNTQ4ZjVlZWJkODE0ODY0NzU0IiwiZXhwIjoxNzE2MTEyODk3LCJ0b2tlbl90eXBlIjoicmVmcmVzaCJ9.tEIYbtuHkP9Kyww6AIszvvVGnm9Az2TZK1DpvzEZ6Sc",
+      "refresh_token_expires_in": "2024-05-19T10:01:37.432752",
+      "access_token_expires_in": "2024-05-17T10:01:37.432779",
+      "jti": "fe0abc85a3ae4c548f5eebd814864754"
+    }
+  },
+  "error": null,
+  "pagination": null,
+  "message": "User Created Successfully"
+}

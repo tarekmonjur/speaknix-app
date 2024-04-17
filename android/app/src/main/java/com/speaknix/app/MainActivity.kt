@@ -1,4 +1,4 @@
-package com.app
+package com.speaknix.app
 
 import android.os.Bundle
 import com.facebook.react.ReactActivity

@@ -1,13 +1,15 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { ProfileAvatarIcon, MusicListIcon } from '../components/icons';
-import PremiumCard from '../components/common/PremiumCard';
-import GradientView from '../components/common/GradientView';
 import { NavigationProp, RouteProp } from '@react-navigation/native';
-import { RootStackParamList, MainTabParamList } from '../types';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSelector } from 'react-redux';
+import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
-import { useDispatch } from 'react-redux';
-import { logout } from '../store/slices/authSlice';
+import Loading from '../components/common/Loading';
+import PremiumCard from '../components/common/PremiumCard';
+import { MusicListIcon, ProfileAvatarIcon } from '../components/icons';
+import { authLogout, authSelector } from '../store';
+import { useAppDispatch } from '../store/hooks';
+import { MainTabParamList, RootStackParamList } from '../types';
 
 type ProfileScreenRouteProp = RouteProp<MainTabParamList, 'Profile'>;
 type ProfileScreenNavigationProp = NavigationProp<RootStackParamList, 'Package'>;
@@ -18,9 +20,15 @@ interface ProfileScreenProps {
 }
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const authLoading = useSelector(authSelector).isLoading;
+  const handleLogout = () => {
+    dispatch(authLogout());
+  };
+
   return (
     <GradientView>
+      {authLoading && <Loading />}
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Header title="Profile" />
@@ -34,7 +42,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           <View style={{ marginTop: -15 }}>
             <Text style={[styles.textWhite, styles.profileName]}>Itunuoluwa Abidoye</Text>
             <Text style={[styles.textWhite, styles.profileEmail]}>@Itunuoluwa</Text>
-            <TouchableOpacity onPress={() => dispatch(logout({}))}>
+            <TouchableOpacity onPress={handleLogout}>
               <Text style={[styles.textWhite, styles.profileEmail]}>Logout</Text>
             </TouchableOpacity>
           </View>

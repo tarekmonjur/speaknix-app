@@ -1,11 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
+import { useSelector } from 'react-redux';
 import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../src/components/icons';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import PickerSelector from '../components/common/PickerSelector';
 import TextArea from '../components/widgets/TextArea';
+import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
+import { useAppDispatch } from '../store/hooks';
 
 const voiceOptions = [
   {
@@ -84,12 +87,26 @@ const languageOptions = [
 ];
 
 const HomeScreen = (): React.JSX.Element => {
+  const dispatch = useAppDispatch();
+  const voices = useSelector(voicesSelector);
+  const models = useSelector(modelsSelector);
   const voicesBottomSheetRef = useRef<RBSheet>(null);
   const languagesBottomSheetRef = useRef<RBSheet>(null);
-  const [selectedVoice, setSelectedVoice] = useState<String>('');
+  const [selectedVoice, setSelectedVoice] = useState<String>('my voice');
   const [selectedLang, setSelectedLang] = useState<String>('');
 
-  console.log('SELECTED VOICE:', selectedVoice);
+  useEffect(() => {
+    if (voices.length <= 0) {
+      dispatch(fetchVoices(false));
+    }
+    if (models.length <= 0) {
+      dispatch(fetchMOdels());
+    }
+  }, [voices, models]);
+
+  console.log('VOICES:', selectedVoice);
+
+  console.log('SELECTED VOICE:', voices);
   console.log('SELECTED LANG: ', selectedLang);
 
   return (
@@ -105,7 +122,7 @@ const HomeScreen = (): React.JSX.Element => {
 
       <PickerSelector
         pickerRef={languagesBottomSheetRef}
-        variant="lang"
+        variant="model"
         pickerOptions={languageOptions}
         selectedOption={selectedLang}
         setSelectedOption={setSelectedLang}

@@ -16,3 +16,6 @@ export const PRIMARY_DOWNLOAD_ICON_COLOR = '#6B83EF';
 export const PRIMARY_TAG_COLOR = '#9AFFF3';
 export const SECONDARY_TAG_COLOR = '#FFC59B';
 export const THIRD_TAG_COLOR = '#FF9BD1';
+export const DANGER_COLOR = '#fb1515';
+export const SUCCESS_COLOR = '#08af18';
+export const WARNING_COLOR = '#db8f13';

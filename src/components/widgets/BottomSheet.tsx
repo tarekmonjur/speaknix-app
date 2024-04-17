@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { SmallTickIcon, PlusIcon, CrossIcon, CrossRoundedIcon } from '../icons.tsx';
+import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LINK_COLOR } from '../../types';
+import { CrossRoundedIcon, PlusIcon, SmallTickIcon } from '../icons.tsx';
 
 interface BottomSheetProps {
   bottomSheetRef: React.RefObject<RBSheet>;
@@ -15,24 +22,17 @@ interface BottomSheetProps {
 }
 
 const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
-  const {
-    bottomSheetRef,
-    variant,
-    title,
-    options,
-    height = 500,
-    setSelectedOption,
-  } = rest;
+  const { bottomSheetRef, variant, title, options, height = 500, setSelectedOption } = rest;
 
-  const [bottomSheetOptions, setOptions] = useState<any[]>(() => options?.length && [...options] || []);
+  const [bottomSheetOptions, setOptions] = useState<any[]>(
+    () => (options?.length && [...options]) || [],
+  );
 
   // CHANGE THE OPTION WHEN CLICKS ON OTHER OPTION..
   const handleSelectOption = (id: number) => {
     setOptions(prevOptions =>
       prevOptions.map(option =>
-        option.id === id
-          ? { ...option, isSelected: true }
-          : { ...option, isSelected: false },
+        option.id === id ? { ...option, isSelected: true } : { ...option, isSelected: false },
       ),
     );
 
@@ -64,7 +64,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   };
 
   switch (variant?.toUpperCase()) {
-    case "POPUP":
+    case 'POPUP':
       return (
         <RBSheet
           ref={bottomSheetRef}
@@ -96,9 +96,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
 
             {title && <Text style={styles.mainText}>{title}</Text>}
 
-            <View>
-              {children}
-            </View>
+            <View>{children}</View>
           </View>
         </RBSheet>
       );
@@ -125,15 +123,22 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
           }}>
           <ScrollView style={styles.mainView}>
             {/* Your X button component goes here */}
-            <TouchableOpacity
-              style={styles.xButton}
-              onPress={() => {
-                bottomSheetRef?.current?.close();
-              }}>
-              <CrossIcon />
-            </TouchableOpacity>
+            <View style={{ flex: 1, flexDirection: 'row' }}>
+              <View style={{ flexGrow: 1, alignItems: 'center', alignContent: 'center' }}>
+                {title && <Text style={styles.mainText}>{title}</Text>}
+              </View>
 
-            {title && <Text style={styles.mainText}>{title}</Text>}
+              <View style={{ alignItems: 'flex-end' }}>
+                <TouchableOpacity
+                  // style={styles.xButton}
+                  onPress={() => {
+                    console.log('clone...');
+                    bottomSheetRef?.current?.close();
+                  }}>
+                  <MIcon name="close" size={24} color={'white'} />
+                </TouchableOpacity>
+              </View>
+            </View>
 
             {renderItems(bottomSheetOptions)}
           </ScrollView>
@@ -142,18 +147,21 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   }
 };
 
-
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     position: 'relative',
     padding: 10,
+    paddingTop: 0,
   },
   xButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'green',
     position: 'absolute',
     top: -10,
-    right: 5,
-    padding: 10,
+    right: 0,
+    paddingTop: 20,
   },
   mainText: {
     fontSize: 22,
