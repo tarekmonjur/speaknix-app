@@ -75,6 +75,34 @@ You've successfully run and modified your React Native App. :partying_face:
 
 If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
 
+### pod install issue:
+
+**Problem**
+```
+xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+```
+**Solution**
+> sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+> npm install
+
+> pod install
+
+
+### IOS build issue:
+
+**Problem**
+```
+error Failed to launch the app on simulator, An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+```
+**Solution**
+> softwareupdate --install-rosetta --agree-to-license
+
+> pod install --repo-update
+
+> pod update
+
+
 # Learn More
 
 To learn more about React Native, take a look at the following resources:
