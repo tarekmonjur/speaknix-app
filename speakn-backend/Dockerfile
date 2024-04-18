@@ -22,7 +22,6 @@ RUN apt-get purge -y \
 # Copying actuall application
 COPY . /app/src/
 RUN poetry install --only main
-# RUN poetry install
 
 
 CMD ["/usr/local/bin/python", "-m", "speakn"]
