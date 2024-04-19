@@ -102,7 +102,7 @@ const HomeScreen = (): React.JSX.Element => {
     if (models.length <= 0) {
       dispatch(fetchMOdels());
     }
-  }, [voices, models]);
+  }, [voices, models, dispatch]);
 
   console.log('VOICES:', selectedVoice);
 
