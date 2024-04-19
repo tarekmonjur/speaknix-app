@@ -103,6 +103,36 @@ error Failed to launch the app on simulator, An error was encountered processing
 > pod update
 
 
+### Xcode error: Framework not found
+
+**Problem**
+```
+Termination Reason: DYLD 1 Library missing
+Library not loaded: @rpath/hermes.framework/hermes
+Referenced from: <03EDCA6E-7BEB-3166-AC44-76077067AE16>
+```
+
+**Solution**
+> pod deintegrate
+
+> pod update
+
+Than,
+```
+Also use .xcworkspace instead of .xcodeproj
+```
+
+### Requested but did not find extension point with identifier
+
+I had the same issue and solved by installing this gem
+> sudo arch -x86_64 gem install ffi
+
+and then running this in my ios folder
+> arch -x86_64 pod install
+
+
+
+
 # Learn More
 
 To learn more about React Native, take a look at the following resources:
