@@ -4,21 +4,21 @@ import { useSelector } from 'react-redux';
 import AuthNavigator from './navigators/AuthNavigator';
 import MainNavigator from './navigators/MainNavigator';
 import SplashScreen from './screens/SplashScreen';
-import { accessTokeExpiredSelector, authRefreshToken, logedinSelector } from './store';
+import { accessTokeExpiredSelector, accessTokenSelector, authRefreshToken } from './store';
 import { useAppDispatch } from './store/hooks';
 
 const App = (): React.JSX.Element => {
   const dispatch = useAppDispatch();
-  const isLogedin = useSelector(logedinSelector);
+  const isAccessToken = useSelector(accessTokenSelector);
   const isAccessTokeExpired = useSelector(accessTokeExpiredSelector);
-  console.log('APP.....', isLogedin, isAccessTokeExpired);
+  console.log('APP.....', isAccessToken, isAccessTokeExpired);
   useEffect(() => {
-    if (isLogedin && isAccessTokeExpired) {
+    if (isAccessToken && isAccessTokeExpired) {
       dispatch(authRefreshToken());
     }
-  }, [isLogedin, isAccessTokeExpired, dispatch]);
+  }, [isAccessToken, isAccessTokeExpired, dispatch]);
 
-  if (!isLogedin) {
+  if (!isAccessToken) {
     return (
       <>
         <AuthNavigator />

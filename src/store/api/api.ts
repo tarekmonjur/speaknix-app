@@ -1,5 +1,5 @@
 // const API_BASE_URL = 'https://dev.speaknix.com/api';
-const API_BASE_URL = 'http://192.168.1.105:8000/api';
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
 export const API_BASE_PREFIX = '/elevenlabs/v1';
 const DEFAULT_TIMEOUT = 30_000;
 import axios, { AxiosError } from 'axios';

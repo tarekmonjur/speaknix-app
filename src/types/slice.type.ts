@@ -1,8 +1,8 @@
 import { IUnSafeObject } from './types';
 
 export interface IContextSliceState {
-  voices: IUnSafeObject[];
-  models: IUnSafeObject[];
+  voices: null | IUnSafeObject[];
+  models: null | IUnSafeObject[];
   isLoading: boolean;
   errors: null | IUnSafeObject;
 }

@@ -20,7 +20,10 @@ export default function GoogleSignIn({
     try {
       setLoading(true);
       setMessage({});
-      await GoogleSignin.hasPlayServices();
+      const hasService = await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      if (!hasService) {
+        throw Error('service not available');
+      }
       const userInfo = await GoogleSignin.signIn();
       const idToken = userInfo.idToken as string;
       // const tokens = await GoogleSignin.getTokens();

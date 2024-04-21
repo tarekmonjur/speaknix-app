@@ -10,6 +10,7 @@ export const fetchVoices = createAsyncThunk('context/voices', async (isUser: boo
   try {
     const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
     const accessToken = state?.authSlice?.user?.access_token ?? '';
+    console.log('voice get');
     const response = await apiClient.request({
       method: 'get',
       url: `${API_BASE_PREFIX}/voices`,
@@ -27,9 +28,14 @@ export const fetchVoices = createAsyncThunk('context/voices', async (isUser: boo
 
 export const fetchMOdels = createAsyncThunk('context/models', async (_payload, thunkAPI) => {
   try {
+    const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
     const response = await apiClient.request({
       method: 'get',
       url: `${API_BASE_PREFIX}/models`,
+      headers: {
+        Authorization: `bearer ${accessToken}`,
+      },
     });
     return response.data;
   } catch (error) {
@@ -39,8 +45,8 @@ export const fetchMOdels = createAsyncThunk('context/models', async (_payload, t
 });
 
 const initialState: IContextSliceState = {
-  voices: [],
-  models: [],
+  voices: null,
+  models: null,
   isLoading: false,
   errors: null,
 };
@@ -49,7 +55,11 @@ export const ContextSlice = createSlice({
   name: ContextSliceName,
   initialState,
   reducers: {
-    // logout(state, action) {},
+    resetContextState(state: IContextSliceState, _action) {
+      console.log('reset.....');
+      state.voices = null;
+      state.models = null;
+    },
   },
   extraReducers: builder => {
     // fetch voices action
@@ -58,7 +68,7 @@ export const ContextSlice = createSlice({
     });
     builder.addCase(fetchVoices.fulfilled, (state, action) => {
       state.isLoading = false;
-      state.voices = action.payload?.data;
+      state.voices = action.payload?.data?.voices ?? [];
     });
     builder.addCase(fetchVoices.rejected, (state, action) => {
       state.isLoading = false;
@@ -71,7 +81,7 @@ export const ContextSlice = createSlice({
     });
     builder.addCase(fetchMOdels.fulfilled, (state, action) => {
       state.isLoading = false;
-      state.models = action.payload?.data;
+      state.models = action.payload?.data?.models ?? [];
     });
     builder.addCase(fetchMOdels.rejected, (state, action) => {
       state.isLoading = false;
@@ -86,3 +96,4 @@ export const voicesSelector = createSelector(contextState, context => context.vo
 export const modelsSelector = createSelector(contextState, context => context.models);
 
 export const contextReducer = ContextSlice.reducer;
+export const { resetContextState } = ContextSlice.actions;

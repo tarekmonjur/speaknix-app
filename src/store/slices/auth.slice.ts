@@ -10,7 +10,7 @@ import {
 } from '../../types';
 import { IApiResponse, IUnSafeObject } from '../../types/types';
 import apiClient from '../api/api';
-import { AppState } from '../index';
+import { AppState, resetContextState } from '../index';
 
 const AuthSliceName = 'authSlice';
 
@@ -54,7 +54,7 @@ export const authLogout = createAsyncThunk('auth/logout', async (_paylaod, thunk
         console.log('Google signOut Failed');
       }
     }
-
+    thunkAPI.dispatch(resetContextState());
     return response.data;
   } catch (error) {
     console.log('failed auth logout', error);
@@ -175,7 +175,7 @@ export const AuthSlice = createSlice({
   },
   extraReducers: builder => {
     builder.addCase(REHYDRATE, (state, action) => {
-      console.log('REHYDRATE', action);
+      console.log('REHYDRATE', JSON.stringify(action));
       if (state.errors?.status === 401 && state.user) {
         state.user = { ...state.user, access_token: null };
       }
@@ -270,9 +270,12 @@ export const AuthSlice = createSlice({
 });
 
 const authState = (state: AppState) => state.authSlice;
-export const authSelector = createSelector(authState, auth => auth);
+export const authLoadingSelector = createSelector(
+  (state: AppState) => state.authSlice,
+  auth => auth.isLoading,
+);
 export const userSelector = createSelector(authState, auth => auth.user);
-export const logedinSelector = createSelector(userSelector, user => !!user?.access_token);
+export const accessTokenSelector = createSelector(userSelector, user => !!user?.access_token);
 export const accessTokeExpiredSelector = createSelector(userSelector, user => {
   let isExpired = true;
   if (user?.access_token_expires_in) {

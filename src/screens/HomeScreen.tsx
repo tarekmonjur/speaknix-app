@@ -96,17 +96,18 @@ const HomeScreen = (): React.JSX.Element => {
   const [selectedLang, setSelectedLang] = useState<String>('');
 
   useEffect(() => {
-    if (voices.length <= 0) {
+    if (!voices) {
       dispatch(fetchVoices(false));
     }
-    if (models.length <= 0) {
+    if (!models) {
       dispatch(fetchMOdels());
     }
   }, [voices, models, dispatch]);
 
-  console.log('VOICES:', selectedVoice);
+  console.log('VOICES:', voices);
+  console.log('VOICES:', models);
 
-  console.log('SELECTED VOICE:', voices);
+  console.log('SELECTED VOICE:', selectedVoice);
   console.log('SELECTED LANG: ', selectedLang);
 
   return (
