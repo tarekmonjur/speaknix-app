@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+import { REHYDRATE } from 'redux-persist';
 import { IAuthSliceState, IContextSliceState } from '../../types';
 import apiClient, { API_BASE_PREFIX } from '../api/api';
 import { IUnSafeObject } from './../../types/types';
@@ -55,16 +56,25 @@ export const ContextSlice = createSlice({
   name: ContextSliceName,
   initialState,
   reducers: {
-    resetContextState(state: IContextSliceState, _action) {
-      console.log('reset.....');
+    resetContextState(state, action) {
+      console.log('reset.....', action);
       state.voices = null;
       state.models = null;
     },
   },
   extraReducers: builder => {
+    builder.addCase(REHYDRATE, (state, action) => {
+      console.log('ContextSlice REHYDRATE', JSON.stringify({ state, action }));
+      if (state.voices === null || state.models === null) {
+        state.voices = null;
+        state.models = null;
+      }
+    });
+
     // fetch voices action
     builder.addCase(fetchVoices.pending, state => {
       state.isLoading = true;
+      state.errors = null;
     });
     builder.addCase(fetchVoices.fulfilled, (state, action) => {
       state.isLoading = false;
@@ -78,6 +88,7 @@ export const ContextSlice = createSlice({
     // fetch models action
     builder.addCase(fetchMOdels.pending, state => {
       state.isLoading = true;
+      state.errors = null;
     });
     builder.addCase(fetchMOdels.fulfilled, (state, action) => {
       state.isLoading = false;

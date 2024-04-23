@@ -10,7 +10,7 @@ import {
 } from '../../types';
 import { IApiResponse, IUnSafeObject } from '../../types/types';
 import apiClient from '../api/api';
-import { AppState, resetContextState } from '../index';
+import { AppState } from '../index';
 
 const AuthSliceName = 'authSlice';
 
@@ -54,7 +54,7 @@ export const authLogout = createAsyncThunk('auth/logout', async (_paylaod, thunk
         console.log('Google signOut Failed');
       }
     }
-    thunkAPI.dispatch(resetContextState());
+
     return response.data;
   } catch (error) {
     console.log('failed auth logout', error);
@@ -175,7 +175,7 @@ export const AuthSlice = createSlice({
   },
   extraReducers: builder => {
     builder.addCase(REHYDRATE, (state, action) => {
-      console.log('REHYDRATE', JSON.stringify(action));
+      console.log('AuthSlice REHYDRATE', JSON.stringify({ state, action }));
       if (state.errors?.status === 401 && state.user) {
         state.user = { ...state.user, access_token: null };
       }

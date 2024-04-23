@@ -9,6 +9,7 @@ import PickerSelector from '../components/common/PickerSelector';
 import TextArea from '../components/widgets/TextArea';
 import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
 import { useAppDispatch } from '../store/hooks';
+import { IUnSafeObject } from '../types';
 
 const voiceOptions = [
   {
@@ -102,10 +103,10 @@ const HomeScreen = (): React.JSX.Element => {
     if (!models) {
       dispatch(fetchMOdels());
     }
-  }, [voices, models, dispatch]);
+  });
 
   console.log('VOICES:', voices);
-  console.log('VOICES:', models);
+  console.log('MODELS:', models);
 
   console.log('SELECTED VOICE:', selectedVoice);
   console.log('SELECTED LANG: ', selectedLang);
@@ -116,7 +117,8 @@ const HomeScreen = (): React.JSX.Element => {
 
       <PickerSelector
         pickerRef={voicesBottomSheetRef}
-        pickerOptions={voiceOptions}
+        variant="voice"
+        pickerOptions={voices as IUnSafeObject[]}
         selectedOption={selectedVoice}
         setSelectedOption={setSelectedVoice}
       />
@@ -124,7 +126,7 @@ const HomeScreen = (): React.JSX.Element => {
       <PickerSelector
         pickerRef={languagesBottomSheetRef}
         variant="model"
-        pickerOptions={languageOptions}
+        pickerOptions={models as IUnSafeObject[]}
         selectedOption={selectedLang}
         setSelectedOption={setSelectedLang}
       />
