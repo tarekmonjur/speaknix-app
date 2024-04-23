@@ -1,4 +1,4 @@
-package com.speaknix.app
+package com.speaknix.speaknix
 
 import android.app.Application
 import com.facebook.react.PackageList

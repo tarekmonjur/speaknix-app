@@ -9,6 +9,7 @@ import PickerSelector from '../components/common/PickerSelector';
 import TextArea from '../components/widgets/TextArea';
 import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
 import { useAppDispatch } from '../store/hooks';
+import { IUnSafeObject } from '../types';
 
 const voiceOptions = [
   {
@@ -96,17 +97,18 @@ const HomeScreen = (): React.JSX.Element => {
   const [selectedLang, setSelectedLang] = useState<String>('');
 
   useEffect(() => {
-    if (voices.length <= 0) {
+    if (!voices) {
       dispatch(fetchVoices(false));
     }
-    if (models.length <= 0) {
+    if (!models) {
       dispatch(fetchMOdels());
     }
-  }, [voices, models]);
+  });
 
-  console.log('VOICES:', selectedVoice);
+  console.log('VOICES:', voices);
+  console.log('MODELS:', models);
 
-  console.log('SELECTED VOICE:', voices);
+  console.log('SELECTED VOICE:', selectedVoice);
   console.log('SELECTED LANG: ', selectedLang);
 
   return (
@@ -115,7 +117,8 @@ const HomeScreen = (): React.JSX.Element => {
 
       <PickerSelector
         pickerRef={voicesBottomSheetRef}
-        pickerOptions={voiceOptions}
+        variant="voice"
+        pickerOptions={voices as IUnSafeObject[]}
         selectedOption={selectedVoice}
         setSelectedOption={setSelectedVoice}
       />
@@ -123,7 +126,7 @@ const HomeScreen = (): React.JSX.Element => {
       <PickerSelector
         pickerRef={languagesBottomSheetRef}
         variant="model"
-        pickerOptions={languageOptions}
+        pickerOptions={models as IUnSafeObject[]}
         selectedOption={selectedLang}
         setSelectedOption={setSelectedLang}
       />

@@ -7,7 +7,7 @@ import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PremiumCard from '../components/common/PremiumCard';
 import { MusicListIcon, ProfileAvatarIcon } from '../components/icons';
-import { authLogout, authSelector } from '../store';
+import { authLoadingSelector, authLogout, resetContextState } from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { MainTabParamList, RootStackParamList } from '../types';
 
@@ -21,9 +21,10 @@ interface ProfileScreenProps {
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
   const dispatch = useAppDispatch();
-  const authLoading = useSelector(authSelector).isLoading;
-  const handleLogout = () => {
-    dispatch(authLogout());
+  const authLoading = useSelector(authLoadingSelector);
+  const handleLogout = async () => {
+    await dispatch(authLogout());
+    dispatch(resetContextState({}));
   };
 
   return (

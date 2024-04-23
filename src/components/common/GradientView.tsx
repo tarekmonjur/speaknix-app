@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: DARK_BG_COLOR,
     padding: 15,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 30,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 50,
     // justifyContent: 'center',
     // alignItems: 'center',
   },

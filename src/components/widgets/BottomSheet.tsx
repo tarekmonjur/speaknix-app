@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LINK_COLOR } from '../../types';
@@ -23,6 +17,10 @@ interface BottomSheetProps {
 
 const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   const { bottomSheetRef, variant, title, options, height = 500, setSelectedOption } = rest;
+  const optionProperty = {
+    id: 'id',
+    title: 'title',
+  };
 
   const [bottomSheetOptions, setOptions] = useState<any[]>(
     () => (options?.length && [...options]) || [],
@@ -32,16 +30,18 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   const handleSelectOption = (id: number) => {
     setOptions(prevOptions =>
       prevOptions.map(option =>
-        option.id === id ? { ...option, isSelected: true } : { ...option, isSelected: false },
+        option[optionProperty.id] === id
+          ? { ...option, isSelected: true }
+          : { ...option, isSelected: false },
       ),
     );
 
-    const findOption = bottomSheetOptions.find(option => option.id === id);
-    setSelectedOption && setSelectedOption(findOption?.title);
+    const findOption = bottomSheetOptions.find(option => option[optionProperty.id] === id);
+    setSelectedOption && setSelectedOption(findOption?.[optionProperty.title]);
   };
 
   // LIST OF ITEMS RENDERER..
-  const renderItems = (items: any[]) => {
+  const renderDefaultItems = (items: Record<string, any>[]) => {
     return (
       items?.length &&
       items.map((item, index) => {
@@ -61,6 +61,71 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
         );
       })
     );
+  };
+
+  const renderVoiceItems = (items: Record<string, any>[]) => {
+    return (
+      items?.length &&
+      items.map((item, index) => {
+        return (
+          <TouchableOpacity
+            key={index}
+            style={styles.pickerSelect}
+            onPress={() => handleSelectOption(item?.voice_id)}>
+            <View style={styles.leftContainer}>
+              <Text style={styles.title}>{item.name}</Text>
+              <View style={styles.label}>
+                {Object.entries(item.labels).map(([key, value]) => {
+                  return <Text style={styles.labelItem}>{`${key}: ${value}`}</Text>;
+                })}
+              </View>
+            </View>
+
+            <View style={styles.rightContainer}>
+              {item?.isSelected ? <SmallTickIcon /> : <PlusIcon />}
+            </View>
+          </TouchableOpacity>
+        );
+      })
+    );
+  };
+
+  const renderModelItems = (items: Record<string, any>[]) => {
+    return (
+      items?.length &&
+      items.map((item, index) => {
+        return (
+          <TouchableOpacity
+            key={index}
+            style={styles.pickerSelect}
+            onPress={() => handleSelectOption(item?.model_id)}>
+            <View style={styles.leftContainer}>
+              <Text style={styles.title}>{item.name}</Text>
+              <Text style={[styles.title, { fontWeight: 'normal' }]}>{item.description}</Text>
+            </View>
+
+            <View style={styles.rightContainer}>
+              {item?.isSelected ? <SmallTickIcon /> : <PlusIcon />}
+            </View>
+          </TouchableOpacity>
+        );
+      })
+    );
+  };
+
+  const renderItem = (items: Record<string, any>[]) => {
+    switch (variant?.toUpperCase()) {
+      case 'VOICE':
+        optionProperty.id = 'voice_id';
+        optionProperty.title = 'name';
+        return renderVoiceItems(items);
+      case 'MODEL':
+        optionProperty.id = 'model_id';
+        optionProperty.title = 'name';
+        return renderModelItems(items);
+      default:
+        return renderDefaultItems(items);
+    }
   };
 
   switch (variant?.toUpperCase()) {
@@ -132,7 +197,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
                 <TouchableOpacity
                   // style={styles.xButton}
                   onPress={() => {
-                    console.log('clone...');
+                    console.log('close...');
                     bottomSheetRef?.current?.close();
                   }}>
                   <MIcon name="close" size={24} color={'white'} />
@@ -140,7 +205,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
               </View>
             </View>
 
-            {renderItems(bottomSheetOptions)}
+            {renderItem(bottomSheetOptions)}
           </ScrollView>
         </RBSheet>
       );
@@ -177,7 +242,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderWidth: 2,
     borderRadius: 10,
-    borderColor: '#fff',
+    borderColor: 'lightgray',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
@@ -191,6 +256,21 @@ const styles = StyleSheet.create({
   title: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  label: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', marginTop: 3 },
+  labelItem: {
+    backgroundColor: LINK_COLOR,
+    color: 'white',
+    borderColor: 'lightgray',
+    alignItems: 'center',
+    width: 'auto',
+    marginRight: 5,
+    marginBottom: 5,
+    borderWidth: 1,
+    padding: 3,
+    paddingLeft: 5,
+    paddingRight: 5,
+    borderRadius: 12,
   },
 });
 

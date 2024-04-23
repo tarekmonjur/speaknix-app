@@ -117,7 +117,7 @@ ENV/
 env.bak/
 .env.dev
 venv.bak/
-firebaseServiceAccount.json
+# firebaseServiceAccount.json
 
 # Spyder project settings
 .spyderproject

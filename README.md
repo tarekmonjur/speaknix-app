@@ -75,6 +75,64 @@ You've successfully run and modified your React Native App. :partying_face:
 
 If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
 
+### pod install issue:
+
+**Problem**
+```
+xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+```
+**Solution**
+> sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+> npm install
+
+> pod install
+
+
+### IOS build issue:
+
+**Problem**
+```
+error Failed to launch the app on simulator, An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+```
+**Solution**
+> softwareupdate --install-rosetta --agree-to-license
+
+> pod install --repo-update
+
+> pod update
+
+
+### Xcode error: Framework not found
+
+**Problem**
+```
+Termination Reason: DYLD 1 Library missing
+Library not loaded: @rpath/hermes.framework/hermes
+Referenced from: <03EDCA6E-7BEB-3166-AC44-76077067AE16>
+```
+
+**Solution**
+> pod deintegrate
+
+> pod update
+
+Than,
+```
+Also use .xcworkspace instead of .xcodeproj
+```
+
+### Requested but did not find extension point with identifier
+
+I had the same issue and solved by installing this gem
+> sudo arch -x86_64 gem install ffi
+
+and then running this in my ios folder
+> arch -x86_64 pod install
+
+
+
+
 # Learn More
 
 To learn more about React Native, take a look at the following resources:

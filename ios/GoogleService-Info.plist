@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>164443526019-99iai97h3gjh1o1arf449mjo8ddjkmv8.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.164443526019-99iai97h3gjh1o1arf449mjo8ddjkmv8</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>164443526019-kfvlrto2jhnq5hj5ck5a0daoq21dq3r0.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyB0qlpQcF8AeFo9J0oHGXX4jQybl85hEPY</string>
+	<key>GCM_SENDER_ID</key>
+	<string>164443526019</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>org.reactjs.native.speaknix.rfc1034identifier</string>
+	<key>PROJECT_ID</key>
+	<string>speaknix-app</string>
+	<key>STORAGE_BUCKET</key>
+	<string>speaknix-app.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:164443526019:ios:0c1290376a3bf58816dcb6</string>
+</dict>
+</plist>

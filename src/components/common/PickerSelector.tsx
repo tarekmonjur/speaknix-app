@@ -42,6 +42,7 @@ const PickerSelector = ({
     <View>
       <BottomSheet
         bottomSheetRef={pickerRef}
+        variant={variant}
         title={variant?.toUpperCase() === 'MODEL' ? 'Select Model' : 'Select Voice'}
         options={pickerOptions}
         setSelectedOption={setSelectedOption}
