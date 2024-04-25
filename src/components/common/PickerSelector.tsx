@@ -1,5 +1,6 @@
 import React from 'react';
 import { Dimensions, StyleSheet, Text, TouchableWithoutFeedback, View } from 'react-native';
+import { ISelectedOption } from '../../types';
 import { EnglishFlagIcon, VoiceAssistanceIcon } from '../icons';
 import BottomSheet from '../widgets/BottomSheet';
 
@@ -10,7 +11,7 @@ interface PickerProp {
   pickerRef: any;
   variant?: 'voice' | 'model';
   pickerOptions?: any[];
-  selectedOption?: String;
+  selectedOption?: ISelectedOption;
   setSelectedOption?: any;
 }
 
@@ -24,16 +25,16 @@ const PickerSelector = ({
   // VIEW THE SELECTED OPTION..
   const selectOptionText = (): String => {
     if (variant?.toUpperCase() === 'MODEL') {
-      if (selectedOption?.trim() === '') {
-        return 'Select Model';
+      if (!selectedOption?.value) {
+        return 'Select Voice Model';
       } else {
-        return `${selectedOption}`;
+        return `${selectedOption?.value ?? ''}`;
       }
     } else {
-      if (selectedOption?.trim() === '') {
-        return 'Voice Mode';
+      if (!selectedOption?.value) {
+        return 'Select Voice';
       } else {
-        return `${selectedOption}`;
+        return `${selectedOption?.value ?? ''}`;
       }
     }
   };

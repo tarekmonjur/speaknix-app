@@ -10,6 +10,7 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { AlertNotificationRoot } from 'react-native-alert-notification';
 import { name as appName } from './app.json';
 import App from './src/App';
 import SplashScreen from './src/screens/SplashScreen';
@@ -34,7 +35,9 @@ const Root = () => {
       <StrictMode>
         <Provider store={store}>
           <PersistGate loading={<SplashScreen />} persistor={persistedStore}>
-            <App />
+            <AlertNotificationRoot>
+              <App />
+            </AlertNotificationRoot>
           </PersistGate>
         </Provider>
       </StrictMode>

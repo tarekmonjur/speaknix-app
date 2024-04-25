@@ -1,118 +1,73 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { useSelector } from 'react-redux';
 import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../src/components/icons';
+import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
+import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
 import TextArea from '../components/widgets/TextArea';
 import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
 import { useAppDispatch } from '../store/hooks';
-import { IUnSafeObject } from '../types';
-
-const voiceOptions = [
-  {
-    id: 1,
-    title: 'Emual',
-    isSelected: true,
-  },
-  {
-    id: 2,
-    title: 'Zara',
-    isSelected: false,
-  },
-  {
-    id: 3,
-    title: 'Razsti',
-    isSelected: false,
-  },
-  {
-    id: 4,
-    title: 'Barbara',
-    isSelected: false,
-  },
-  {
-    id: 5,
-    title: 'Riban',
-    isSelected: false,
-  },
-  {
-    id: 6,
-    title: 'Fernandez',
-    isSelected: false,
-  },
-  {
-    id: 7,
-    title: 'Rabista',
-    isSelected: false,
-  },
-];
-
-const languageOptions = [
-  {
-    id: 1,
-    title: 'English',
-    isSelected: true,
-  },
-  {
-    id: 2,
-    title: 'Portuguese',
-    isSelected: false,
-  },
-  {
-    id: 3,
-    title: 'French',
-    isSelected: false,
-  },
-  {
-    id: 4,
-    title: 'German',
-    isSelected: false,
-  },
-  {
-    id: 5,
-    title: 'Japanese',
-    isSelected: false,
-  },
-  {
-    id: 6,
-    title: 'Hindi',
-    isSelected: false,
-  },
-  {
-    id: 7,
-    title: 'Bangla',
-    isSelected: false,
-  },
-];
+import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
+import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
 
 const HomeScreen = (): React.JSX.Element => {
+  const voiceText = useRef(null);
   const dispatch = useAppDispatch();
   const voices = useSelector(voicesSelector);
   const models = useSelector(modelsSelector);
   const voicesBottomSheetRef = useRef<RBSheet>(null);
   const languagesBottomSheetRef = useRef<RBSheet>(null);
-  const [selectedVoice, setSelectedVoice] = useState<String>('my voice');
-  const [selectedLang, setSelectedLang] = useState<String>('');
+  const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
+  const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
+  const [generateSpeech, speechResult] = useGenerateSpeechFromTextMutation();
+
+  // console.log('VOICES:', voices);
+  // console.log('MODELS:', models);
+  // console.log('SELECTED VOICE:', selectedVoice);
+  // console.log('SELECTED LANG: ', selectedLang);
+  console.log({ speechResult });
+
+  if (speechResult && speechResult.isError) {
+    const { message, error } = speechResult.error as IApiResponse;
+    AlertNotification({
+      title: message,
+      textBody: error,
+      variant: AlertVarient.DIALOG,
+      type: AlertType.DANGER,
+      button: 'close',
+      onPress: () => {
+        speechResult.reset();
+      },
+    });
+  }
+
+  const handleGenerate = async () => {
+    const textContent = voiceText?.current?.value;
+    console.log('voice text:', textContent);
+    const result = generateSpeech({
+      voiceId: selectedVoice.id,
+      body: { text: textContent },
+    }).unwrap();
+    console.log('voice result', result);
+  };
 
   useEffect(() => {
+    console.log('use effect.....');
     if (!voices) {
       dispatch(fetchVoices(false));
     }
     if (!models) {
       dispatch(fetchMOdels());
     }
-  });
-
-  console.log('VOICES:', voices);
-  console.log('MODELS:', models);
-
-  console.log('SELECTED VOICE:', selectedVoice);
-  console.log('SELECTED LANG: ', selectedLang);
+  }, [voices, models, dispatch]);
 
   return (
     <GradientView>
+      {speechResult && speechResult?.isLoading && <Loading />}
       <Header title="Genarate Voice AI" />
 
       <PickerSelector
@@ -127,11 +82,11 @@ const HomeScreen = (): React.JSX.Element => {
         pickerRef={languagesBottomSheetRef}
         variant="model"
         pickerOptions={models as IUnSafeObject[]}
-        selectedOption={selectedLang}
-        setSelectedOption={setSelectedLang}
+        selectedOption={selectedModel}
+        setSelectedOption={setSelectedModel}
       />
 
-      <TextArea />
+      <TextArea textRef={voiceText} />
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>
@@ -139,7 +94,9 @@ const HomeScreen = (): React.JSX.Element => {
         </View>
 
         <View style={styles.iconWrapper}>
-          <MusicPlayIcon />
+          <TouchableOpacity onPress={handleGenerate}>
+            <MusicPlayIcon />
+          </TouchableOpacity>
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>

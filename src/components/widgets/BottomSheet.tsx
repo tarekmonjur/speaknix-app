@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { LINK_COLOR } from '../../types';
+import { ISelectedOption, LINK_COLOR } from '../../types';
 import { CrossRoundedIcon, PlusIcon, SmallTickIcon } from '../icons.tsx';
 
 interface BottomSheetProps {
@@ -11,7 +11,7 @@ interface BottomSheetProps {
   height?: number;
   title?: string;
   options?: any[];
-  setSelectedOption?: (arg1: string) => void;
+  setSelectedOption?: (arg1: ISelectedOption) => void;
   children?: React.ReactNode;
 }
 
@@ -37,7 +37,11 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
     );
 
     const findOption = bottomSheetOptions.find(option => option[optionProperty.id] === id);
-    setSelectedOption && setSelectedOption(findOption?.[optionProperty.title]);
+    setSelectedOption &&
+      setSelectedOption({
+        id: findOption?.[optionProperty.id],
+        value: findOption?.[optionProperty.title],
+      });
   };
 
   // LIST OF ITEMS RENDERER..
