@@ -15,7 +15,7 @@ import { DeleteIcon } from '../icons';
 
 interface TextAreaProp {
   textRef?: any;
-  onChange?: (text: string) => void;
+  onChange?: (text: string, isPaste?: boolean) => void;
   variant?: string;
   placeholderText?: string;
   placeholderColor?: string;
@@ -66,12 +66,16 @@ const TextArea = ({
   // HANDLE CHANGE TEXT..
   const handleChangeText = (text: string) => {
     let wordCount;
+
     if (showCounters) {
       wordCount = workCounter(text, maxLength);
       text = wordCount.text;
     }
 
     if (textRef) {
+      if (onChange && textRef.current.value === '') {
+        onChange(text, true);
+      }
       textRef.current.value = text;
     }
 

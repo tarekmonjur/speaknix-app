@@ -1,6 +1,7 @@
 import { ThunkDispatch } from '@reduxjs/toolkit';
 import { BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { AxiosRequestConfig } from 'axios';
+import { reload } from '..';
 import { IApiResponse, IAuthSliceState } from '../../types';
 import apiClient from './api';
 
@@ -43,9 +44,13 @@ export const axiosBaseQuery =
       });
       return { data: { result: result.data, headers: result.headers, status: result.status } };
     } catch (errors) {
-      const err = errors as IApiResponse;
+      // console.log('result', errors);
+      const error = errors as IApiResponse;
+      if (error?.status === 401) {
+        api.dispatch(reload(true));
+      }
       return {
-        error: err,
+        error,
       };
     }
   };

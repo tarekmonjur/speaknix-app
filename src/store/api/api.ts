@@ -36,13 +36,13 @@ apiClient.interceptors.response.use(
         error: 'Validation Failed',
         message: 'Validation Error',
       } as IApiResponse;
-    } else if (errors?.response?.data) {
+    } else if (errors?.response?.data && errors?.response?.data?.status) {
       errorData = errors?.response?.data;
     } else {
       errorData = {
         status: errors.response?.status || 500,
         error: errors.message,
-        message: errors.code,
+        message: error?.response?.statusText ?? errors.code,
       } as IApiResponse;
     }
     return Promise.reject(errorData);

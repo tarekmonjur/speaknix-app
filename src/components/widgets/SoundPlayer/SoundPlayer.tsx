@@ -38,7 +38,7 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
       if (error) {
         AlertNotification({
           title: 'Warning!!',
-          textBody: `Audio loading failed. ${error?.message}`,
+          textBody: `Audio loading failed. ${error?.message ?? ''}`,
           variant: AlertVarient.TOAST,
           type: AlertType.WARNING,
         });
@@ -49,7 +49,7 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
     return sound;
   };
 
-  var player: Sound = loadSound();
+  var player: Sound;
   var timeId: any;
 
   if (filePath) {
@@ -60,7 +60,6 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
     if (!player) {
       return;
     }
-    console.log('loooop', player.getNumberOfLoops());
     player.play(() => {
       timeId && clearTimeout(timeId);
       timeId = setTimeout(() => {
@@ -77,13 +76,13 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
       return;
     }
     if (player.isLoaded()) {
-      console.log('isLoaded', player.isLoaded());
+      // console.log('isLoaded', player.isLoaded());
       handlePlay();
     } else {
       onLoading && onLoading(true);
       let retryLoad = 0;
       const id = setInterval(() => {
-        console.log('isLoaded2', player.isLoaded());
+        // console.log('isLoaded2', player.isLoaded());
         if (player.isLoaded()) {
           handlePlay();
           onLoading && onLoading(false);
@@ -150,7 +149,7 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
   const renderPlayButton = (
     playing: boolean,
     playLoading: boolean,
-    handleGenerate,
+    handleGenerate: any,
   ): React.JSX.Element => {
     if (player && !playLoading) {
       return (

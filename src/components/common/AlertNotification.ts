@@ -39,6 +39,7 @@ type IConfig = {
   onPressButton?: () => void;
   onShow?: () => void;
   onHide?: () => void;
+  onShow?: () => void;
 };
 
 interface IAlertNotification extends IConfig {
@@ -52,6 +53,7 @@ export function AlertNotification({
   type,
   button,
   onPress,
+  onShow,
   autoClose = true,
 }: IAlertNotification) {
   switch (variant) {
@@ -64,6 +66,7 @@ export function AlertNotification({
         onPressButton: onPress,
         onHide: onPress,
         autoClose,
+        onShow,
       });
       break;
     case AlertVarient.TOAST:
