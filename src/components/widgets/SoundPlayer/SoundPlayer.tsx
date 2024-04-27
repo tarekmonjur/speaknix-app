@@ -1,9 +1,10 @@
 import { ActivityIndicator, TouchableOpacity } from 'react-native';
 import Sound from 'react-native-sound';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { MUTED_COLOR, PLAY_COLOR, PUASE_COLOR } from '../../types';
-import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../icons';
-import { AlertNotification, AlertType, AlertVarient } from './AlertNotification';
+import { moveFileToDownloadFolder } from '../../../store';
+import { MUTED_COLOR, PLAY_COLOR, PUASE_COLOR } from '../../../types';
+import { AlertNotification, AlertType, AlertVarient } from '../../common/AlertNotification';
+import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../icons';
 
 interface IPlaySound {
   filePath: string;
@@ -18,27 +19,29 @@ export interface IPlayer {
   pause: () => void;
   loop: () => void;
   filePath: string;
-  renderPlayButton?: (playing: boolean, loading: boolean) => React.ReactElement;
-  renderLoopButton?: () => React.ReactElement;
-  renderDownloadButton?: () => React.ReactElement;
+  renderPlayButton?: (
+    playing: boolean,
+    loading: boolean,
+    handleGenerate: () => void,
+  ) => React.JSX.Element;
+  renderLoopButton?: () => React.JSX.Element;
+  renderDownloadButton?: (downloadFilePath: string) => React.JSX.Element;
 }
+
+const MAX_RETRY = 10;
 
 const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer => {
   const loadSound = () => {
-    if (!filePath) {
-      return;
-    }
     Sound.setCategory('Playback');
 
     const sound = new Sound(filePath, Sound.CACHES, error => {
       if (error) {
         AlertNotification({
           title: 'Warning!!',
-          textBody: 'Audio loading failed!',
+          textBody: `Audio loading failed. ${error?.message}`,
           variant: AlertVarient.TOAST,
           type: AlertType.WARNING,
         });
-        console.error('Error loading sound:', error);
         return;
       }
     });
@@ -48,6 +51,10 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
 
   var player: Sound = loadSound();
   var timeId: any;
+
+  if (filePath) {
+    player = loadSound();
+  }
 
   const handlePlay = () => {
     if (!player) {
@@ -74,6 +81,7 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
       handlePlay();
     } else {
       onLoading && onLoading(true);
+      let retryLoad = 0;
       const id = setInterval(() => {
         console.log('isLoaded2', player.isLoaded());
         if (player.isLoaded()) {
@@ -82,6 +90,12 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
           clearInterval(id);
         } else {
           player = loadSound();
+        }
+
+        retryLoad = retryLoad + 1;
+        if (MAX_RETRY <= retryLoad) {
+          clearInterval(id);
+          onLoading && onLoading(false);
         }
       }, 100);
     }
@@ -133,7 +147,11 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
     }
   };
 
-  const renderPlayButton = (playing: boolean, playLoading: boolean) => {
+  const renderPlayButton = (
+    playing: boolean,
+    playLoading: boolean,
+    handleGenerate,
+  ): React.JSX.Element => {
     if (player && !playLoading) {
       return (
         <TouchableOpacity onPress={handlePlaying}>
@@ -152,15 +170,16 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
 
     if (!player) {
       return (
-        <TouchableOpacity onPress={handlePlaying}>
+        <TouchableOpacity onPress={handleGenerate}>
           <MusicPlayIcon />
         </TouchableOpacity>
       );
     }
+
+    return <></>;
   };
 
-  const renderLoopButton = () => {
-    console.log('player', player);
+  const renderLoopButton = (): React.JSX.Element => {
     if (player) {
       return (
         <TouchableOpacity onPress={() => loop()}>
@@ -172,9 +191,24 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
     }
   };
 
-  const renderDownloadButton = () => {
-    if (player) {
-      return <DownloadIcon />;
+  const renderDownloadButton = (downloadFilePath?: string): React.JSX.Element => {
+    downloadFilePath = (downloadFilePath ?? filePath) as string;
+    const handleDownload = async () => {
+      const result = await moveFileToDownloadFolder(downloadFilePath);
+      AlertNotification({
+        title: `Download ${result.success ? 'Success' : 'Failed'}!`,
+        textBody: result?.message,
+        variant: AlertVarient.TOAST,
+        type: result.success ? AlertType.SUCCESS : AlertType.WARNING,
+      });
+    };
+
+    if (player || downloadFilePath) {
+      return (
+        <TouchableOpacity onPress={handleDownload}>
+          <DownloadIcon />
+        </TouchableOpacity>
+      );
     } else {
       return <DownloadIcon color={MUTED_COLOR} />;
     }

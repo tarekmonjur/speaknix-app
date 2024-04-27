@@ -6,16 +6,12 @@ import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
-import SoundPlayer, { IPlayer } from '../components/common/SoundPlayer';
+import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
-import {
-  IApiResponse,
-  ISelectedOption,
-  IUnSafeObject
-} from '../types';
+import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
 
 const HomeScreen = (): React.JSX.Element => {
   const voiceText = useRef(null);
@@ -46,10 +42,11 @@ const HomeScreen = (): React.JSX.Element => {
     });
   }
 
-  const initPlayer = (filePath: string) => {
+  const initPlayer = (filePath?: string = '') => {
     const playSound = SoundPlayer({
-      filePath:
-        filePath ?? '/data/user/0/com.speaknix.speaknix/cache/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
+      // filePath,
+      // filePath: '/data/user/0/com.speaknix.speaknix/cache/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
+      filePath: '/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
       onPlaying: setPlaying,
       onLoading: setPlayLoading,
     });
@@ -78,7 +75,7 @@ const HomeScreen = (): React.JSX.Element => {
     const { valid, message } = handleValidation();
     if (!valid) {
       AlertNotification({
-        title: 'Validation!!',
+        title: 'Required Validation!',
         textBody: message,
         variant: AlertVarient.DIALOG,
         type: AlertType.DANGER,
@@ -96,8 +93,8 @@ const HomeScreen = (): React.JSX.Element => {
     console.log('voice result', result);
     if (result?.data && result?.data?.filePath) {
       AlertNotification({
-        title: 'Success!!',
-        textBody: 'Speech Successfully Generated!',
+        title: 'Generated Success!',
+        textBody: 'Speech successfully generated. Press download button to save it.',
         variant: AlertVarient.TOAST,
         type: AlertType.SUCCESS,
       });
@@ -164,15 +161,15 @@ const HomeScreen = (): React.JSX.Element => {
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          {player && player.renderLoopButton()}
+          {player && player?.renderLoopButton()}
         </View>
 
         <View style={styles.iconWrapper}>
-          {player && player.renderPlayButton(playing, playLoading)}
+          {player && player?.renderPlayButton(playing, playLoading, handleGenerate)}
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          {player && player.renderDownloadButton()}
+          {player && player?.renderDownloadButton(speechResult?.data?.filePath)}
         </View>
       </View>
     </GradientView>

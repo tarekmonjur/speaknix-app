@@ -1,7 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { AxiosHeaders } from 'axios';
 import RNFetchBlob from 'rn-fetch-blob';
-import { IApiResponse } from '../../types';
+import { IApiResponse, IUnSafeObject } from '../../types';
 import { API_BASE_PREFIX } from '../api/api';
 import { axiosBaseQuery } from './../api';
 
@@ -83,5 +83,38 @@ export const SpeechSlice = createApi({
     };
   },
 });
+
+export const moveFileToDownloadFolder = async (
+  sourcePath: string,
+  destinationFolder: string = 'speaknix',
+) => {
+  try {
+    // Get the path of the destination folder
+    const destinationPath = `${RNFetchBlob.fs.dirs.DownloadDir}/${destinationFolder}`;
+
+    // Check if the destination folder exists, create it if it doesn't
+    const isDirExists = await RNFetchBlob.fs.isDir(destinationPath);
+    if (!isDirExists) {
+      await RNFetchBlob.fs.mkdir(destinationPath);
+    }
+
+    // Move the file from the source path to the destination folder
+    const fileName = sourcePath.split('/').pop(); // Extract file name from the source path
+    const destinationFilePath = `${destinationPath}/${fileName}`;
+    await RNFetchBlob.fs.mv(sourcePath, destinationFilePath);
+
+    console.log(sourcePath, 'File moved successfully:', destinationFilePath);
+    return {
+      success: true,
+      filePath: destinationFilePath,
+      message: `File download location: ${destinationFilePath}`,
+    };
+  } catch (error) {
+    console.error('Error moving file:', error);
+    const errors = error as unknown as IUnSafeObject;
+    const errorMessage: string = String(errors?.message ?? 'Failed to download. Try again.');
+    return { success: false, filePath: null, message: errorMessage };
+  }
+};
 
 export const { useGenerateSpeechFromTextMutation } = SpeechSlice;
