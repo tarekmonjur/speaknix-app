@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Dimensions, StyleSheet, Text, TouchableWithoutFeedback, View } from 'react-native';
+import RBSheet from 'react-native-raw-bottom-sheet';
 import { ISelectedOption } from '../../types';
 import { EnglishFlagIcon, VoiceAssistanceIcon } from '../icons';
 import BottomSheet from '../widgets/BottomSheet';
@@ -8,7 +9,6 @@ import BottomSheet from '../widgets/BottomSheet';
 const screenHeight = Dimensions.get('window').height;
 
 interface PickerProp {
-  pickerRef: any;
   variant?: 'voice' | 'model';
   pickerOptions?: any[];
   selectedOption?: ISelectedOption;
@@ -16,12 +16,13 @@ interface PickerProp {
 }
 
 const PickerSelector = ({
-  pickerRef,
   variant,
   pickerOptions,
   selectedOption,
   setSelectedOption,
 }: PickerProp): React.JSX.Element => {
+  const pickerRef = useRef<RBSheet>(null);
+
   // VIEW THE SELECTED OPTION..
   const selectOptionText = (): String => {
     if (variant?.toUpperCase() === 'MODEL') {

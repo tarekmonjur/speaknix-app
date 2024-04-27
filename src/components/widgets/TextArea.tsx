@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Keyboard,
+  NativeSyntheticEvent,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { LINK_COLOR } from '../../types';
+import { AlertNotification, AlertType, AlertVarient } from '../common';
 import { DeleteIcon } from '../icons';
 
 interface TextAreaProp {
   textRef?: any;
+  onChange?: (text: string) => void;
   variant?: string;
   placeholderText?: string;
   placeholderColor?: string;
@@ -17,8 +28,23 @@ interface TextAreaProp {
   customStyles?: Object;
 }
 
+const workCounter = (value: string, maxLength: number) => {
+  // WORDS COUNTING AND REMAINNIG CHARACTERS..
+  let text = (value ?? '').trim();
+  text = text.slice(0, maxLength);
+  const wordCount = text.split(/\s+/).filter(Boolean).length;
+  const remainingCharecters = maxLength - text.length;
+
+  return {
+    text,
+    wordCount,
+    remainingCharecters: remainingCharecters < 0 ? 0 : remainingCharecters,
+  };
+};
+
 const TextArea = ({
   textRef,
+  onChange,
   variant,
   placeholderText = 'Type your text here..',
   placeholderColor = 'gray',
@@ -30,22 +56,48 @@ const TextArea = ({
   tagsList = [],
   customStyles = {},
 }: TextAreaProp): React.JSX.Element => {
-  const [text, setText] = useState<String>('');
-  if (textRef && value) {
-    textRef.current.value = value;
+  const [counter, setCounter] = useState(workCounter(value ?? '', maxLength));
+  if (textRef) {
+    textRef.current = {
+      value: counter.text,
+    };
   }
 
   // HANDLE CHANGE TEXT..
-  const handleChangeText = (text: String) => {
+  const handleChangeText = (text: string) => {
+    let wordCount;
+    if (showCounters) {
+      wordCount = workCounter(text, maxLength);
+      text = wordCount.text;
+    }
+
     if (textRef) {
       textRef.current.value = text;
     }
-    setText(text);
+
+    if (wordCount) {
+      setCounter(wordCount);
+    }
+
+    if (onChange) {
+      onChange(text);
+    }
   };
 
-  // WORDS COUNTING AND REMAINNIG CHARACTERS..
-  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-  const remainingCharecters = maxLength - wordCount;
+  // HANDLE KEY PRESS..
+  const handleKeyPress = (e: NativeSyntheticEvent<any>) => {
+    if (e.nativeEvent.key !== 'Backspace' && showCounters && counter.wordCount >= maxWords) {
+      Keyboard.dismiss();
+      AlertNotification({
+        title: 'Exceeds Limit!',
+        textBody: 'Work count limit exceeds.',
+        variant: AlertVarient.DIALOG,
+        type: AlertType.WARNING,
+        button: 'ok',
+      });
+      return;
+    }
+  };
 
   switch (variant?.toUpperCase()) {
     case 'SINGLE-LINE':
@@ -86,19 +138,22 @@ const TextArea = ({
           <TextInput
             ref={textRef}
             multiline={multiline}
-            value={value}
+            value={counter.text}
             style={[styles.multilineTextInput, customStyles]}
             placeholder={placeholderText}
             placeholderTextColor={placeholderColor}
             onChangeText={handleChangeText}
+            onKeyPress={handleKeyPress}
           />
 
           {showCounters && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 5 }}>
               <Text style={styles.textGray}>
-                {wordCount} / {maxWords}
+                {counter.wordCount} / {maxWords}
               </Text>
-              <Text style={styles.textGray}>Total quota remaining: {remainingCharecters}</Text>
+              <Text style={styles.textGray}>
+                Total quota remaining: {counter.remainingCharecters}
+              </Text>
             </View>
           )}
         </View>

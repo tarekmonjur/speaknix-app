@@ -26,7 +26,7 @@ export const axiosBaseQuery =
     IApiResponse
   > =>
   async ({ url, method, data, params, headers, extraConfig }, api: BaseQueryApi, extraOptions) => {
-    console.log(api, extraOptions);
+    // console.log(api, extraOptions);
     try {
       const state = api.getState() as { authSlice: IAuthSliceState };
       const accessToken = state?.authSlice?.user?.access_token ?? '';

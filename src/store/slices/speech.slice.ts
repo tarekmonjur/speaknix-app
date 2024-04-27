@@ -22,6 +22,7 @@ const blobToBase64 = (blob: Blob) => {
       resolve(base64Data);
     };
     reader.onerror = error => {
+      console.log('blobToBase64', error);
       reject(error);
     };
     reader.readAsDataURL(blob);
@@ -69,7 +70,7 @@ export const SpeechSlice = createApi({
           console.log('response', response, meta, arg);
           const contentDisposition = response.headers['content-disposition'] as string;
           const fileName = extractFilenameFromContentDisposition(contentDisposition);
-          const filePath = `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
+          const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
           console.log('filePath:', filePath);
           const base64Ddata = (await blobToBase64(response?.result as unknown as Blob)) as string;
           await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');

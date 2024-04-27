@@ -1,34 +1,34 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import RBSheet from 'react-native-raw-bottom-sheet';
+import { StyleSheet, View } from 'react-native';
 import { useSelector } from 'react-redux';
-import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../src/components/icons';
 import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
+import SoundPlayer, { IPlayer } from '../components/common/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
-import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
+import {
+  IApiResponse,
+  ISelectedOption,
+  IUnSafeObject
+} from '../types';
 
 const HomeScreen = (): React.JSX.Element => {
   const voiceText = useRef(null);
   const dispatch = useAppDispatch();
   const voices = useSelector(voicesSelector);
   const models = useSelector(modelsSelector);
-  const voicesBottomSheetRef = useRef<RBSheet>(null);
-  const languagesBottomSheetRef = useRef<RBSheet>(null);
   const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
   const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
   const [generateSpeech, speechResult] = useGenerateSpeechFromTextMutation();
+  const [player, setPlayer] = useState<IPlayer | null>();
+  const [playing, setPlaying] = useState<boolean>(false);
+  const [playLoading, setPlayLoading] = useState<boolean>(false);
 
-  // console.log('VOICES:', voices);
-  // console.log('MODELS:', models);
-  // console.log('SELECTED VOICE:', selectedVoice);
-  // console.log('SELECTED LANG: ', selectedLang);
   console.log({ speechResult });
 
   if (speechResult && speechResult.isError) {
@@ -40,19 +40,75 @@ const HomeScreen = (): React.JSX.Element => {
       type: AlertType.DANGER,
       button: 'close',
       onPress: () => {
+        setPlayer(null);
         speechResult.reset();
       },
     });
   }
 
-  const handleGenerate = async () => {
+  const initPlayer = (filePath: string) => {
+    const playSound = SoundPlayer({
+      filePath:
+        filePath ?? '/data/user/0/com.speaknix.speaknix/cache/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
+      onPlaying: setPlaying,
+      onLoading: setPlayLoading,
+    });
+    setPlayer(playSound);
+    return playSound;
+  };
+
+  const handleValidation = () => {
+    if (!selectedVoice.id || selectedVoice.value === '') {
+      const message = 'Please chooice voice';
+      return { valid: false, message };
+    }
+    if (!selectedModel.id || selectedModel.value === '') {
+      const message = 'Please chooice model';
+      return { valid: false, message };
+    }
     const textContent = voiceText?.current?.value;
-    console.log('voice text:', textContent);
-    const result = generateSpeech({
+    if (!textContent || textContent === '') {
+      const message = 'Please enter your text';
+      return { valid: false, message };
+    }
+    return { valid: true, message: '' };
+  };
+
+  const handleGenerate = async () => {
+    const { valid, message } = handleValidation();
+    if (!valid) {
+      AlertNotification({
+        title: 'Validation!!',
+        textBody: message,
+        variant: AlertVarient.DIALOG,
+        type: AlertType.DANGER,
+        button: 'close',
+        onPress: () => {},
+      });
+      return false;
+    }
+
+    const textContent = voiceText?.current?.value;
+    const result = await generateSpeech({
       voiceId: selectedVoice.id,
-      body: { text: textContent },
-    }).unwrap();
+      body: { text: textContent, voice_model_id: selectedModel.id },
+    });
     console.log('voice result', result);
+    if (result?.data && result?.data?.filePath) {
+      AlertNotification({
+        title: 'Success!!',
+        textBody: 'Speech Successfully Generated!',
+        variant: AlertVarient.TOAST,
+        type: AlertType.SUCCESS,
+      });
+      const playSound = initPlayer(result?.data?.filePath);
+      if (voiceText?.current) {
+        voiceText.current.value = '';
+      }
+      setSelectedVoice({} as ISelectedOption);
+      setSelectedModel({} as ISelectedOption);
+      playSound.play();
+    }
   };
 
   useEffect(() => {
@@ -63,6 +119,7 @@ const HomeScreen = (): React.JSX.Element => {
     if (!models) {
       dispatch(fetchMOdels());
     }
+    initPlayer();
   }, [voices, models, dispatch]);
 
   return (
@@ -71,36 +128,51 @@ const HomeScreen = (): React.JSX.Element => {
       <Header title="Genarate Voice AI" />
 
       <PickerSelector
-        pickerRef={voicesBottomSheetRef}
         variant="voice"
         pickerOptions={voices as IUnSafeObject[]}
         selectedOption={selectedVoice}
-        setSelectedOption={setSelectedVoice}
+        setSelectedOption={(option: ISelectedOption) => {
+          setSelectedVoice(option);
+          if (player) {
+            setPlayer(null);
+          }
+        }}
       />
 
       <PickerSelector
-        pickerRef={languagesBottomSheetRef}
         variant="model"
         pickerOptions={models as IUnSafeObject[]}
         selectedOption={selectedModel}
-        setSelectedOption={setSelectedModel}
+        setSelectedOption={(option: ISelectedOption) => {
+          setSelectedModel(option);
+          if (player) {
+            setPlayer(null);
+          }
+        }}
       />
 
-      <TextArea textRef={voiceText} />
+      <TextArea
+        textRef={voiceText}
+        onChange={() => {
+          if (player) {
+            setPlayer(null);
+          }
+        }}
+        maxLength={300}
+        maxWords={50}
+      />
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          <MusicRecapIcon />
+          {player && player.renderLoopButton()}
         </View>
 
         <View style={styles.iconWrapper}>
-          <TouchableOpacity onPress={handleGenerate}>
-            <MusicPlayIcon />
-          </TouchableOpacity>
+          {player && player.renderPlayButton(playing, playLoading)}
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          <DownloadIcon />
+          {player && player.renderDownloadButton()}
         </View>
       </View>
     </GradientView>
