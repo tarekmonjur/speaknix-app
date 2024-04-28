@@ -68,6 +68,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   };
 
   const renderVoiceItems = (items: Record<string, any>[]) => {
+    if (!Array.isArray(items) || !items.length) {
+      return (
+        <View style={styles.leftContainer}>
+          <Text style={styles.title}>No items available</Text>
+        </View>
+      );
+    }
     return (
       items?.length &&
       items.map((item, index) => {
@@ -95,6 +102,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
   };
 
   const renderModelItems = (items: Record<string, any>[]) => {
+    if (!Array.isArray(items) || !items.length) {
+      return (
+        <View style={styles.leftContainer}>
+          <Text style={styles.title}>No items available</Text>
+        </View>
+      );
+    }
     return (
       items?.length &&
       items.map((item, index) => {

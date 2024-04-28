@@ -11,7 +11,6 @@ export const fetchVoices = createAsyncThunk('context/voices', async (isUser: boo
   try {
     const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
     const accessToken = state?.authSlice?.user?.access_token ?? '';
-    console.log('voice get');
     const response = await apiClient.request({
       method: 'get',
       url: `${API_BASE_PREFIX}/voices`,
@@ -20,6 +19,14 @@ export const fetchVoices = createAsyncThunk('context/voices', async (isUser: boo
         Authorization: `bearer ${accessToken}`,
       },
     });
+
+    const voices = response.data?.voices ?? [];
+    if (!voices.length) {
+      const results = await apiClient.get('https://api.elevenlabs.io/v1/voices');
+      response.data = {
+        data: results.data,
+      };
+    }
     return response.data;
   } catch (error) {
     console.log('failed fetch voices', error);

@@ -70,9 +70,11 @@ export const SpeechSlice = createApi({
           console.log('response', response, meta, arg);
           const contentDisposition = response.headers['content-disposition'] as string;
           const fileName = extractFilenameFromContentDisposition(contentDisposition);
-          const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
+          // const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
+          const filePath = `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`;
           console.log('filePath:', filePath);
           const base64Ddata = (await blobToBase64(response?.result as unknown as Blob)) as string;
+          console.log('got base64 data');
           await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
           return {
             fileName,

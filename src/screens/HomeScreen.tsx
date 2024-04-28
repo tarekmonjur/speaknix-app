@@ -109,7 +109,7 @@ const HomeScreen = (): React.JSX.Element => {
   };
 
   useEffect(() => {
-    console.log('use effect.....');
+    console.log('home use effect.....');
     if (!voices) {
       dispatch(fetchVoices(false));
     }
