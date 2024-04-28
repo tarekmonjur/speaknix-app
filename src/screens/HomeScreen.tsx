@@ -8,7 +8,13 @@ import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
 import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
-import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
+import {
+  fetchMOdels,
+  fetchVoices,
+  modelsSelector,
+  removeFileFromCacheFolder,
+  voicesSelector,
+} from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
 import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
@@ -36,17 +42,17 @@ const HomeScreen = (): React.JSX.Element => {
       type: AlertType.DANGER,
       button: 'close',
       onPress: () => {
-        setPlayer(null);
         speechResult.reset();
+        initPlayer();
       },
     });
   }
 
-  const initPlayer = (filePath?: string = '') => {
+  const initPlayer = (filePath: string = '') => {
     const playSound = SoundPlayer({
-      // filePath,
+      filePath,
       // filePath: '/data/user/0/com.speaknix.speaknix/cache/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
-      filePath: '/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
+      // filePath: '/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
       onPlaying: setPlaying,
       onLoading: setPlayLoading,
     });
@@ -72,6 +78,7 @@ const HomeScreen = (): React.JSX.Element => {
   };
 
   const handleGenerate = async () => {
+    setPlayLoading(true);
     const { valid, message } = handleValidation();
     if (!valid) {
       AlertNotification({
@@ -81,16 +88,20 @@ const HomeScreen = (): React.JSX.Element => {
         type: AlertType.DANGER,
         button: 'close',
         onPress: () => {},
+        onShow: () => {
+          setPlayLoading(false);
+        },
       });
       return false;
     }
 
     const textContent = voiceText?.current?.value;
+    const previousFile = speechResult?.data?.filePath;
     const result = await generateSpeech({
       voiceId: selectedVoice.id,
       body: { text: textContent, voice_model_id: selectedModel.id },
     });
-    console.log('voice result', result);
+    // console.log('voice result', result);
     if (result?.data && result?.data?.filePath) {
       AlertNotification({
         title: 'Generated Success!',
@@ -105,6 +116,15 @@ const HomeScreen = (): React.JSX.Element => {
       setSelectedVoice({} as ISelectedOption);
       setSelectedModel({} as ISelectedOption);
       playSound.play();
+      if (previousFile) {
+        await removeFileFromCacheFolder(previousFile);
+      }
+    }
+  };
+
+  const resetPlayer = () => {
+    if (player && player.player) {
+      initPlayer();
     }
   };
 
@@ -116,7 +136,8 @@ const HomeScreen = (): React.JSX.Element => {
     if (!models) {
       dispatch(fetchMOdels());
     }
-    initPlayer();
+    // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
+    initPlayer('/data/user/0/com.speaknix.speaknix/cache/UB9KPV3n0xtwU6m4EFcf_2qqk21hb.mpeg');
   }, [voices, models, dispatch]);
 
   return (
@@ -130,9 +151,7 @@ const HomeScreen = (): React.JSX.Element => {
         selectedOption={selectedVoice}
         setSelectedOption={(option: ISelectedOption) => {
           setSelectedVoice(option);
-          if (player) {
-            setPlayer(null);
-          }
+          resetPlayer();
         }}
       />
 
@@ -142,18 +161,19 @@ const HomeScreen = (): React.JSX.Element => {
         selectedOption={selectedModel}
         setSelectedOption={(option: ISelectedOption) => {
           setSelectedModel(option);
-          if (player) {
-            setPlayer(null);
-          }
+          resetPlayer();
         }}
       />
 
       <TextArea
         textRef={voiceText}
-        onChange={() => {
-          if (player) {
-            setPlayer(null);
+        onChange={(value, isPaste) => {
+          if (isPaste) {
+            voiceText.current = {
+              value,
+            };
           }
+          resetPlayer();
         }}
         maxLength={300}
         maxWords={50}

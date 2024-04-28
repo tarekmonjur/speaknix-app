@@ -172,10 +172,13 @@ export const AuthSlice = createSlice({
       console.log(action);
       state.user = null;
     },
+    reload(state, action) {
+      state.isLoading = action.payload ?? true;
+    },
   },
   extraReducers: builder => {
     builder.addCase(REHYDRATE, (state, action) => {
-      console.log('AuthSlice REHYDRATE', JSON.stringify({ state, action }));
+      // console.log('AuthSlice REHYDRATE', JSON.stringify({ state, action }));
       if (state.errors?.status === 401 && state.user) {
         state.user = { ...state.user, access_token: null };
       }
@@ -286,5 +289,5 @@ export const accessTokeExpiredSelector = createSelector(userSelector, user => {
   return isExpired;
 });
 
-export const { logout } = AuthSlice.actions;
+export const { logout, reload } = AuthSlice.actions;
 export default AuthSlice.reducer;
