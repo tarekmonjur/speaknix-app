@@ -1,61 +1,34 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { AxiosHeaders } from 'axios';
 import RNFetchBlob from 'rn-fetch-blob';
-import { IApiResponse, IUnSafeObject } from '../../types';
-import { API_BASE_PREFIX } from '../api/api';
+import { IApiResponse, IAuthSliceState, IUnSafeObject } from '../../types';
+import { API_BASE_PREFIX, API_BASE_URL } from '../api/api';
 import { axiosBaseQuery } from './../api';
 
 const extractFilenameFromContentDisposition = (contentDisposition: string) => {
   const matches = /filename=(.*)/.exec(contentDisposition);
+  let fileName;
   if (matches && matches.length > 1) {
-    return matches[1];
-  } else {
-    return `voice-'${new Date().getTime()}`;
+    fileName = matches[1];
   }
+
+  fileName = `voice-${new Date().getTime()}-${fileName ?? '.mpeg'}`;
+  return fileName;
 };
 
-const blobToBase64 = async (blob: Blob) => {
+const convertBlobToBase64 = async (blob: Blob) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(blob);
     reader.onload = () => {
-      // const base64Data = reader.result?.split(',')[1]; // Extract base64 data from the result
-      const base64Data = reader.result;
+      const base64Data = reader.result?.split(',')[1]; // Extract base64 data from the result
+      // const base64Data = reader.result;
       resolve(base64Data);
     };
     reader.onerror = error => {
       console.log('blobToBase64', error);
       reject(error);
     };
-  });
-};
-
-const convertBlobToBase64 = async blob => {
-  if (!blob) {
-    throw new Error('Invalid blob data provided');
-  }
-
-  return new Promise((resolve, reject) => {
-    const chunkSize = 1024 * 1024; // 1 MB chunks
-    let base64Data = '';
-
-    const reader = new FileReader();
-    // Start reading the first chunk
-    reader.readAsDataURL(blob.slice(0, chunkSize));
-
-    reader.onloadend = () => {
-      base64Data += reader.result; // Append chunk to base64 string
-      if (base64Data.length >= blob.size) {
-        // All chunks processed, return final base64 data
-        return resolve(base64Data);
-      } else {
-        // Read next chunk
-        const sliceStart = base64Data.length;
-        const sliceEnd = Math.min(sliceStart + chunkSize, blob.size);
-        reader.readAsDataURL(blob.slice(sliceStart, sliceEnd));
-      }
-    };
-    reader.onerror = error => reject(error);
   });
 };
 
@@ -79,7 +52,7 @@ export const SpeechSlice = createApi({
   }),
   endpoints(build) {
     return {
-      generateSpeechFromText: build.mutation({
+      generateSpeechFromTextOld: build.mutation({
         query: ({ voiceId, body, headers }) => {
           if (!body?.voice_settings) {
             body.voice_settings = DEFAULT_VOICE_SETTING;
@@ -90,10 +63,11 @@ export const SpeechSlice = createApi({
             method: 'post',
             data: body,
             extraConfig: {
-              responseType: 'blob',
+              responseType: 'json',
             },
             headers: {
-              Accept: 'audio/mpeg, application/json',
+              Accept: 'audio/mpeg, audio/mp3, application/json',
+              ...headers,
             },
           };
         },
@@ -102,19 +76,15 @@ export const SpeechSlice = createApi({
           // console.log('response data', response, meta, arg);
           const contentDisposition = response.headers['content-disposition'] as string;
           const fileName = extractFilenameFromContentDisposition(contentDisposition);
-          const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
+          const filePath = `${RNFetchBlob.fs.dirs.DocumentDir}/${fileName}`;
           try {
-            console.log('base64Ddata:');
             const base64Ddata = (await convertBlobToBase64(
               response?.result as unknown as Blob,
             )) as string;
-            console.log('base64Ddata===============================================');
             await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
-            console.log('done===============================================');
           } catch (error) {
             console.error('failed file write:', error);
           }
-          console.log('filePath:', filePath);
           return {
             fileName,
             filePath,
@@ -127,6 +97,55 @@ export const SpeechSlice = createApi({
               'You exceeded your current quota, please check your plan and billing details.';
           }
           return response;
+        },
+      }),
+
+      generateSpeechFromText: build.mutation({
+        queryFn: async ({ voiceId, body }, api) => {
+          if (!body?.voice_settings) {
+            body.voice_settings = DEFAULT_VOICE_SETTING;
+          }
+
+          const state = api.getState() as { authSlice: IAuthSliceState };
+          const accessToken = state?.authSlice?.user?.access_token ?? '';
+          const config = {
+            url: `${API_BASE_URL}${API_BASE_PREFIX}/text-to-speech/${voiceId}`,
+            method: 'POST',
+            data: JSON.stringify(body),
+            headers: {
+              Accept: 'audio/mpeg, audio/mp3, application/json',
+              'Content-Type': 'application/json',
+              Authorization: `bearer ${accessToken}`,
+            },
+          };
+
+          try {
+            const fileName = `voice-${new Date().getTime()}-${voiceId}.mp3`;
+            const filePath = `${RNFetchBlob.fs.dirs.DocumentDir}/${fileName}`;
+            const response = await RNFetchBlob.fetch(
+              config.method,
+              config.url,
+              config.headers,
+              config.data,
+            );
+            console.log('response', response);
+            let status = response.info().status;
+            if (status === 200) {
+              const base64Ddata = response.base64();
+              await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
+            }
+            if (status === 402) {
+              const result = JSON.parse(response.data);
+              result.error =
+                'You exceeded your current quota, please check your plan and billing details.';
+              return { error: result };
+            }
+            console.log('filePath', filePath);
+            return { data: { filePath, fileName } };
+          } catch (error) {
+            console.error('failed generate voice:', error);
+            return { error };
+          }
         },
       }),
     };

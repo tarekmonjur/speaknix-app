@@ -42,6 +42,7 @@ export const axiosBaseQuery =
         },
         ...extraConfig,
       });
+
       return { data: { result: result.data, headers: result.headers, status: result.status } };
     } catch (errors) {
       // console.log('result', errors);

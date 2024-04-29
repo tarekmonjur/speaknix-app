@@ -13,7 +13,7 @@ interface IPlaySound {
 }
 
 export interface IPlayer {
-  player: Sound;
+  player: Sound | null;
   play: () => void;
   stop: () => void;
   pause: () => void;
@@ -30,30 +30,36 @@ export interface IPlayer {
 
 const MAX_RETRY = 10;
 
-const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer => {
-  const loadSound = () => {
+const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Promise<IPlayer> => {
+  const loadSound = (): Promise<Sound | null> => {
     Sound.setCategory('Playback');
+    // console.log('filePath', filePath);
 
-    const sound = new Sound(filePath, Sound.CACHES, error => {
-      if (error) {
-        AlertNotification({
-          title: 'Warning!!',
-          textBody: `Audio loading failed. ${error?.message ?? ''}`,
-          variant: AlertVarient.TOAST,
-          type: AlertType.WARNING,
-        });
-        return;
-      }
+    return new Promise((resolve, _reject) => {
+      const sound = new Sound(filePath, Sound.DOCUMENT, error => {
+        if (error) {
+          AlertNotification({
+            title: 'Warning!!',
+            textBody: `Audio loading failed. ${error?.message ?? ''}`,
+            variant: AlertVarient.TOAST,
+            type: AlertType.WARNING,
+          });
+          resolve(null);
+        } else {
+          sound.setVolume(1);
+          resolve(sound);
+        }
+      });
     });
-    sound.setVolume(0.5);
-    return sound;
   };
 
-  var player: Sound;
+  var player: Sound | null = null;
   var timeId: any;
 
   if (filePath) {
-    player = loadSound();
+    onLoading && onLoading(true);
+    player = await loadSound();
+    onLoading && onLoading(false);
   }
 
   const handlePlay = () => {
@@ -61,76 +67,104 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
       return;
     }
     player.play(() => {
+      onPlaying(false);
       timeId && clearTimeout(timeId);
       timeId = setTimeout(() => {
-        player.release();
+        player?.release();
         clearTimeout(timeId);
-      }, 5 * 60 * 1000);
-      onPlaying(false);
+      }, 2 * 60 * 1000);
+      if (player?.getNumberOfLoops() === -1) {
+        play();
+      } else {
+        stop();
+      }
     });
     onPlaying(true);
   };
 
-  const play = () => {
+  const play = async () => {
     if (!player) {
       return;
     }
     if (player.isLoaded()) {
-      // console.log('isLoaded', player.isLoaded());
+      console.log('isLoaded', player.isLoaded());
       handlePlay();
     } else {
+      console.log('isLoaded2', player.isLoaded());
       onLoading && onLoading(true);
-      let retryLoad = 0;
-      const id = setInterval(() => {
-        // console.log('isLoaded2', player.isLoaded());
-        if (player.isLoaded()) {
-          handlePlay();
-          onLoading && onLoading(false);
-          clearInterval(id);
-        } else {
-          player = loadSound();
-        }
-
-        retryLoad = retryLoad + 1;
-        if (MAX_RETRY <= retryLoad) {
-          clearInterval(id);
-          onLoading && onLoading(false);
-        }
-      }, 100);
+      player = await loadSound();
+      onLoading && onLoading(false);
+      handlePlay();
     }
   };
+
+  // const play = () => {
+  //   if (!player) {
+  //     return;
+  //   }
+  //   if (player.isLoaded()) {
+  //     console.log('isLoaded', player.isLoaded());
+  //     handlePlay();
+  //   } else {
+  //     onLoading && onLoading(true);
+  //     let retryLoad = 0;
+  //     const id = setInterval(() => {
+  //       console.log('isLoaded2', player.isLoaded());
+  //       if (player.isLoaded()) {
+  //         handlePlay();
+  //         onLoading && onLoading(false);
+  //         clearInterval(id);
+  //       } else {
+  //         player = loadSound();
+  //       }
+
+  //       retryLoad = retryLoad + 1;
+  //       if (MAX_RETRY <= retryLoad) {
+  //         clearInterval(id);
+  //         onLoading && onLoading(false);
+  //       }
+  //     }, 500);
+  //   }
+  // };
 
   const stop = () => {
     if (!player) {
       return;
     }
     player.stop(() => {
-      player.play();
+      onPlaying(false);
     });
-    onPlaying(false);
   };
 
   const pause = () => {
     if (!player) {
       return;
     }
-    player.pause();
-    onPlaying(false);
+    player.pause(() => {
+      onPlaying(false);
+    });
   };
 
   const loop = async () => {
+    let shouldPlay = false;
     onLoading && onLoading(true);
     await new Promise((resolve, _reject) => {
-      if (player.getNumberOfLoops() === -1) {
-        player.setNumberOfLoops(0);
+      if (player?.isPlaying()) {
+        shouldPlay = true;
+        pause();
+      }
+      if (player?.getNumberOfLoops() === -1) {
+        player?.setNumberOfLoops(0);
       } else {
-        player.setNumberOfLoops(-1);
+        player?.setNumberOfLoops(-1);
       }
       var id = setTimeout(() => {
         clearTimeout(id);
         resolve(true);
       }, 100);
     });
+
+    shouldPlay && play();
     onLoading && onLoading(false);
   };
 
@@ -167,7 +201,7 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
       return <ActivityIndicator size={'large'} color={'white'} />;
     }
 
-    if (!player) {
+    if (!player && !playLoading) {
       return (
         <TouchableOpacity onPress={handleGenerate}>
           <MusicPlayIcon />
@@ -175,7 +209,7 @@ const SoundPlayer = ({ filePath, onPlaying, onLoading }: IPlaySound): IPlayer =>
       );
     }
 
-    return <></>;
+    return <MusicPlayIcon />;
   };
 
   const renderLoopButton = (): React.JSX.Element => {

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSelector } from 'react-redux';
+import RNFetchBlob from 'rn-fetch-blob';
 import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
@@ -48,11 +49,9 @@ const HomeScreen = (): React.JSX.Element => {
     });
   }
 
-  const initPlayer = (filePath: string = '') => {
-    const playSound = SoundPlayer({
+  const initPlayer = async (filePath: string = '') => {
+    const playSound = await SoundPlayer({
       filePath,
-      // filePath: '/data/user/0/com.speaknix.speaknix/cache/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
-      // filePath: '/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg',
       onPlaying: setPlaying,
       onLoading: setPlayLoading,
     });
@@ -101,21 +100,21 @@ const HomeScreen = (): React.JSX.Element => {
       voiceId: selectedVoice.id,
       body: { text: textContent, voice_model_id: selectedModel.id },
     });
-    // console.log('voice result', result);
-    if (result?.data && result?.data?.filePath) {
+    console.log('voice result', result);
+    if (result?.data && result?.data?.filePath && result?.data?.fileName) {
       AlertNotification({
         title: 'Generated Success!',
         textBody: 'Speech successfully generated. Press download button to save it.',
         variant: AlertVarient.TOAST,
         type: AlertType.SUCCESS,
       });
-      const playSound = initPlayer(result?.data?.filePath);
+      const playSound = await initPlayer(result?.data?.fileName);
+      playSound.play();
       if (voiceText?.current) {
         voiceText.current.value = '';
       }
       setSelectedVoice({} as ISelectedOption);
       setSelectedModel({} as ISelectedOption);
-      playSound.play();
       if (previousFile) {
         await removeFileFromCacheFolder(previousFile);
       }
@@ -129,7 +128,7 @@ const HomeScreen = (): React.JSX.Element => {
   };
 
   useEffect(() => {
-    console.log('home use effect.....');
+    console.log('home use effect.....', RNFetchBlob.fs.dirs.DocumentDir);
     if (!voices) {
       dispatch(fetchVoices(false));
     }
@@ -137,7 +136,8 @@ const HomeScreen = (): React.JSX.Element => {
       dispatch(fetchMOdels());
     }
     // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
-    initPlayer('/data/user/0/com.speaknix.speaknix/cache/UB9KPV3n0xtwU6m4EFcf_2qqk21hb.mpeg');
+    // initPlayer('/voice-1714342125119-21m00Tcm4TlvDq8ikWAM.mp3');
+    initPlayer();
   }, [voices, models, dispatch]);
 
   return (
@@ -167,12 +167,8 @@ const HomeScreen = (): React.JSX.Element => {
 
       <TextArea
         textRef={voiceText}
-        onChange={(value, isPaste) => {
-          if (isPaste) {
-            voiceText.current = {
-              value,
-            };
-          }
+        onChange={(value, _isPaste) => {
+          voiceText.current.value = value;
           resetPlayer();
         }}
         maxLength={300}

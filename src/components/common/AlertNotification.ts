@@ -39,7 +39,6 @@ type IConfig = {
   onPressButton?: () => void;
   onShow?: () => void;
   onHide?: () => void;
-  onShow?: () => void;
 };
 
 interface IAlertNotification extends IConfig {
@@ -63,7 +62,14 @@ export function AlertNotification({
         title,
         textBody,
         button,
-        onPressButton: onPress,
+        onPressButton: () => {
+          if (button && button.toLocaleLowerCase() === 'close') {
+            Dialog.hide();
+          }
+          if (onPress) {
+            onPress();
+          }
+        },
         onHide: onPress,
         autoClose,
         onShow,
@@ -74,7 +80,14 @@ export function AlertNotification({
         type: type ?? ALERT_TYPE.SUCCESS,
         title,
         textBody,
-        onPress: onPress,
+        onPress: () => {
+          if (button && button.toLocaleLowerCase() === 'close') {
+            Dialog.hide();
+          }
+          if (onPress) {
+            onPress();
+          }
+        },
         onHide: onPress,
         autoClose,
       });
@@ -84,7 +97,14 @@ export function AlertNotification({
         type: type ?? ALERT_TYPE.SUCCESS,
         title,
         textBody,
-        onPress: onPress,
+        onPress: () => {
+          if (button && button.toLocaleLowerCase() === 'close') {
+            Dialog.hide();
+          }
+          if (onPress) {
+            onPress();
+          }
+        },
         onHide: onPress,
         autoClose,
       });

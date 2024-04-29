@@ -30,7 +30,7 @@ interface TextAreaProp {
 
 const workCounter = (value: string, maxLength: number) => {
   // WORDS COUNTING AND REMAINNIG CHARACTERS..
-  let text = (value ?? '').trim();
+  let text = (value ?? '');
   text = text.slice(0, maxLength);
   const wordCount = text.split(/\s+/).filter(Boolean).length;
   const remainingCharecters = maxLength - text.length;
