@@ -11,6 +11,7 @@ const screenHeight = Dimensions.get('window').height;
 interface PickerProp {
   variant?: 'voice' | 'model';
   pickerOptions?: any[];
+  pickerDefaultOptions?: any[];
   selectedOption?: ISelectedOption;
   setSelectedOption?: any;
 }
@@ -18,6 +19,7 @@ interface PickerProp {
 const PickerSelector = ({
   variant,
   pickerOptions,
+  pickerDefaultOptions,
   selectedOption,
   setSelectedOption,
 }: PickerProp): React.JSX.Element => {
@@ -47,6 +49,7 @@ const PickerSelector = ({
         variant={variant}
         title={variant?.toUpperCase() === 'MODEL' ? 'Select Model' : 'Select Voice'}
         options={pickerOptions}
+        defaultOptions={pickerDefaultOptions}
         setSelectedOption={setSelectedOption}
         height={screenHeight * (variant?.toUpperCase() === 'MODEL' ? 0.7 : 0.8)}
       />

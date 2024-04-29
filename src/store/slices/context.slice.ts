@@ -20,13 +20,13 @@ export const fetchVoices = createAsyncThunk('context/voices', async (isUser: boo
       },
     });
 
-    const voices = response.data?.voices ?? [];
-    if (!voices.length) {
-      const results = await apiClient.get('https://api.elevenlabs.io/v1/voices');
-      response.data = {
-        data: results.data,
-      };
-    }
+    // const voices = response.data?.voices ?? [];
+    // if (!voices.length) {
+    //   const results = await apiClient.get('https://api.elevenlabs.io/v1/voices');
+    //   response.data = {
+    //     data: results.data,
+    //   };
+    // }
     return response.data;
   } catch (error) {
     console.log('failed fetch voices', error);
@@ -34,7 +34,7 @@ export const fetchVoices = createAsyncThunk('context/voices', async (isUser: boo
   }
 });
 
-export const fetchMOdels = createAsyncThunk('context/models', async (_payload, thunkAPI) => {
+export const fetchModels = createAsyncThunk('context/models', async (_payload, thunkAPI) => {
   try {
     const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
     const accessToken = state?.authSlice?.user?.access_token ?? '';
@@ -52,9 +52,23 @@ export const fetchMOdels = createAsyncThunk('context/models', async (_payload, t
   }
 });
 
+export const fetchDefaultVoices = createAsyncThunk(
+  'context/defaultVoice',
+  async (_payload, thunkAPI) => {
+    try {
+      const response = await apiClient.get('https://api.elevenlabs.io/v1/voices');
+      return response.data;
+    } catch (error) {
+      console.log('failed fetch models', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
 const initialState: IContextSliceState = {
   voices: null,
   models: null,
+  defaultVoices: null,
   isLoading: false,
   errors: null,
 };
@@ -93,15 +107,29 @@ export const ContextSlice = createSlice({
     });
 
     // fetch models action
-    builder.addCase(fetchMOdels.pending, state => {
+    builder.addCase(fetchModels.pending, state => {
       state.isLoading = true;
       state.errors = null;
     });
-    builder.addCase(fetchMOdels.fulfilled, (state, action) => {
+    builder.addCase(fetchModels.fulfilled, (state, action) => {
       state.isLoading = false;
       state.models = action.payload?.data?.models ?? [];
     });
-    builder.addCase(fetchMOdels.rejected, (state, action) => {
+    builder.addCase(fetchModels.rejected, (state, action) => {
+      state.isLoading = false;
+      state.errors = action.payload as IUnSafeObject;
+    });
+
+    // fetch default voice action
+    builder.addCase(fetchDefaultVoices.pending, state => {
+      state.isLoading = true;
+      state.errors = null;
+    });
+    builder.addCase(fetchDefaultVoices.fulfilled, (state, action) => {
+      state.isLoading = false;
+      state.defaultVoices = action.payload?.voices ?? [];
+    });
+    builder.addCase(fetchDefaultVoices.rejected, (state, action) => {
       state.isLoading = false;
       state.errors = action.payload as IUnSafeObject;
     });
@@ -111,6 +139,7 @@ export const ContextSlice = createSlice({
 const contextState = (state: AppState) => state.contextSlice;
 export const contextSelector = createSelector(contextState, context => context);
 export const voicesSelector = createSelector(contextState, context => context.voices);
+export const voicesDefaultSelector = createSelector(contextState, context => context.defaultVoices);
 export const modelsSelector = createSelector(contextState, context => context.models);
 
 export const contextReducer = ContextSlice.reducer;

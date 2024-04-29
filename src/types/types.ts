@@ -56,4 +56,5 @@ export enum EMessageType {
 export interface ISelectedOption {
   id: number | string;
   value: string;
+  isDefault?: boolean;
 }

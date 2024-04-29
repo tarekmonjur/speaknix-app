@@ -10,11 +10,13 @@ import PickerSelector from '../components/common/PickerSelector';
 import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import {
-  fetchMOdels,
+  fetchDefaultVoices,
+  fetchModels,
   fetchVoices,
   modelsSelector,
   removeFileFromCacheFolder,
-  voicesSelector,
+  voicesDefaultSelector,
+  voicesSelector
 } from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
@@ -24,6 +26,7 @@ const HomeScreen = (): React.JSX.Element => {
   const voiceText = useRef(null);
   const dispatch = useAppDispatch();
   const voices = useSelector(voicesSelector);
+  const defaultVoices = useSelector(voicesDefaultSelector);
   const models = useSelector(modelsSelector);
   const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
   const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
@@ -132,13 +135,16 @@ const HomeScreen = (): React.JSX.Element => {
     if (!voices) {
       dispatch(fetchVoices(false));
     }
+    if (!defaultVoices) {
+      dispatch(fetchDefaultVoices());
+    }
     if (!models) {
-      dispatch(fetchMOdels());
+      dispatch(fetchModels());
     }
     // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
     // initPlayer('/voice-1714342125119-21m00Tcm4TlvDq8ikWAM.mp3');
     initPlayer();
-  }, [voices, models, dispatch]);
+  }, [voices, models, defaultVoices, dispatch]);
 
   return (
     <GradientView>
@@ -148,8 +154,10 @@ const HomeScreen = (): React.JSX.Element => {
       <PickerSelector
         variant="voice"
         pickerOptions={voices as IUnSafeObject[]}
+        pickerDefaultOptions={defaultVoices as IUnSafeObject[]}
         selectedOption={selectedVoice}
         setSelectedOption={(option: ISelectedOption) => {
+          console.log(option);
           setSelectedVoice(option);
           resetPlayer();
         }}
