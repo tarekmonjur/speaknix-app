@@ -170,13 +170,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
           <>
             {Array.isArray(items) && Boolean(items.length) && (
               <View style={styles.leftContainer}>
-                <Text style={styles.subText}>My Voices</Text>
+                <Text style={styles.subText}>Generated Voices</Text>
               </View>
             )}
             {Array.isArray(items) && Boolean(items.length) && renderVoiceItems(items)}
             {Array.isArray(defaultItems) && Boolean(defaultItems.length) && (
               <View style={[styles.leftContainer, { marginTop: 10 }]}>
-                <Text style={styles.subText}>Default Voices</Text>
+                <Text style={styles.subText}>Premade Voices</Text>
               </View>
             )}
             {Array.isArray(defaultItems) &&

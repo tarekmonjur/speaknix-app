@@ -134,5 +134,6 @@ async def store_voice_in_db(db, voice_id, voice_data, user_id) -> Voice:
             labels=json.dumps(voice_data["labels"]) if voice_data["labels"] else None,
             created_at=datetime.utcnow(),
             is_common=False,
+            # is_common=True,
         ),
     )

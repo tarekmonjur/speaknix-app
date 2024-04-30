@@ -10,14 +10,12 @@ import PickerSelector from '../components/common/PickerSelector';
 import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import {
-  fetchDefaultVoices,
-  fetchModels,
-  fetchVoices,
   modelsSelector,
   removeFileFromCacheFolder,
   voicesDefaultSelector,
-  voicesSelector
+  voicesSelector,
 } from '../store';
+import { fetchDefaultVoices, fetchModels, fetchVoices } from '../store/actions';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
 import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
@@ -64,11 +62,11 @@ const HomeScreen = (): React.JSX.Element => {
 
   const handleValidation = () => {
     if (!selectedVoice.id || selectedVoice.value === '') {
-      const message = 'Please chooice voice';
+      const message = 'Please choose voice';
       return { valid: false, message };
     }
     if (!selectedModel.id || selectedModel.value === '') {
-      const message = 'Please chooice model';
+      const message = 'Please choose model';
       return { valid: false, message };
     }
     const textContent = voiceText?.current?.value;
@@ -133,11 +131,12 @@ const HomeScreen = (): React.JSX.Element => {
   useEffect(() => {
     console.log('home use effect.....', RNFetchBlob.fs.dirs.DocumentDir);
     if (!voices) {
-      dispatch(fetchVoices(false));
+      dispatch(fetchVoices());
     }
     if (!defaultVoices) {
       dispatch(fetchDefaultVoices());
     }
+    // dispatch(fetchDefaultVoices());
     if (!models) {
       dispatch(fetchModels());
     }
