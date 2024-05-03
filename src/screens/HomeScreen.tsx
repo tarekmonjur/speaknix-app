@@ -1,149 +1,209 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import RBSheet from 'react-native-raw-bottom-sheet';
 import { useSelector } from 'react-redux';
-import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../src/components/icons';
+import RNFetchBlob from 'rn-fetch-blob';
+import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
+import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
+import { ProgressBar } from '../components/widgets/SoundPlayer';
+import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
-import { fetchMOdels, fetchVoices, modelsSelector, voicesSelector } from '../store';
+import {
+  modelsSelector,
+  removeFileFromCacheFolder,
+  voicesDefaultSelector,
+  voicesSelector,
+} from '../store';
+import { fetchDefaultVoices, fetchModels, fetchVoices } from '../store/actions';
 import { useAppDispatch } from '../store/hooks';
-import { IUnSafeObject } from '../types';
-
-const voiceOptions = [
-  {
-    id: 1,
-    title: 'Emual',
-    isSelected: true,
-  },
-  {
-    id: 2,
-    title: 'Zara',
-    isSelected: false,
-  },
-  {
-    id: 3,
-    title: 'Razsti',
-    isSelected: false,
-  },
-  {
-    id: 4,
-    title: 'Barbara',
-    isSelected: false,
-  },
-  {
-    id: 5,
-    title: 'Riban',
-    isSelected: false,
-  },
-  {
-    id: 6,
-    title: 'Fernandez',
-    isSelected: false,
-  },
-  {
-    id: 7,
-    title: 'Rabista',
-    isSelected: false,
-  },
-];
-
-const languageOptions = [
-  {
-    id: 1,
-    title: 'English',
-    isSelected: true,
-  },
-  {
-    id: 2,
-    title: 'Portuguese',
-    isSelected: false,
-  },
-  {
-    id: 3,
-    title: 'French',
-    isSelected: false,
-  },
-  {
-    id: 4,
-    title: 'German',
-    isSelected: false,
-  },
-  {
-    id: 5,
-    title: 'Japanese',
-    isSelected: false,
-  },
-  {
-    id: 6,
-    title: 'Hindi',
-    isSelected: false,
-  },
-  {
-    id: 7,
-    title: 'Bangla',
-    isSelected: false,
-  },
-];
+import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
+import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
 
 const HomeScreen = (): React.JSX.Element => {
+  const voiceText = useRef(null);
   const dispatch = useAppDispatch();
   const voices = useSelector(voicesSelector);
+  const defaultVoices = useSelector(voicesDefaultSelector);
   const models = useSelector(modelsSelector);
-  const voicesBottomSheetRef = useRef<RBSheet>(null);
-  const languagesBottomSheetRef = useRef<RBSheet>(null);
-  const [selectedVoice, setSelectedVoice] = useState<String>('my voice');
-  const [selectedLang, setSelectedLang] = useState<String>('');
+  const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
+  const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
+  const [generateSpeech, speechResult] = useGenerateSpeechFromTextMutation();
+  const [player, setPlayer] = useState<IPlayer | null>();
+  const [playing, setPlaying] = useState<boolean>(false);
+  const [playLoading, setPlayLoading] = useState<boolean>(false);
+
+  if (speechResult && speechResult.isError) {
+    const { message, error } = speechResult.error as IApiResponse;
+    AlertNotification({
+      title: message,
+      textBody: error,
+      variant: AlertVarient.DIALOG,
+      type: AlertType.DANGER,
+      button: 'close',
+      onPress: () => {
+        speechResult.reset();
+        initPlayer();
+        setPlayLoading(false);
+      },
+    });
+  }
+
+  const initPlayer = async (filePath: string = '') => {
+    const playSound = await SoundPlayer({
+      filePath,
+      onPlaying: setPlaying,
+      onLoading: setPlayLoading,
+    });
+    setPlayer(playSound);
+    return playSound;
+  };
+
+  const handleValidation = () => {
+    if (!selectedVoice.id || selectedVoice.value === '') {
+      const message = 'Please choose voice';
+      return { valid: false, message };
+    }
+    if (!selectedModel.id || selectedModel.value === '') {
+      const message = 'Please choose model';
+      return { valid: false, message };
+    }
+    const textContent = voiceText?.current?.value;
+    if (!textContent || textContent === '') {
+      const message = 'Please enter your text';
+      return { valid: false, message };
+    }
+    return { valid: true, message: '' };
+  };
+
+  const handleGenerate = async () => {
+    setPlayLoading(true);
+    const { valid, message } = handleValidation();
+    if (!valid) {
+      AlertNotification({
+        title: 'Required Validation!',
+        textBody: message,
+        variant: AlertVarient.DIALOG,
+        type: AlertType.DANGER,
+        button: 'close',
+        onPress: () => {},
+        onShow: () => {
+          setPlayLoading(false);
+        },
+      });
+      return false;
+    }
+
+    const textContent = voiceText?.current?.value;
+    const previousFile = speechResult?.data?.filePath;
+    const result = await generateSpeech({
+      voiceId: selectedVoice.id,
+      body: { text: textContent, voice_model_id: selectedModel.id },
+    });
+
+    if (result?.data && result?.data?.filePath && result?.data?.fileName) {
+      AlertNotification({
+        title: 'Generated Success!',
+        textBody: 'Speech successfully generated. Press download button to save it.',
+        variant: AlertVarient.TOAST,
+        type: AlertType.SUCCESS,
+      });
+      const playSound = await initPlayer(result?.data?.fileName);
+      playSound.play();
+      if (voiceText?.current) {
+        voiceText.current.value = '';
+      }
+      setSelectedVoice({} as ISelectedOption);
+      setSelectedModel({} as ISelectedOption);
+      if (previousFile) {
+        await removeFileFromCacheFolder(previousFile);
+      }
+    }
+  };
+
+  const resetPlayer = () => {
+    if (player && player.player) {
+      initPlayer();
+    }
+  };
 
   useEffect(() => {
+    console.log('home use effect.....', RNFetchBlob.fs.dirs.DocumentDir);
     if (!voices) {
-      dispatch(fetchVoices(false));
+      dispatch(fetchVoices());
     }
+    if (!defaultVoices) {
+      dispatch(fetchDefaultVoices());
+    }
+    // dispatch(fetchDefaultVoices());
     if (!models) {
-      dispatch(fetchMOdels());
+      dispatch(fetchModels());
     }
-  });
-
-  console.log('VOICES:', voices);
-  console.log('MODELS:', models);
-
-  console.log('SELECTED VOICE:', selectedVoice);
-  console.log('SELECTED LANG: ', selectedLang);
+    // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
+    // initPlayer('voice-1714577249122-21m00Tcm4TlvDq8ikWAM.mp3');
+    // initPlayer('voice-1714458784202-EXAVITQu4vr4xnSDxMaL.mp3');
+    initPlayer();
+  }, [voices, models, defaultVoices, dispatch]);
 
   return (
     <GradientView>
+      {speechResult && speechResult?.isLoading && <Loading />}
       <Header title="Genarate Voice AI" />
 
       <PickerSelector
-        pickerRef={voicesBottomSheetRef}
         variant="voice"
         pickerOptions={voices as IUnSafeObject[]}
+        pickerDefaultOptions={defaultVoices as IUnSafeObject[]}
         selectedOption={selectedVoice}
-        setSelectedOption={setSelectedVoice}
+        setSelectedOption={(option: ISelectedOption) => {
+          console.log(option);
+          setSelectedVoice(option);
+          resetPlayer();
+        }}
       />
 
       <PickerSelector
-        pickerRef={languagesBottomSheetRef}
         variant="model"
         pickerOptions={models as IUnSafeObject[]}
-        selectedOption={selectedLang}
-        setSelectedOption={setSelectedLang}
+        selectedOption={selectedModel}
+        setSelectedOption={(option: ISelectedOption) => {
+          setSelectedModel(option);
+          resetPlayer();
+        }}
       />
 
-      <TextArea />
+      <TextArea
+        textRef={voiceText}
+        onChange={(value, _isPaste) => {
+          voiceText.current.value = value;
+          resetPlayer();
+        }}
+        maxLength={300}
+        maxWords={50}
+      />
+
+      <View style={{ margin: 20 }}>
+        {player && player?.player && (
+          <ProgressBar
+            player={player}
+            playing={playing}
+            styles={{ bar: { marginBottom: 10 }, timer: { color: 'white', textAlign: 'right' } }}
+          />
+        )}
+      </View>
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          <MusicRecapIcon />
+          {player && player?.renderLoopButton()}
         </View>
 
         <View style={styles.iconWrapper}>
-          <MusicPlayIcon />
+          {player && player?.renderPlayButton(playing, playLoading, handleGenerate)}
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          <DownloadIcon />
+          {player && player?.renderDownloadButton(speechResult?.data?.filePath)}
         </View>
       </View>
     </GradientView>

@@ -80,5 +80,11 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Access to the Documents folder is required for storing downloaded files.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Access to the Download folder is required for storing downloaded files.</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
 </dict>
 </plist>

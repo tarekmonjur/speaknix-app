@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { LINK_COLOR } from '../../types';
+import { ISelectedOption, LINK_COLOR } from '../../types';
 import { CrossRoundedIcon, PlusIcon, SmallTickIcon } from '../icons.tsx';
 
 interface BottomSheetProps {
@@ -11,19 +11,31 @@ interface BottomSheetProps {
   height?: number;
   title?: string;
   options?: any[];
-  setSelectedOption?: (arg1: string) => void;
+  defaultOptions?: any[];
+  setSelectedOption?: (arg1: ISelectedOption) => void;
   children?: React.ReactNode;
 }
 
+type Records = Record<string, any>[];
+
 const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
-  const { bottomSheetRef, variant, title, options, height = 500, setSelectedOption } = rest;
+  const {
+    bottomSheetRef,
+    variant,
+    title,
+    options,
+    defaultOptions,
+    height = 500,
+    setSelectedOption,
+  } = rest;
   const optionProperty = {
     id: 'id',
     title: 'title',
   };
 
-  const [bottomSheetOptions, setOptions] = useState<any[]>(
-    () => (options?.length && [...options]) || [],
+  const [bottomSheetOptions, setOptions] = useState<any[]>((options?.length && [...options]) || []);
+  const [bottomSheetDefaultOptions, setDefaultOptions] = useState<any[]>(
+    (defaultOptions?.length && [...defaultOptions]) || [],
   );
 
   // CHANGE THE OPTION WHEN CLICKS ON OTHER OPTION..
@@ -36,12 +48,30 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       ),
     );
 
-    const findOption = bottomSheetOptions.find(option => option[optionProperty.id] === id);
-    setSelectedOption && setSelectedOption(findOption?.[optionProperty.title]);
+    setDefaultOptions(prevOptions =>
+      prevOptions.map(option =>
+        option[optionProperty.id] === id
+          ? { ...option, isSelected: true }
+          : { ...option, isSelected: false },
+      ),
+    );
+
+    let isDefault = false;
+    let findOption = bottomSheetOptions.find(option => option[optionProperty.id] === id);
+    if (!findOption) {
+      findOption = bottomSheetDefaultOptions.find(option => option[optionProperty.id] === id);
+      isDefault = true;
+    }
+    setSelectedOption &&
+      setSelectedOption({
+        id: findOption?.[optionProperty.id],
+        value: findOption?.[optionProperty.title],
+        isDefault,
+      });
   };
 
   // LIST OF ITEMS RENDERER..
-  const renderDefaultItems = (items: Record<string, any>[]) => {
+  const renderDefaultItems = (items: Records) => {
     return (
       items?.length &&
       items.map((item, index) => {
@@ -63,7 +93,14 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
     );
   };
 
-  const renderVoiceItems = (items: Record<string, any>[]) => {
+  const renderVoiceItems = (items: Records) => {
+    if (!Array.isArray(items) || !items.length) {
+      return (
+        <View style={styles.leftContainer}>
+          <Text style={styles.title}>No items available</Text>
+        </View>
+      );
+    }
     return (
       items?.length &&
       items.map((item, index) => {
@@ -90,7 +127,14 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
     );
   };
 
-  const renderModelItems = (items: Record<string, any>[]) => {
+  const renderModelItems = (items: Records) => {
+    if (!Array.isArray(items) || !items.length) {
+      return (
+        <View style={styles.leftContainer}>
+          <Text style={styles.title}>No items available</Text>
+        </View>
+      );
+    }
     return (
       items?.length &&
       items.map((item, index) => {
@@ -113,12 +157,33 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
     );
   };
 
-  const renderItem = (items: Record<string, any>[]) => {
+  const renderItem = (items: Records, defaultItems: Records = []) => {
     switch (variant?.toUpperCase()) {
       case 'VOICE':
         optionProperty.id = 'voice_id';
         optionProperty.title = 'name';
-        return renderVoiceItems(items);
+        if (Array.isArray(defaultItems) && Array.isArray(items)) {
+          const itemsIds = items.map(item => item[optionProperty.id]);
+          defaultItems = defaultItems.filter(item => !itemsIds.includes(item[optionProperty.id]));
+        }
+        return (
+          <>
+            {Array.isArray(items) && Boolean(items.length) && (
+              <View style={styles.leftContainer}>
+                <Text style={styles.subText}>Generated Voices</Text>
+              </View>
+            )}
+            {Array.isArray(items) && Boolean(items.length) && renderVoiceItems(items)}
+            {Array.isArray(defaultItems) && Boolean(defaultItems.length) && (
+              <View style={[styles.leftContainer, { marginTop: 10 }]}>
+                <Text style={styles.subText}>Premade Voices</Text>
+              </View>
+            )}
+            {Array.isArray(defaultItems) &&
+              Boolean(defaultItems.length) &&
+              renderVoiceItems(defaultItems)}
+          </>
+        );
       case 'MODEL':
         optionProperty.id = 'model_id';
         optionProperty.title = 'name';
@@ -205,7 +270,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
               </View>
             </View>
 
-            {renderItem(bottomSheetOptions)}
+            {renderItem(bottomSheetOptions, bottomSheetDefaultOptions)}
           </ScrollView>
         </RBSheet>
       );
@@ -234,6 +299,13 @@ const styles = StyleSheet.create({
     color: 'white',
     marginBottom: 20,
     textAlign: 'center',
+  },
+  subText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 10,
+    textAlign: 'left',
   },
   pickerSelect: {
     backgroundColor: LINK_COLOR,

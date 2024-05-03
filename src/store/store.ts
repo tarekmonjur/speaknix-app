@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
-import authReducer, { AuthSlice, ContextSlice, contextReducer } from './slices';
+import authReducer, { AuthSlice, ContextSlice, SpeechSlice, contextReducer } from './slices';
 
 const rootPersistConfig = {
   key: 'root',
@@ -19,13 +19,15 @@ const authPersistConfig = {
 const rootReducer = combineReducers({
   [AuthSlice.name]: persistReducer(authPersistConfig, authReducer),
   [ContextSlice.name]: contextReducer,
+  [SpeechSlice.reducerPath]: SpeechSlice.reducer,
 });
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
 
 export const store = configureStore({
   reducer: persistedReducer,
-  middleware: getDefaultMiddleware => getDefaultMiddleware({ serializableCheck: false }),
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({ serializableCheck: false }).concat(SpeechSlice.middleware),
   devTools: true,
 });
 

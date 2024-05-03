@@ -102,7 +102,7 @@ async def get_voices(
     #         dependancies.db,
     #         json_data['voice_id'],
     #         json_data,
-    #         dependancies.payload["user"].id,
+    #         None,
     #     )
 
     user_id = dependancies.payload["user"].id

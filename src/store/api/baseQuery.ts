@@ -1,0 +1,57 @@
+import { ThunkDispatch } from '@reduxjs/toolkit';
+import { BaseQueryFn } from '@reduxjs/toolkit/query/react';
+import { AxiosRequestConfig } from 'axios';
+import { reload } from '..';
+import { IApiResponse, IAuthSliceState } from '../../types';
+import apiClient from './api';
+
+export interface BaseQueryApi {
+  signal: AbortSignal;
+  dispatch: ThunkDispatch<any, any, any>;
+  getState: () => unknown;
+}
+
+export const axiosBaseQuery =
+  (
+    { baseUrl }: { baseUrl: string } = { baseUrl: '' },
+  ): BaseQueryFn<
+    {
+      url: string;
+      method?: AxiosRequestConfig['method'];
+      data?: AxiosRequestConfig['data'];
+      params?: AxiosRequestConfig['params'];
+      headers?: AxiosRequestConfig['headers'];
+      extraConfig?: AxiosRequestConfig;
+    },
+    unknown,
+    IApiResponse
+  > =>
+  async ({ url, method, data, params, headers, extraConfig }, api: BaseQueryApi, extraOptions) => {
+    // console.log(api, extraOptions);
+    try {
+      const state = api.getState() as { authSlice: IAuthSliceState };
+      const accessToken = state?.authSlice?.user?.access_token ?? '';
+      const result = await apiClient.request({
+        url: baseUrl + url,
+        method,
+        data,
+        params,
+        headers: {
+          ...headers,
+          Authorization: `bearer ${accessToken}`,
+        },
+        ...extraConfig,
+      });
+
+      return { data: { result: result.data, headers: result.headers, status: result.status } };
+    } catch (errors) {
+      // console.log('result', errors);
+      const error = errors as IApiResponse;
+      if (error?.status === 401) {
+        api.dispatch(reload(true));
+      }
+      return {
+        error,
+      };
+    }
+  };

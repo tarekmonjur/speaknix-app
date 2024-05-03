@@ -52,3 +52,9 @@ export enum EMessageType {
   ERROR = DANGER_COLOR,
   WARNING = WARNING_COLOR,
 }
+
+export interface ISelectedOption {
+  id: number | string;
+  value: string;
+  isDefault?: boolean;
+}

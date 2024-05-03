@@ -1,6 +1,6 @@
 // const API_BASE_URL = 'https://dev.speaknix.com/api';
-// const API_BASE_URL = 'http://127.0.0.1:8000/api';
-const API_BASE_URL = 'http://192.168.1.104:8000/api';
+export const API_BASE_URL = 'http://127.0.0.1:8000/api';
+// const API_BASE_URL = 'http://192.168.1.104:8000/api';
 export const API_BASE_PREFIX = '/elevenlabs/v1';
 const DEFAULT_TIMEOUT = 30_000;
 import axios, { AxiosError } from 'axios';
@@ -36,13 +36,13 @@ apiClient.interceptors.response.use(
         error: 'Validation Failed',
         message: 'Validation Error',
       } as IApiResponse;
-    } else if (errors?.response?.data) {
+    } else if (errors?.response?.data && errors?.response?.data?.status) {
       errorData = errors?.response?.data;
     } else {
       errorData = {
         status: errors.response?.status || 500,
         error: errors.message,
-        message: errors.code,
+        message: error?.response?.statusText ?? errors.code,
       } as IApiResponse;
     }
     return Promise.reject(errorData);
