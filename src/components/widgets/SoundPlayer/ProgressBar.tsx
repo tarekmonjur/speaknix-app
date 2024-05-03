@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IPlayer } from './SoundPlayer';
 
-import { StyleProp, TextStyle, View, ViewStyle } from 'react-native';
+import { StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { Slider } from 'react-native-awesome-slider';
 import { useSharedValue } from 'react-native-reanimated';
 import { formatSeconds } from '.';
@@ -51,8 +51,8 @@ export const ProgressBar = ({
   },
   options = { bar: true, timer: true },
 }: IProgressBar): React.JSX.Element => {
-  // const duration = +((player?.player?.getDuration() ?? 0) * 1000).toFixed(7);
   const duration = player?.player?.getDuration() ?? 0;
+  const loop = player?.player?.getNumberOfLoops();
   const progressValue = useSharedValue(0);
   const cache = useSharedValue(0);
   const min = useSharedValue(0);
@@ -60,17 +60,18 @@ export const ProgressBar = ({
   const timer = useRef<any>(null);
 
   const [progress, setProgress] = useState(0);
+  const [refresh, seRefresh] = useState(0);
 
   useEffect(() => {
+    console.log('loop', loop);
     player?.player?.getCurrentTime((value, isPlaying) => {
       if (value <= 0 && !isPlaying) {
         cache.value = 0;
         progressValue.value = 0;
         setProgress(0);
+        loop === -1 && seRefresh(refresh + 1);
       }
     });
-
-    console.log('maxValue', max.value, duration);
 
     if (playing && !timer?.current) {
       cache.value = getSlideNumber(cache.value, duration);
@@ -82,6 +83,7 @@ export const ProgressBar = ({
           cache.value = 0;
           progressValue.value = 0;
           setProgress(0);
+          loop === -1 && seRefresh(refresh + 1);
         } else {
           cache.value = getSlideNumber(cache.value, duration);
           progressValue.value = getSlideNumber(progressValue.value, duration);
@@ -92,12 +94,14 @@ export const ProgressBar = ({
       if (timer.current) {
         clearInterval(timer.current);
         timer.current = null;
+        loop === -1 && seRefresh(refresh + 1);
       }
     }
-  }, [playing]);
+  }, [playing, loop, refresh]);
 
   return (
     <View>
+      <Text>{loop}</Text>
       {options?.bar && (
         <View style={styles.bar}>
           <Slider

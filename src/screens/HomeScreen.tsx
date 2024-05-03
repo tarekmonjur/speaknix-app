@@ -143,7 +143,9 @@ const HomeScreen = (): React.JSX.Element => {
     // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
     // initPlayer('voice-1714577249122-21m00Tcm4TlvDq8ikWAM.mp3');
     // initPlayer('voice-1714458784202-EXAVITQu4vr4xnSDxMaL.mp3');
-    initPlayer();
+    // initPlayer('voice-1714736687376-21m00Tcm4TlvDq8ikWAM.mp3');
+    initPlayer('voice-1714736794762-AZnzlk1XvdvUeBnXmlld.mp3');
+    // initPlayer();
   }, [voices, models, defaultVoices, dispatch]);
 
   return (
