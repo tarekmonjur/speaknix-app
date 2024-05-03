@@ -7,6 +7,7 @@ import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
+import { ProgressBar } from '../components/widgets/SoundPlayer';
 import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import {
@@ -33,8 +34,6 @@ const HomeScreen = (): React.JSX.Element => {
   const [playing, setPlaying] = useState<boolean>(false);
   const [playLoading, setPlayLoading] = useState<boolean>(false);
 
-  console.log({ speechResult });
-
   if (speechResult && speechResult.isError) {
     const { message, error } = speechResult.error as IApiResponse;
     AlertNotification({
@@ -46,6 +45,7 @@ const HomeScreen = (): React.JSX.Element => {
       onPress: () => {
         speechResult.reset();
         initPlayer();
+        setPlayLoading(false);
       },
     });
   }
@@ -101,7 +101,7 @@ const HomeScreen = (): React.JSX.Element => {
       voiceId: selectedVoice.id,
       body: { text: textContent, voice_model_id: selectedModel.id },
     });
-    console.log('voice result', result);
+
     if (result?.data && result?.data?.filePath && result?.data?.fileName) {
       AlertNotification({
         title: 'Generated Success!',
@@ -141,7 +141,8 @@ const HomeScreen = (): React.JSX.Element => {
       dispatch(fetchModels());
     }
     // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
-    // initPlayer('/voice-1714342125119-21m00Tcm4TlvDq8ikWAM.mp3');
+    // initPlayer('voice-1714577249122-21m00Tcm4TlvDq8ikWAM.mp3');
+    // initPlayer('voice-1714458784202-EXAVITQu4vr4xnSDxMaL.mp3');
     initPlayer();
   }, [voices, models, defaultVoices, dispatch]);
 
@@ -181,6 +182,16 @@ const HomeScreen = (): React.JSX.Element => {
         maxLength={300}
         maxWords={50}
       />
+
+      <View style={{ margin: 20 }}>
+        {player && player?.player && (
+          <ProgressBar
+            player={player}
+            playing={playing}
+            styles={{ bar: { marginBottom: 10 }, timer: { color: 'white', textAlign: 'right' } }}
+          />
+        )}
+      </View>
 
       <View style={styles.playerController}>
         <View style={[styles.iconWrapper, styles.helperIcon]}>

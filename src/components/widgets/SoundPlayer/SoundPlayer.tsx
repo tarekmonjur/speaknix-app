@@ -28,12 +28,10 @@ export interface IPlayer {
   renderDownloadButton?: (downloadFilePath: string) => React.JSX.Element;
 }
 
-const MAX_RETRY = 10;
-
 const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Promise<IPlayer> => {
   const loadSound = (): Promise<Sound | null> => {
     Sound.setCategory('Playback');
-    // console.log('filePath', filePath);
+    // console.log('filePath', filePath, Sound.DOCUMENT);
 
     return new Promise((resolve, _reject) => {
       const sound = new Sound(filePath, Sound.DOCUMENT, error => {
@@ -87,45 +85,14 @@ const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Prom
       return;
     }
     if (player.isLoaded()) {
-      console.log('isLoaded', player.isLoaded());
       handlePlay();
     } else {
-      console.log('isLoaded2', player.isLoaded());
       onLoading && onLoading(true);
       player = await loadSound();
       onLoading && onLoading(false);
       handlePlay();
     }
   };
-
-  // const play = () => {
-  //   if (!player) {
-  //     return;
-  //   }
-  //   if (player.isLoaded()) {
-  //     console.log('isLoaded', player.isLoaded());
-  //     handlePlay();
-  //   } else {
-  //     onLoading && onLoading(true);
-  //     let retryLoad = 0;
-  //     const id = setInterval(() => {
-  //       console.log('isLoaded2', player.isLoaded());
-  //       if (player.isLoaded()) {
-  //         handlePlay();
-  //         onLoading && onLoading(false);
-  //         clearInterval(id);
-  //       } else {
-  //         player = loadSound();
-  //       }
-
-  //       retryLoad = retryLoad + 1;
-  //       if (MAX_RETRY <= retryLoad) {
-  //         clearInterval(id);
-  //         onLoading && onLoading(false);
-  //       }
-  //     }, 500);
-  //   }
-  // };
 
   const stop = () => {
     if (!player) {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Slider } from 'react-native-awesome-slider';
-import { LINK_COLOR } from '../../types';
 import { useSharedValue } from 'react-native-reanimated';
+import { LINK_COLOR } from '../../types';
 
 const SliderRange = ({ title, handleSliderValueChange }: any) => {
     const progress = useSharedValue(30);
@@ -17,7 +17,7 @@ const SliderRange = ({ title, handleSliderValueChange }: any) => {
         bubbleBackgroundColor: LINK_COLOR,
         // heartbeatColor: 'red',
         thumbColor: 'red',
-        bubbleTextColor: LINK_COLOR,
+        bubbleTextColor: '#fff',
         hideBubble: true,
     };
 
