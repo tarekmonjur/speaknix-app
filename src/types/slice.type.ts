@@ -4,6 +4,6 @@ export interface IContextSliceState {
   voices: null | IUnSafeObject[];
   models: null | IUnSafeObject[];
   defaultVoices: null | IUnSafeObject[];
-  isLoading: boolean;
+  isLoading: IUnSafeObject;
   errors: null | IUnSafeObject;
 }

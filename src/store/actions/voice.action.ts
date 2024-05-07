@@ -49,7 +49,6 @@ export const fetchDefaultVoices = createAsyncThunk(
 
       if ((results.data?.voices || []).length) {
         results.data.voices = getFilterVoices(results.data?.voices, true);
-        console.log('default', response.data.data.voices);
       }
 
       return results;
