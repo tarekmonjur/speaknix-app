@@ -4,7 +4,12 @@ import { useSelector } from 'react-redux';
 import AuthNavigator from './navigators/AuthNavigator';
 import MainNavigator from './navigators/MainNavigator';
 import SplashScreen from './screens/SplashScreen';
-import { accessTokeExpiredSelector, accessTokenSelector, authRefreshToken } from './store';
+import {
+  accessTokeExpiredSelector,
+  accessTokenSelector,
+  authRefreshToken,
+  getUserDetails,
+} from './store';
 import { useAppDispatch } from './store/hooks';
 
 const App = (): React.JSX.Element => {
@@ -15,6 +20,9 @@ const App = (): React.JSX.Element => {
   useEffect(() => {
     if (isAccessToken && isAccessTokeExpired) {
       dispatch(authRefreshToken());
+    }
+    if (isAccessToken && !isAccessTokeExpired) {
+      dispatch(getUserDetails());
     }
   }, [isAccessToken, isAccessTokeExpired, dispatch]);
 

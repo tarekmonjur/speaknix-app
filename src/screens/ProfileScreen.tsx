@@ -1,15 +1,15 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSelector } from 'react-redux';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PremiumCard from '../components/common/PremiumCard';
 import { MusicListIcon, ProfileAvatarIcon } from '../components/icons';
-import { authLoadingSelector, authLogout, resetContextState } from '../store';
+import { authLoadingSelector, authLogout, resetContextState, userDetailsSelector } from '../store';
 import { useAppDispatch } from '../store/hooks';
-import { MainTabParamList, RootStackParamList } from '../types';
+import { IUnSafeObject, MainTabParamList, RootStackParamList } from '../types';
 
 type ProfileScreenRouteProp = RouteProp<MainTabParamList, 'Profile'>;
 type ProfileScreenNavigationProp = NavigationProp<RootStackParamList, 'Package'>;
@@ -22,6 +22,7 @@ interface ProfileScreenProps {
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
   const dispatch = useAppDispatch();
   const authLoading = useSelector(authLoadingSelector);
+  const userDetails = useSelector(userDetailsSelector) as IUnSafeObject<any>;
   const handleLogout = async () => {
     await dispatch(authLogout());
     dispatch(resetContextState({}));
@@ -37,12 +38,19 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
 
         <View style={styles.profileContainer}>
           <View>
-            <ProfileAvatarIcon />
+            {!userDetails?.profile_pic_url ? (
+              <ProfileAvatarIcon />
+            ) : (
+              <Image
+                source={{ uri: userDetails?.profile_pic_url }}
+                style={{ width: 35, height: 40 }}
+              />
+            )}
           </View>
 
           <View style={{ marginTop: -15 }}>
-            <Text style={[styles.textWhite, styles.profileName]}>Itunuoluwa Abidoye</Text>
-            <Text style={[styles.textWhite, styles.profileEmail]}>@Itunuoluwa</Text>
+            <Text style={[styles.textWhite, styles.profileName]}>{userDetails?.name}</Text>
+            <Text style={[styles.textWhite, styles.profileEmail]}>{userDetails?.email}</Text>
             <TouchableOpacity onPress={handleLogout}>
               <Text style={[styles.textWhite, styles.profileEmail]}>Logout</Text>
             </TouchableOpacity>
