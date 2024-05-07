@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSelector } from 'react-redux';
-import RNFetchBlob from 'rn-fetch-blob';
 import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
@@ -11,6 +10,7 @@ import { ProgressBar } from '../components/widgets/SoundPlayer';
 import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import {
+  loadingSelector,
   modelsSelector,
   removeFileFromCacheFolder,
   voicesDefaultSelector,
@@ -27,6 +27,7 @@ const HomeScreen = (): React.JSX.Element => {
   const voices = useSelector(voicesSelector);
   const defaultVoices = useSelector(voicesDefaultSelector);
   const models = useSelector(modelsSelector);
+  const loading = useSelector(loadingSelector);
   const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
   const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
   const [generateSpeech, speechResult] = useGenerateSpeechFromTextMutation();
@@ -129,23 +130,22 @@ const HomeScreen = (): React.JSX.Element => {
   };
 
   useEffect(() => {
-    console.log('home use effect.....', RNFetchBlob.fs.dirs.DocumentDir);
-    if (!voices) {
+    console.log('home use effect.....', loading);
+    if (!voices && !loading.voices) {
       dispatch(fetchVoices());
     }
-    if (!defaultVoices) {
+    if (!defaultVoices && !loading.defaultVoices) {
       dispatch(fetchDefaultVoices());
     }
-    // dispatch(fetchDefaultVoices());
-    if (!models) {
+    if (!models && !loading.models) {
       dispatch(fetchModels());
     }
     // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
     // initPlayer('voice-1714577249122-21m00Tcm4TlvDq8ikWAM.mp3');
     // initPlayer('voice-1714458784202-EXAVITQu4vr4xnSDxMaL.mp3');
     // initPlayer('voice-1714736687376-21m00Tcm4TlvDq8ikWAM.mp3');
-    initPlayer('voice-1714736794762-AZnzlk1XvdvUeBnXmlld.mp3');
-    // initPlayer();
+    // initPlayer('voice-1714736794762-AZnzlk1XvdvUeBnXmlld.mp3');
+    initPlayer();
   }, [voices, models, defaultVoices, dispatch]);
 
   return (
@@ -154,7 +154,9 @@ const HomeScreen = (): React.JSX.Element => {
       <Header title="Genarate Voice AI" />
 
       <PickerSelector
+        key={'voice'}
         variant="voice"
+        loading={loading.voices || loading.defaultVoices || false}
         pickerOptions={voices as IUnSafeObject[]}
         pickerDefaultOptions={defaultVoices as IUnSafeObject[]}
         selectedOption={selectedVoice}
@@ -166,7 +168,9 @@ const HomeScreen = (): React.JSX.Element => {
       />
 
       <PickerSelector
+        key={'model'}
         variant="model"
+        loading={loading.models ?? false}
         pickerOptions={models as IUnSafeObject[]}
         selectedOption={selectedModel}
         setSelectedOption={(option: ISelectedOption) => {
@@ -185,7 +189,7 @@ const HomeScreen = (): React.JSX.Element => {
         maxWords={50}
       />
 
-      <View style={{ margin: 20 }}>
+      <View style={{ margin: 20, marginTop: 45 }}>
         {player && player?.player && (
           <ProgressBar
             player={player}

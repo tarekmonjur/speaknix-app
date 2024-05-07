@@ -1,5 +1,12 @@
 import React, { useRef } from 'react';
-import { Dimensions, StyleSheet, Text, TouchableWithoutFeedback, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Dimensions,
+  StyleSheet,
+  Text,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { ISelectedOption } from '../../types';
 import { EnglishFlagIcon, VoiceAssistanceIcon } from '../icons';
@@ -10,6 +17,7 @@ const screenHeight = Dimensions.get('window').height;
 
 interface PickerProp {
   variant?: 'voice' | 'model';
+  loading?: boolean;
   pickerOptions?: any[];
   pickerDefaultOptions?: any[];
   selectedOption?: ISelectedOption;
@@ -18,6 +26,7 @@ interface PickerProp {
 
 const PickerSelector = ({
   variant,
+  loading,
   pickerOptions,
   pickerDefaultOptions,
   selectedOption,
@@ -44,15 +53,18 @@ const PickerSelector = ({
 
   return (
     <View>
-      <BottomSheet
-        bottomSheetRef={pickerRef}
-        variant={variant}
-        title={variant?.toUpperCase() === 'MODEL' ? 'Select Model' : 'Select Voice'}
-        options={pickerOptions}
-        defaultOptions={pickerDefaultOptions}
-        setSelectedOption={setSelectedOption}
-        height={screenHeight * (variant?.toUpperCase() === 'MODEL' ? 0.7 : 0.8)}
-      />
+      {(pickerDefaultOptions || pickerOptions) &&
+        (pickerDefaultOptions?.length > 0 || pickerOptions?.length > 0) && (
+          <BottomSheet
+            bottomSheetRef={pickerRef}
+            variant={variant}
+            title={variant?.toUpperCase() === 'MODEL' ? 'Select Model' : 'Select Voice'}
+            options={pickerOptions}
+            defaultOptions={pickerDefaultOptions}
+            setSelectedOption={setSelectedOption}
+            height={screenHeight * (variant?.toUpperCase() === 'MODEL' ? 0.7 : 0.8)}
+          />
+        )}
 
       <TouchableWithoutFeedback onPress={() => pickerRef?.current?.open()}>
         <View style={styles.pickerSelect}>
@@ -61,7 +73,13 @@ const PickerSelector = ({
           </View>
 
           <View style={styles.rightContainer}>
-            {variant?.toUpperCase() === 'MODEL' ? <EnglishFlagIcon /> : <VoiceAssistanceIcon />}
+            {loading ? (
+              <ActivityIndicator size={'small'} color={'white'} />
+            ) : variant?.toUpperCase() === 'MODEL' ? (
+              <EnglishFlagIcon />
+            ) : (
+              <VoiceAssistanceIcon />
+            )}
           </View>
         </View>
       </TouchableWithoutFeedback>
