@@ -77,6 +77,45 @@ export const fetchModels = createAsyncThunk('context/models', async (_payload, t
   }
 });
 
+export const fetchLabels = createAsyncThunk('context/labels', async (_payload, thunkAPI) => {
+  try {
+    const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
+    const response = await apiClient.request({
+      method: 'get',
+      url: `/labels`,
+      headers: {
+        Authorization: `bearer ${accessToken}`,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.log('failed fetch labels', error);
+    return thunkAPI.rejectWithValue(error);
+  }
+});
+
+export const fetchDefaultVoiceSettings = createAsyncThunk(
+  'context/defaultVoiceSettings',
+  async (_payload, thunkAPI) => {
+    try {
+      const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
+      const accessToken = state?.authSlice?.user?.access_token ?? '';
+      const response = await apiClient.request({
+        method: 'get',
+        url: `${API_BASE_PREFIX}/voices/settings/default`,
+        headers: {
+          Authorization: `bearer ${accessToken}`,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.log('failed fetch labels', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
 // export const fetchDefaultVoices = createAsyncThunk(
 //   'context/defaultVoice',
 //   async (_payload, thunkAPI) => {

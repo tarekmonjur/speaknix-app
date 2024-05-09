@@ -1,214 +1,218 @@
-import React, { useState, useRef } from 'react';
-import { ScrollView, Text, View, TextInput, StyleSheet, Dimensions } from 'react-native';
-import GradientView from '../../components/common/GradientView';
 import { StackScreenProps } from '@react-navigation/stack';
-import { RootStackParamList } from '../../types';
-import TextArea from '../../components/widgets/TextArea';
-import Button from '../../components/widgets/Button';
-import SliderRange from '../../components/widgets/SliderRange';
+import React, { useRef, useState } from 'react';
+import { Dimensions, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import RBSheet from 'react-native-raw-bottom-sheet';
+import { useSelector } from 'react-redux';
+import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
+import GradientView from '../../components/common/GradientView';
+import Header from '../../components/common/Header';
 import SelectorDropdown from '../../components/common/SelectorDropdown';
 import AudioPlayer from '../../components/widgets/AudioPlayer';
-import RBSheet from 'react-native-raw-bottom-sheet';
 import BottomSheet from '../../components/widgets/BottomSheet';
-import Header from '../../components/common/Header';
+import Button from '../../components/widgets/Button';
+import SliderRange from '../../components/widgets/SliderRange';
+import TextArea from '../../components/widgets/TextArea';
+import { labelsSelector } from '../../store';
+import { RootStackParamList } from '../../types';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
 
+interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> {}
 
-interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> { };
+const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
+  navigation,
+}): React.JSX.Element => {
+  const [isAudioStarted, setAudioStart] = useState<Boolean>(false);
+  const genderSheetRef = useRef<RBSheet>(null);
+  const ageSheetRef = useRef<RBSheet>(null);
+  const accentScheetRef = useRef<RBSheet>(null);
+  const createVoicePopupRef = useRef<RBSheet>(null);
 
-const genderOptions = [
-    {
-        id: 1,
-        title: 'Male',
-        isSelected: false,
-    },
-    {
-        id: 2,
-        title: 'Female',
-        isSelected: false,
-    },
-    {
-        id: 3,
-        title: 'Other',
-        isSelected: false,
+  const labels = useSelector(labelsSelector);
+
+  const [selectedGender, setGenderSelect] = useState<String>('');
+  const [selectedAge, setAgeSelect] = useState<String>('');
+  const [selectedAccent, setAccentSelect] = useState<String>('');
+  const voiceText = useRef<any>(null);
+  const accentStrength = useRef<any>(null);
+
+  const getLabel = (category: string) => {
+    const label = (labels ?? [])?.find(item => item.label === category);
+    return (label?.values ?? []) as any[];
+  };
+
+  // SLIDER RANGE VALUE CHANGE..
+  const handleSliderValueChange = (value: number): void => {
+    let accentValue: number = +parseFloat(String(value)).toFixed(2);
+    if (accentValue < 0.3) {
+      accentValue = 0.3;
     }
-];
+    accentStrength.current.value = accentValue;
+    console.log('Slider value:', accentStrength);
+  };
 
-const ageOptions = [
-    {
-        id: 1,
-        title: 'Mid Aged',
-        isSelected: false,
-    },
-    {
-        id: 2,
-        title: 'Old Aged',
-        isSelected: false,
-    },
-    {
-        id: 3,
-        title: 'Young Aged',
-        isSelected: false,
+  const handleVoiceGenerateValidation = () => {
+    if (!selectedGender || selectedGender === '') {
+      const message = 'Please choose gender';
+      return { valid: false, message };
     }
-];
-
-const accentOptions = [
-    {
-        id: 1,
-        title: 'American',
-        isSelected: false,
-    },
-    {
-        id: 2,
-        title: 'European',
-        isSelected: false,
-    },
-    {
-        id: 3,
-        title: 'Indian',
-        isSelected: false,
+    if (!selectedAge || selectedAge === '') {
+      const message = 'Please choose age';
+      return { valid: false, message };
     }
-];
+    if (!selectedAccent || selectedAccent === '') {
+      const message = 'Please choose accent';
+      return { valid: false, message };
+    }
+    const textContent = voiceText?.current?.value;
+    if (!textContent || textContent === '') {
+      const message = 'Please enter your text';
+      return { valid: false, message };
+    }
+    return { valid: true, message: '' };
+  };
 
+  const handleVoiceGenerate = () => {
+    const { valid, message } = handleVoiceGenerateValidation();
+    if (!valid) {
+      AlertNotification({
+        title: 'Required Validation!',
+        textBody: message,
+        variant: AlertVarient.DIALOG,
+        type: AlertType.DANGER,
+        button: 'close',
+        onPress: () => {},
+        onShow: () => {},
+      });
+      return false;
+    }
+  };
 
-const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }): React.JSX.Element => {
-    const [isAudioStarted, setAudioStart] = useState<Boolean>(false);
-    const genderSheetRef = useRef<RBSheet>(null);
-    const ageSheetRef = useRef<RBSheet>(null);
-    const accentScheetRef = useRef<RBSheet>(null);
-    const createVoicePopupRef = useRef<RBSheet>(null);
+  return (
+    <GradientView>
+      <BottomSheet
+        bottomSheetRef={createVoicePopupRef}
+        variant="popup"
+        height={screenHeight * 0.8 - 300}>
+        <View style={styles.popupContainer}>
+          <View style={styles.popupHeader}>
+            <Text style={styles.popupHeaderText}>Middle aged</Text>
+            <Text style={styles.popupHeaderText}>British</Text>
+            <Text style={styles.popupHeaderText}>Female</Text>
+          </View>
 
-    const [selectedGender, setGenderSelect] = useState<String>('');
-    const [selectedAge, setAgeSelect] = useState<String>('');
-    const [selectedAccent, setAccentSelect] = useState<String>('');
+          <View style={styles.popupBody}>
+            <Text style={styles.popupBodyTitle}>Voice Title</Text>
+            <TextInput style={styles.popupTextField} />
 
-    // SLIDER RANGE VALUE CHANGE..
-    const handleSliderValueChange = (value: number): void => {
-        console.log('Slider value:', value);
-    };
+            <Text style={styles.popupBodyTitle}>Description</Text>
+            <TextInput style={[styles.popupTextField, { height: 70 }]} />
 
-    return (
-        <GradientView>
-            <BottomSheet
-                bottomSheetRef={createVoicePopupRef}
-                variant="popup"
-                height={screenHeight * 0.8 - 300}
-            >
-                <View style={styles.popupContainer}>
-                    <View style={styles.popupHeader}>
-                        <Text style={styles.popupHeaderText}>Middle aged</Text>
-                        <Text style={styles.popupHeaderText}>British</Text>
-                        <Text style={styles.popupHeaderText}>Female</Text>
-                    </View>
+            <View style={{ marginTop: 20 }}>
+              <Button title="Create Voice" />
+            </View>
+          </View>
+        </View>
+      </BottomSheet>
 
-                    <View style={styles.popupBody}>
-                        <Text style={styles.popupBodyTitle}>Voice Title</Text>
-                        <TextInput style={styles.popupTextField} />
+      <Header title="Generate Voice" variant="stack" navigation={navigation} />
 
-                        <Text style={styles.popupBodyTitle}>Description</Text>
-                        <TextInput style={[styles.popupTextField, { height: 70 }]} />
+      <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
+        <SelectorDropdown
+          title="Gender"
+          pickerRef={genderSheetRef}
+          selectedOption={selectedGender}
+          setSelectedOption={setGenderSelect}
+          options={getLabel('Gender')}
+        />
 
-                        <View style={{marginTop: 20}}>
-                            <Button title="Create Voice" />
-                        </View>
-                    </View>
-                </View>
-            </BottomSheet>
+        <SelectorDropdown
+          title="Age"
+          pickerRef={ageSheetRef}
+          selectedOption={selectedAge}
+          setSelectedOption={setAgeSelect}
+          options={getLabel('Age Range')}
+          position={0.7}
+        />
 
-            <Header title="Generate Voice" variant='stack' navigation={navigation} />
+        <SelectorDropdown
+          title="Accent"
+          pickerRef={accentScheetRef}
+          selectedOption={selectedAccent}
+          setSelectedOption={setAccentSelect}
+          options={getLabel('Accent')}
+          position={0.63}
+        />
 
-            <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-                <SelectorDropdown 
-                    title="Gender"
-                    pickerRef={genderSheetRef}
-                    selectedOption={selectedGender}
-                    setSelectedOption={setGenderSelect}
-                    options={genderOptions}
-                />
+        <SliderRange title="Accent Strength" handleSliderValueChange={handleSliderValueChange} />
 
-                <SelectorDropdown 
-                    title="Age" 
-                    pickerRef={ageSheetRef}
-                    selectedOption={selectedAge}
-                    setSelectedOption={setAgeSelect}
-                    options={ageOptions}
-                />
+        <TextArea
+          textRef={voiceText}
+          onChange={(value, _isPaste) => {
+            voiceText.current.value = value;
+          }}
+          maxLength={300}
+          maxWords={50}
+        />
 
-                <SelectorDropdown 
-                    title="Accent" 
-                    pickerRef={accentScheetRef}
-                    selectedOption={selectedAccent}
-                    setSelectedOption={setAccentSelect}
-                    options={accentOptions}
-                />
+        {isAudioStarted && <AudioPlayer />}
 
-                <SliderRange
-                    title="Accent Strength"
-                    handleSliderValueChange={handleSliderValueChange}
-                />
+        {!isAudioStarted && (
+          <View style={styles.mb}>
+            <Button title="Generate" onPress={handleVoiceGenerate} />
+          </View>
+        )}
 
-                <TextArea />
-
-                {isAudioStarted && <AudioPlayer />}
-
-                {!isAudioStarted && (
-                    <View style={styles.mb}>
-                        <Button title="Generate" onPress={() => setAudioStart(!isAudioStarted)} />
-                    </View>
-                )}
-
-                <View style={styles.mb}>
-                    <Button
-                        title="Create Voice"
-                        variant='muted'
-                        onPress={() => createVoicePopupRef.current?.open()}
-                    />
-                </View>
-            </ScrollView>
-        </GradientView>
-    );
+        <View style={styles.mb}>
+          <Button
+            title="Create Voice"
+            variant="muted"
+            onPress={() => createVoicePopupRef.current?.open()}
+          />
+        </View>
+      </ScrollView>
+    </GradientView>
+  );
 };
 
-
 const styles = StyleSheet.create({
-    mainView: {
-        flex: 1,
-    },
-    textWhite: {
-        color: 'white',
-    },
-    mb: {
-        marginBottom: 20,
-    },
-    popupContainer: {
-        padding: 10,
-    },
-    popupHeader: {
-        flexDirection: 'row',
-        gap: 10,
-    },
-    popupHeaderText: {
-        color: '#979797',
-        fontSize: 12,
-    },
-    popupBody: {
-        marginTop: 10,
-    },
-    popupBodyTitle: {
-        marginTop: 20,
-    },
-    popupTextField: {
-        width: '100%',
-        borderColor: '#979797',
-        borderWidth: 1,
-        borderRadius: 10,
-        height: 40,
-        paddingLeft: 10,
-        paddingRight: 10,
-        marginTop: 5,
-    },
+  mainView: {
+    flex: 1,
+  },
+  textWhite: {
+    color: 'white',
+  },
+  mb: {
+    marginBottom: 20,
+  },
+  popupContainer: {
+    padding: 10,
+  },
+  popupHeader: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  popupHeaderText: {
+    color: '#979797',
+    fontSize: 12,
+  },
+  popupBody: {
+    marginTop: 10,
+  },
+  popupBodyTitle: {
+    marginTop: 20,
+  },
+  popupTextField: {
+    width: '100%',
+    borderColor: '#979797',
+    borderWidth: 1,
+    borderRadius: 10,
+    height: 40,
+    paddingLeft: 10,
+    paddingRight: 10,
+    marginTop: 5,
+  },
 });
 
 export default GenerateVoiceScreen;

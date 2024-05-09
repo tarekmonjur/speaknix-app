@@ -10,6 +10,7 @@ interface BottomSheetProps {
   variant?: string;
   height?: number;
   title?: string;
+  optionProps?: Record<string, string | number>;
   options?: any[];
   defaultOptions?: any[];
   setSelectedOption?: (arg1: ISelectedOption) => void;
@@ -23,12 +24,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
     bottomSheetRef,
     variant,
     title,
+    optionProps,
     options,
     defaultOptions,
     height = 500,
     setSelectedOption,
   } = rest;
-  const optionProperty = {
+  const optionProperty = optionProps ?? {
     id: 'id',
     title: 'title',
   };
@@ -79,9 +81,9 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
           <TouchableOpacity
             key={index}
             style={styles.pickerSelect}
-            onPress={() => handleSelectOption(item?.id)}>
+            onPress={() => setSelectedOption && setSelectedOption(item?.[optionProperty.id] || '')}>
             <View style={styles.leftContainer}>
-              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.title}>{item?.[optionProperty.title]}</Text>
             </View>
 
             <View style={styles.rightContainer}>

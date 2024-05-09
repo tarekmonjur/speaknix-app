@@ -1,7 +1,13 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit';
 import { REHYDRATE } from 'redux-persist';
 import { IContextSliceState } from '../../types';
-import { fetchDefaultVoices, fetchModels, fetchVoices } from '../actions';
+import {
+  fetchDefaultVoiceSettings,
+  fetchDefaultVoices,
+  fetchLabels,
+  fetchModels,
+  fetchVoices,
+} from '../actions';
 import { IUnSafeObject } from './../../types/types';
 import { AppState } from './../index';
 
@@ -11,6 +17,8 @@ const initialState: IContextSliceState = {
   voices: null,
   models: null,
   defaultVoices: null,
+  defaultVoiceSettings: null,
+  labels: null,
   isLoading: {},
   errors: null,
 };
@@ -77,18 +85,51 @@ export const ContextSlice = createSlice({
       state.isLoading.defaultVoices = false;
       state.errors = action.payload as IUnSafeObject;
     });
+
+    // fetch voice labels action
+    builder.addCase(fetchLabels.pending, state => {
+      state.isLoading.labels = true;
+      state.errors = null;
+    });
+    builder.addCase(fetchLabels.fulfilled, (state, action) => {
+      state.isLoading.labels = false;
+      state.labels = action.payload?.data?.labels ?? [];
+    });
+    builder.addCase(fetchLabels.rejected, (state, action) => {
+      state.isLoading.labels = false;
+      state.errors = action.payload as IUnSafeObject;
+    });
+
+    // fetch default voice settings action
+    builder.addCase(fetchDefaultVoiceSettings.pending, state => {
+      state.isLoading.defaultVoiceSettings = true;
+      state.errors = null;
+    });
+    builder.addCase(fetchDefaultVoiceSettings.fulfilled, (state, action) => {
+      state.isLoading.defaultVoiceSettings = false;
+      state.defaultVoiceSettings = action.payload?.data ?? [];
+    });
+    builder.addCase(fetchDefaultVoiceSettings.rejected, (state, action) => {
+      state.isLoading.defaultVoiceSettings = false;
+      state.errors = action.payload as IUnSafeObject;
+    });
   },
 });
 
 const contextState = (state: AppState) => state.contextSlice;
 export const contextSelector = createSelector(contextState, context => context);
-export const loadingSelector = createSelector(
+export const contextLoadingSelector = createSelector(
   contextState,
   context => context.isLoading as IUnSafeObject,
 );
 export const voicesSelector = createSelector(contextState, context => context.voices);
 export const voicesDefaultSelector = createSelector(contextState, context => context.defaultVoices);
 export const modelsSelector = createSelector(contextState, context => context.models);
+export const labelsSelector = createSelector(contextState, context => context.labels);
+export const defaultVoiceSettingsSelector = createSelector(
+  contextState,
+  context => context.defaultVoiceSettings,
+);
 
 export const contextReducer = ContextSlice.reducer;
 export const { resetContextState } = ContextSlice.actions;

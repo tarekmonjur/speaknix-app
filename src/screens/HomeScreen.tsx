@@ -10,7 +10,7 @@ import { ProgressBar } from '../components/widgets/SoundPlayer';
 import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import {
-  loadingSelector,
+  contextLoadingSelector,
   modelsSelector,
   removeFileFromCacheFolder,
   voicesDefaultSelector,
@@ -27,7 +27,7 @@ const HomeScreen = (): React.JSX.Element => {
   const voices = useSelector(voicesSelector);
   const defaultVoices = useSelector(voicesDefaultSelector);
   const models = useSelector(modelsSelector);
-  const loading = useSelector(loadingSelector);
+  const loading = useSelector(contextLoadingSelector);
   const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
   const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
   const [generateSpeech, speechResult] = useGenerateSpeechFromTextMutation();
@@ -156,7 +156,7 @@ const HomeScreen = (): React.JSX.Element => {
       <PickerSelector
         key={'voice'}
         variant="voice"
-        loading={loading.voices || loading.defaultVoices || false}
+        loading={Boolean(loading.voices || loading.defaultVoices || false)}
         pickerOptions={voices as IUnSafeObject[]}
         pickerDefaultOptions={defaultVoices as IUnSafeObject[]}
         selectedOption={selectedVoice}
@@ -170,7 +170,7 @@ const HomeScreen = (): React.JSX.Element => {
       <PickerSelector
         key={'model'}
         variant="model"
-        loading={loading.models ?? false}
+        loading={Boolean(loading.models ?? false)}
         pickerOptions={models as IUnSafeObject[]}
         selectedOption={selectedModel}
         setSelectedOption={(option: ISelectedOption) => {
@@ -209,7 +209,7 @@ const HomeScreen = (): React.JSX.Element => {
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          {player && player?.renderDownloadButton(speechResult?.data?.filePath)}
+          {player && player?.renderDownloadButton(speechResult?.data?.filePath as string)}
         </View>
       </View>
     </GradientView>
