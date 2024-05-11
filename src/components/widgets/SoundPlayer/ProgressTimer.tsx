@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { StyleProp, Text, View } from 'react-native';
-import { formatSeconds } from '.';
+import { formatSeconds } from '../../../utils';
 
 interface IProgressDuration<T = unknown> {
   progress: number;

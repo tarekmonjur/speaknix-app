@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SECONDARY_DARK_BG_COLOR } from '../../types';
+import { ISelectedOption, SECONDARY_DARK_BG_COLOR } from '../../types';
 import { DownArrowIcon } from '../icons';
 import BottomSheet from '../widgets/BottomSheet';
 
@@ -10,7 +10,8 @@ const screenHeight = Dimensions.get('window').height;
 interface SelectorDropdownProp {
   title: string;
   options?: any[];
-  selectedOption?: String;
+  optionProps?: Record<string, string | number>;
+  selectedOption?: ISelectedOption;
   onOptionSelected?: () => void;
   setSelectedOption?: any;
   pickerRef: any;
@@ -21,12 +22,13 @@ const SelectorDropdown = ({
   title,
   pickerRef,
   options,
+  optionProps,
   selectedOption,
   setSelectedOption,
   position,
 }: SelectorDropdownProp): React.JSX.Element => {
-  const optionProperty = {
-    id: 'label',
+  const optionProperty = optionProps ?? {
+    id: 'code',
     title: 'label',
   };
 
@@ -37,7 +39,12 @@ const SelectorDropdown = ({
         title={`Select ${title}`}
         optionProps={optionProperty}
         options={options}
-        setSelectedOption={setSelectedOption}
+        setSelectedOption={({ id, value }) => {
+          if (typeof id === 'string') {
+            id = (id ?? '').toLowerCase().replaceAll(' ', '_');
+          }
+          setSelectedOption({ id, value });
+        }}
         height={screenHeight * (position ?? 0.8)}
       />
 
@@ -46,7 +53,7 @@ const SelectorDropdown = ({
 
         <View style={styles.optionPanelWrapper}>
           <Text style={[styles.textWhite, styles.optionSelectedText]}>
-            {selectedOption || 'Selected'}
+            {selectedOption?.value || 'Selected'}
           </Text>
           <DownArrowIcon />
         </View>

@@ -6,13 +6,11 @@ import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PickerSelector from '../components/common/PickerSelector';
-import { ProgressBar } from '../components/widgets/SoundPlayer';
-import SoundPlayer, { IPlayer } from '../components/widgets/SoundPlayer/SoundPlayer';
+import InitSoundPlayer, { IPlayer, ProgressBar } from '../components/widgets/SoundPlayer';
 import TextArea from '../components/widgets/TextArea';
 import {
   contextLoadingSelector,
   modelsSelector,
-  removeFileFromCacheFolder,
   voicesDefaultSelector,
   voicesSelector,
 } from '../store';
@@ -20,6 +18,7 @@ import { fetchDefaultVoices, fetchModels, fetchVoices } from '../store/actions';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
 import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
+import { removeFileFromCacheFolder } from '../utils';
 
 const HomeScreen = (): React.JSX.Element => {
   const voiceText = useRef(null);
@@ -52,13 +51,7 @@ const HomeScreen = (): React.JSX.Element => {
   }
 
   const initPlayer = async (filePath: string = '') => {
-    const playSound = await SoundPlayer({
-      filePath,
-      onPlaying: setPlaying,
-      onLoading: setPlayLoading,
-    });
-    setPlayer(playSound);
-    return playSound;
+    return await InitSoundPlayer({ setPlayer, setPlaying, setPlayLoading, filePath });
   };
 
   const handleValidation = () => {
@@ -104,12 +97,6 @@ const HomeScreen = (): React.JSX.Element => {
     });
 
     if (result?.data && result?.data?.filePath && result?.data?.fileName) {
-      AlertNotification({
-        title: 'Generated Success!',
-        textBody: 'Speech successfully generated. Press download button to save it.',
-        variant: AlertVarient.TOAST,
-        type: AlertType.SUCCESS,
-      });
       const playSound = await initPlayer(result?.data?.fileName);
       playSound.play();
       if (voiceText?.current) {
@@ -145,6 +132,7 @@ const HomeScreen = (): React.JSX.Element => {
     // initPlayer('voice-1714458784202-EXAVITQu4vr4xnSDxMaL.mp3');
     // initPlayer('voice-1714736687376-21m00Tcm4TlvDq8ikWAM.mp3');
     // initPlayer('voice-1714736794762-AZnzlk1XvdvUeBnXmlld.mp3');
+    // initPlayer('voice-1715323706274.mpeg');
     initPlayer();
   }, [voices, models, defaultVoices, dispatch]);
 
@@ -186,7 +174,6 @@ const HomeScreen = (): React.JSX.Element => {
           resetPlayer();
         }}
         maxLength={300}
-        maxWords={50}
       />
 
       <View style={{ margin: 20, marginTop: 45 }}>
@@ -205,7 +192,7 @@ const HomeScreen = (): React.JSX.Element => {
         </View>
 
         <View style={styles.iconWrapper}>
-          {player && player?.renderPlayButton(playing, playLoading, handleGenerate)}
+          {player && player?.renderPlayButton({ playing, playLoading, handleGenerate })}
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>

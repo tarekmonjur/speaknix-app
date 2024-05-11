@@ -1,34 +1,17 @@
 import { ActivityIndicator, TouchableOpacity } from 'react-native';
 import Sound from 'react-native-sound';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { moveFileToDownloadFolder } from '../../../store';
 import { MUTED_COLOR, PLAY_COLOR, PUASE_COLOR } from '../../../types';
+import { moveFileToDownloadFolder } from '../../../utils';
 import { AlertNotification, AlertType, AlertVarient } from '../../common/AlertNotification';
 import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../icons';
+import { IInitPlayer, IPlayButton, IPlaySound, IPlayer } from './type';
 
-interface IPlaySound {
-  filePath: string;
-  onPlaying: (play: boolean) => void;
-  onLoading?: (loading: boolean) => void;
-}
-
-export interface IPlayer {
-  player: Sound | null;
-  play: () => void;
-  stop: () => void;
-  pause: () => void;
-  loop: () => void;
-  filePath: string;
-  renderPlayButton?: (
-    playing: boolean,
-    loading: boolean,
-    handleGenerate: () => void,
-  ) => React.JSX.Element;
-  renderLoopButton?: () => React.JSX.Element;
-  renderDownloadButton?: (downloadFilePath: string) => React.JSX.Element;
-}
-
-const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Promise<IPlayer> => {
+export const SoundPlayer = async ({
+  filePath,
+  onPlaying,
+  onLoading,
+}: IPlaySound): Promise<IPlayer> => {
   const loadSound = (): Promise<Sound | null> => {
     Sound.setCategory('Playback');
     // console.log('filePath', filePath, Sound.DOCUMENT);
@@ -147,18 +130,19 @@ const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Prom
     }
   };
 
-  const renderPlayButton = (
-    playing: boolean,
-    playLoading: boolean,
-    handleGenerate: any,
-  ): React.JSX.Element => {
+  const renderPlayButton = (args: IPlayButton): React.JSX.Element => {
+    const { playing, playLoading, handleGenerate, style } = args;
     if (player && !playLoading) {
       return (
         <TouchableOpacity onPress={handlePlaying}>
           {!playing ? (
-            <MusicPlayIcon color={PLAY_COLOR} />
+            <MusicPlayIcon
+              width={style?.size ?? 50}
+              height={style?.size ?? 50}
+              color={style?.color ?? PLAY_COLOR}
+            />
           ) : (
-            <MIcon name={'pause-circle'} size={50} color={PUASE_COLOR} />
+            <MIcon name={'pause-circle'} size={style?.size ?? 50} color={PUASE_COLOR} />
           )}
         </TouchableOpacity>
       );
@@ -171,12 +155,12 @@ const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Prom
     if (!player && !playLoading) {
       return (
         <TouchableOpacity onPress={handleGenerate}>
-          <MusicPlayIcon />
+          <MusicPlayIcon width={style?.size ?? 50} height={style?.size ?? 50} />
         </TouchableOpacity>
       );
     }
 
-    return <MusicPlayIcon />;
+    return <MusicPlayIcon width={style?.size ?? 50} height={style?.size ?? 50} />;
   };
 
   const renderLoopButton = (): React.JSX.Element => {
@@ -227,4 +211,19 @@ const SoundPlayer = async ({ filePath, onPlaying, onLoading }: IPlaySound): Prom
   };
 };
 
-export default SoundPlayer;
+const InitSoundPlayer = async ({
+  setPlaying,
+  setPlayLoading,
+  setPlayer,
+  filePath = '',
+}: IInitPlayer) => {
+  const playSound = await SoundPlayer({
+    filePath,
+    onPlaying: setPlaying,
+    onLoading: setPlayLoading,
+  });
+  setPlayer(playSound);
+  return playSound;
+};
+
+export default InitSoundPlayer;

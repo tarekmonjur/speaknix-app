@@ -1,0 +1,31 @@
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { IApiResponse, IResponse, IUnSafeObject } from '../../types';
+import { axiosBaseQuery } from '../api';
+
+export const PaymentSlice = createApi({
+  reducerPath: 'paymentSlice',
+  baseQuery: axiosBaseQuery({
+    baseUrl: '',
+  }),
+  endpoints(build) {
+    return {
+      getSubscriptionDetails: build.query<IUnSafeObject<any>, void>({
+        query: () => {
+          return {
+            url: '/payment/subscription-details',
+            method: 'get',
+            extraConfig: {
+              responseType: 'json',
+            },
+          };
+        },
+        transformResponse: async (response: IResponse, _meta, _arg) => {
+          const { data } = response?.result as IApiResponse;
+          return (data ?? {}) as IUnSafeObject<any>;
+        },
+      }),
+    };
+  },
+});
+
+export const { useGetSubscriptionDetailsQuery } = PaymentSlice;

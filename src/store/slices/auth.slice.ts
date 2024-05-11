@@ -192,7 +192,7 @@ export const AuthSlice = createSlice({
       console.log(action);
       state.user = null;
     },
-    reload(state, action) {
+    reloadAuth(state, action) {
       state.isLoading = action.payload ?? true;
     },
   },
@@ -323,6 +323,13 @@ export const accessTokeExpiredSelector = createSelector(userSelector, user => {
   }
   return isExpired;
 });
+export const currentSubscriptionSelector = createSelector(userDetailsSelector, details => {
+  const { subscriptions } = details as IUnSafeObject<Record<string, any>>;
+  const currentSubs = (subscriptions ?? []).find(
+    (sub: IUnSafeObject<any>) => sub?.status === 'active',
+  );
+  return currentSubs ?? subscriptions?.[0];
+});
 
-export const { logout, reload } = AuthSlice.actions;
+export const { logout, reloadAuth } = AuthSlice.actions;
 export default AuthSlice.reducer;

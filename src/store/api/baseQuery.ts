@@ -1,7 +1,7 @@
 import { ThunkDispatch } from '@reduxjs/toolkit';
 import { BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { AxiosRequestConfig } from 'axios';
-import { reload } from '..';
+import { reloadAuth } from '..';
 import { IApiResponse, IAuthSliceState } from '../../types';
 import apiClient from './api';
 
@@ -48,7 +48,7 @@ export const axiosBaseQuery =
       // console.log('result', errors);
       const error = errors as IApiResponse;
       if (error?.status === 401) {
-        api.dispatch(reload(true));
+        api.dispatch(reloadAuth(true));
       }
       return {
         error,

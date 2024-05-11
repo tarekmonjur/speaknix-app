@@ -33,7 +33,6 @@ const PickerSelector = ({
   setSelectedOption,
 }: PickerProp): React.JSX.Element => {
   const pickerRef = useRef<RBSheet>(null);
-
   const optionProperty = {
     id: 'id',
     title: 'title',
@@ -64,7 +63,7 @@ const PickerSelector = ({
             bottomSheetRef={pickerRef}
             variant={variant}
             title={variant?.toUpperCase() === 'MODEL' ? 'Select Model' : 'Select Voice'}
-            optionProperty={optionProperty}
+            optionProps={optionProperty}
             options={pickerOptions}
             defaultOptions={pickerDefaultOptions}
             setSelectedOption={setSelectedOption}

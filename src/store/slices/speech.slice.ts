@@ -1,49 +1,16 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { AxiosHeaders } from 'axios';
 import RNFetchBlob from 'rn-fetch-blob';
-import { IApiResponse, IAuthSliceState, IUnSafeObject } from '../../types';
+import { reloadAuth } from '..';
+import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
+import { IApiResponse, IAuthSliceState, IContextSliceState, IResponse } from '../../types';
+import {
+  DEFAULT_VOICE_SETTING,
+  convertBlobToBase64,
+  extractFilenameFromContentDisposition,
+  getErrorResponse
+} from '../../utils';
 import { API_BASE_PREFIX, API_BASE_URL } from '../api/api';
 import { axiosBaseQuery } from './../api';
-
-const extractFilenameFromContentDisposition = (contentDisposition: string) => {
-  const matches = /filename=(.*)/.exec(contentDisposition);
-  let fileName;
-  if (matches && matches.length > 1) {
-    fileName = matches[1];
-  }
-
-  fileName = `voice-${new Date().getTime()}-${fileName ?? '.mpeg'}`;
-  return fileName;
-};
-
-const convertBlobToBase64 = async (blob: Blob) => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    reader.onload = () => {
-      const base64Data = reader.result?.split(',')[1]; // Extract base64 data from the result
-      // const base64Data = reader.result;
-      resolve(base64Data);
-    };
-    reader.onerror = error => {
-      console.log('blobToBase64', error);
-      reject(error);
-    };
-  });
-};
-
-const DEFAULT_VOICE_SETTING = {
-  stability: 0.5,
-  similarity_boost: 0.5,
-  style: 0,
-  use_speaker_boost: true,
-};
-
-interface IResponse {
-  result: IApiResponse | string;
-  headers: AxiosHeaders;
-  status: number;
-}
 
 export const SpeechSlice = createApi({
   reducerPath: 'speechSlice',
@@ -72,7 +39,7 @@ export const SpeechSlice = createApi({
           };
         },
         extraOptions: {},
-        transformResponse: async (response: IResponse, meta, arg) => {
+        transformResponse: async (response: IResponse, _meta, _arg) => {
           // console.log('response data', response, meta, arg);
           const contentDisposition = response.headers['content-disposition'] as string;
           const fileName = extractFilenameFromContentDisposition(contentDisposition);
@@ -90,7 +57,7 @@ export const SpeechSlice = createApi({
             filePath,
           };
         },
-        transformErrorResponse: (response: IApiResponse, meta, arg) => {
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
           // console.log('response error', response, meta, arg);
           if (response.status === 402) {
             response.error =
@@ -102,12 +69,15 @@ export const SpeechSlice = createApi({
 
       generateSpeechFromText: build.mutation({
         queryFn: async ({ voiceId, body }, api) => {
+          const { authSlice, contextSlice } = api.getState() as {
+            authSlice: IAuthSliceState;
+            contextSlice: IContextSliceState;
+          };
           if (!body?.voice_settings) {
-            body.voice_settings = DEFAULT_VOICE_SETTING;
+            body.voice_settings = contextSlice.defaultVoiceSettings ?? DEFAULT_VOICE_SETTING;
           }
 
-          const state = api.getState() as { authSlice: IAuthSliceState };
-          const accessToken = state?.authSlice?.user?.access_token ?? '';
+          const accessToken = authSlice?.user?.access_token ?? '';
           const config = {
             url: `${API_BASE_URL}${API_BASE_PREFIX}/text-to-speech/${voiceId}`,
             method: 'POST',
@@ -120,7 +90,7 @@ export const SpeechSlice = createApi({
           };
 
           try {
-            const fileName = `voice-${new Date().getTime()}-${voiceId}.mp3`;
+            const fileName = `voice-${new Date().getTime()}-${voiceId}.mpeg`;
             const filePath = `${RNFetchBlob.fs.dirs.DocumentDir}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
@@ -128,77 +98,40 @@ export const SpeechSlice = createApi({
               config.headers,
               config.data,
             );
-            console.log('response', response);
-            let status = response.info().status;
-            if (status === 200) {
+            console.log('response', response, response.info());
+            const status = response.info().status;
+            if (status === 200 || status === 201) {
               const base64Ddata = response.base64();
               await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
+              AlertNotification({
+                title: 'Generated Success!',
+                textBody: 'Speech successfully generated. Press download button to save it.',
+                variant: AlertVarient.TOAST,
+                type: AlertType.SUCCESS,
+              });
+              return { data: { filePath, fileName } };
             }
-            if (status === 402) {
-              const result = JSON.parse(response.data);
-              result.error =
-                'You exceeded your current quota, please check your plan and billing details.';
-              return { error: result };
+
+            const result = JSON.parse(response.data);
+            const errors = getErrorResponse(status, result);
+            if (status === 401) {
+              api.dispatch(reloadAuth(true));
             }
-            console.log('filePath', filePath);
-            return { data: { filePath, fileName } };
+            return { error: errors };
           } catch (error) {
             console.error('failed generate voice:', error);
-            return { error };
+            let errors = error as unknown as IApiResponse;
+            const status = errors?.status ?? 500;
+            errors = getErrorResponse(status, errors);
+            if (status === 401) {
+              api.dispatch(reloadAuth(true));
+            }
+            return { error: errors };
           }
         },
       }),
     };
   },
 });
-
-export const moveFileToDownloadFolder = async (
-  sourcePath: string,
-  destinationFolder: string = 'speaknix',
-) => {
-  try {
-    // Get the path of the destination folder
-    const destinationPath = `${RNFetchBlob.fs.dirs.DownloadDir}/${destinationFolder}`;
-
-    // Check if the destination folder exists, create it if it doesn't
-    const isDirExists = await RNFetchBlob.fs.isDir(destinationPath);
-    if (!isDirExists) {
-      await RNFetchBlob.fs.mkdir(destinationPath);
-    }
-
-    // Move the file from the source path to the destination folder
-    const fileName = sourcePath.split('/').pop(); // Extract file name from the source path
-    const destinationFilePath = `${destinationPath}/${fileName}`;
-    await RNFetchBlob.fs.mv(sourcePath, destinationFilePath);
-
-    console.log(sourcePath, 'File moved successfully:', destinationFilePath);
-    return {
-      success: true,
-      filePath: destinationFilePath,
-      message: `File download location: ${destinationFilePath}`,
-    };
-  } catch (error) {
-    console.error('Error moving file:', error);
-    const errors = error as unknown as IUnSafeObject;
-    const errorMessage: string = String(errors?.message ?? 'Failed to download. Try again.');
-    return { success: false, filePath: null, message: errorMessage };
-  }
-};
-
-export const removeFileFromCacheFolder = async (filePath: string) => {
-  try {
-    // Check if the file exists before attempting to remove it
-    const isFileExists = await RNFetchBlob.fs.exists(filePath);
-    if (isFileExists) {
-      // Remove the file
-      await RNFetchBlob.fs.unlink(filePath);
-      console.log('File removed successfully:', filePath);
-    } else {
-      console.log('File does not exist:', filePath);
-    }
-  } catch (error) {
-    console.error('Error removing file:', error);
-  }
-};
 
 export const { useGenerateSpeechFromTextMutation } = SpeechSlice;

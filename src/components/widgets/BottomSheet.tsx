@@ -81,7 +81,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
           <TouchableOpacity
             key={index}
             style={styles.pickerSelect}
-            onPress={() => setSelectedOption && setSelectedOption(item?.[optionProperty.id] || '')}>
+            onPress={() =>
+              setSelectedOption &&
+              setSelectedOption({
+                id: item?.[optionProperty.id] || item?.[optionProperty.title] || '',
+                value: item?.[optionProperty.title] || '',
+              })
+            }>
             <View style={styles.leftContainer}>
               <Text style={styles.title}>{item?.[optionProperty.title]}</Text>
             </View>

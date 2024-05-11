@@ -2,12 +2,18 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Slider } from 'react-native-awesome-slider';
 import { useSharedValue } from 'react-native-reanimated';
-import { LINK_COLOR } from '../../types';
+import { ISliderRange, LINK_COLOR } from '../../types';
 
-const SliderRange = ({ title, handleSliderValueChange }: any) => {
-  const progress = useSharedValue(0.3);
-  const min = useSharedValue(0);
-  const max = useSharedValue(2);
+const SliderRange = ({
+  title,
+  progressLength = 0.3,
+  minLength = 0,
+  maxLength = 2,
+  handleSliderValueChange,
+}: ISliderRange) => {
+  const progress = useSharedValue(progressLength);
+  const min = useSharedValue(minLength);
+  const max = useSharedValue(maxLength);
 
   const sliderTheme: Object = {
     maximumTrackTintColor: '#fff',

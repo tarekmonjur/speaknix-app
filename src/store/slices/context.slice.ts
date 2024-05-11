@@ -1,6 +1,7 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit';
 import { REHYDRATE } from 'redux-persist';
 import { IContextSliceState } from '../../types';
+import { VOICE_PARAMETERS } from '../../utils';
 import {
   fetchDefaultVoiceSettings,
   fetchDefaultVoices,
@@ -19,6 +20,7 @@ const initialState: IContextSliceState = {
   defaultVoices: null,
   defaultVoiceSettings: null,
   labels: null,
+  voiceParameters: VOICE_PARAMETERS,
   isLoading: {},
   errors: null,
 };
@@ -126,6 +128,10 @@ export const voicesSelector = createSelector(contextState, context => context.vo
 export const voicesDefaultSelector = createSelector(contextState, context => context.defaultVoices);
 export const modelsSelector = createSelector(contextState, context => context.models);
 export const labelsSelector = createSelector(contextState, context => context.labels);
+export const voiceParametersSelector = createSelector(
+  contextState,
+  context => context.voiceParameters,
+);
 export const defaultVoiceSettingsSelector = createSelector(
   contextState,
   context => context.defaultVoiceSettings,

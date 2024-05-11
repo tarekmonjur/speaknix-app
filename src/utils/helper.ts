@@ -1,0 +1,117 @@
+import RNFetchBlob from 'rn-fetch-blob';
+import { IApiResponse, IUnSafeObject } from '../types';
+import { ERROR_402_TEXT } from './const';
+
+export const getErrorResponse = (status: number, respData: IApiResponse | IUnSafeObject) => {
+  if (status === 422) {
+    return {
+      status,
+      error: 'Validation Failed',
+      message: 'Validation Error',
+      success: false,
+      data: respData?.data ?? null,
+    } as IApiResponse;
+  }
+  if (status === 402) {
+    return {
+      status,
+      error: ERROR_402_TEXT,
+      message: (respData?.message ?? 'Operation Failed!!') as string,
+      success: false,
+      data: respData?.data ?? null,
+    };
+  }
+  if (respData?.data && respData?.status) {
+    return (respData?.data ?? respData) as IApiResponse;
+  }
+  const { statusText, code } = respData as unknown as IUnSafeObject;
+  return {
+    status,
+    error: respData?.error ?? null,
+    message: respData?.message || statusText || code || 'Error!!',
+    success: false,
+    data: respData?.data ?? null,
+  } as IApiResponse;
+};
+
+export const extractFilenameFromContentDisposition = (contentDisposition: string) => {
+  const matches = /filename=(.*)/.exec(contentDisposition);
+  let fileName;
+  if (matches && matches.length > 1) {
+    fileName = matches[1];
+  }
+
+  fileName = `voice-${new Date().getTime()}-${fileName ?? '.mpeg'}`;
+  return fileName;
+};
+
+export const convertBlobToBase64 = async (blob: Blob) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(blob);
+    reader.onload = () => {
+      const base64Data = reader.result?.split(',')[1]; // Extract base64 data from the result
+      // const base64Data = reader.result;
+      resolve(base64Data);
+    };
+    reader.onerror = error => {
+      console.log('blobToBase64', error);
+      reject(error);
+    };
+  });
+};
+
+export const moveFileToDownloadFolder = async (
+  sourcePath: string,
+  destinationFolder: string = 'speaknix',
+) => {
+  try {
+    // Get the path of the destination folder
+    const destinationPath = `${RNFetchBlob.fs.dirs.DownloadDir}/${destinationFolder}`;
+
+    // Check if the destination folder exists, create it if it doesn't
+    const isDirExists = await RNFetchBlob.fs.isDir(destinationPath);
+    if (!isDirExists) {
+      await RNFetchBlob.fs.mkdir(destinationPath);
+    }
+
+    // Move the file from the source path to the destination folder
+    const fileName = sourcePath.split('/').pop(); // Extract file name from the source path
+    const destinationFilePath = `${destinationPath}/${fileName}`;
+    await RNFetchBlob.fs.mv(sourcePath, destinationFilePath);
+
+    console.log(sourcePath, 'File moved successfully:', destinationFilePath);
+    return {
+      success: true,
+      filePath: destinationFilePath,
+      message: `File download location: ${destinationFilePath}`,
+    };
+  } catch (error) {
+    console.error('Error moving file:', error);
+    const errors = error as unknown as IUnSafeObject;
+    const errorMessage: string = String(errors?.message ?? 'Failed to download. Try again.');
+    return { success: false, filePath: null, message: errorMessage };
+  }
+};
+
+export const removeFileFromCacheFolder = async (filePath: string) => {
+  try {
+    // Check if the file exists before attempting to remove it
+    const isFileExists = await RNFetchBlob.fs.exists(filePath);
+    if (isFileExists) {
+      // Remove the file
+      await RNFetchBlob.fs.unlink(filePath);
+      console.log('File removed successfully:', filePath);
+    } else {
+      console.log('File does not exist:', filePath);
+    }
+  } catch (error) {
+    console.error('Error removing file:', error);
+  }
+};
+
+export function formatSeconds(totalSeconds: number) {
+  let minutes = Math.floor(totalSeconds / 60);
+  let seconds = totalSeconds % 60;
+  return `${minutes}:${seconds < 10 ? '0' : ''}${Math.ceil(seconds)}`;
+}

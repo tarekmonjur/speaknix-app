@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { IPlayer } from './SoundPlayer';
-
-import { StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { Slider } from 'react-native-awesome-slider';
 import { useSharedValue } from 'react-native-reanimated';
-import { formatSeconds } from '.';
 import { LINK_COLOR } from '../../../types';
+import { formatSeconds } from '../../../utils';
 import { ProgressTimer } from './ProgressTimer';
+import { IProgressBar } from './type';
 
 const PROGRESS_SPEED = 1000;
 
@@ -17,21 +16,6 @@ const sliderTheme: Object = {
   thumbColor: 'red',
   bubbleTextColor: '#fff',
 };
-
-interface IProgressStyles {
-  bar: StyleProp<ViewStyle>;
-  timer: StyleProp<TextStyle>;
-}
-
-interface IProgressBar {
-  player: IPlayer;
-  playing: boolean;
-  options?: {
-    bar: boolean;
-    timer: boolean;
-  };
-  styles?: IProgressStyles;
-}
 
 const getSlideNumber = (value: number, _duration: number) => {
   // return +(value + duration / PROGRESS_SPEED).toFixed(7);
@@ -101,7 +85,6 @@ export const ProgressBar = ({
 
   return (
     <View>
-      <Text>{loop}</Text>
       {options?.bar && (
         <View style={styles.bar}>
           <Slider
