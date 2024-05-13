@@ -3,8 +3,11 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import GradientView from '../components/common/GradientView';
 import Header from '../components/common/Header';
+import Loading from '../components/common/Loading';
 import { UserVoiceIcon } from '../components/icons';
+import { useGetSubscriptionDetailsQuery } from '../store';
 import { LINK_COLOR, MainTabParamList, NAV_COLOR, RootStackParamList } from '../types';
+import { SubscriptionExceededAlert } from '../utils';
 
 type AddVoiceScreenRouteProp = RouteProp<MainTabParamList, 'VoiceLab'>;
 type AddVoiceScreenNavigationProp = NavigationProp<
@@ -19,8 +22,14 @@ interface AddVoiceScreenProps {
 }
 
 const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JSX.Element => {
+  const { data: subscription, isLoading, isFetching } = useGetSubscriptionDetailsQuery();
+
   // NAVIGATE FUNCTION..
   const navigateToScreen = (navigateTo: string) => {
+    if (subscription?.voice_limit <= 0) {
+      SubscriptionExceededAlert(navigation);
+      return;
+    }
     if (navigateTo === 'VoiceLibrary') {
       navigation.navigate('VoiceLibrary');
     }
@@ -32,6 +41,7 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
 
   return (
     <GradientView>
+      {(isLoading || isFetching) && <Loading />}
       <Header title="Type of Voice to Create" />
 
       <TouchableOpacity onPress={() => navigateToScreen('VoiceLabAdd')} style={styles.genVoiceView}>

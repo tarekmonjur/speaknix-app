@@ -5,6 +5,7 @@ export const API_BASE_PREFIX = '/elevenlabs/v1';
 const DEFAULT_TIMEOUT = 30_000;
 import axios, { AxiosError } from 'axios';
 import { IApiResponse } from '../../types';
+import { getErrorResponse } from '../../utils';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -29,23 +30,14 @@ apiClient.interceptors.response.use(
   (error: AxiosError) => {
     // console.log('request error', error);
     const errors = error as AxiosError<IApiResponse>;
-    let errorData: IApiResponse;
-    if (errors.response?.status === 422) {
-      errorData = {
-        status: errors.response?.status,
-        error: 'Validation Failed',
-        message: 'Validation Error',
-      } as IApiResponse;
-    } else if (errors?.response?.data && errors?.response?.data?.status) {
-      errorData = errors?.response?.data;
-    } else {
-      errorData = {
-        status: errors.response?.status || 500,
-        error: errors.message,
-        message: error?.response?.statusText ?? errors.code,
-      } as IApiResponse;
-    }
-    return Promise.reject(errorData);
+    const statusCode = errors.response?.status || 500;
+    const errorData = {
+      ...error?.response,
+      error: errors.message,
+      message: error?.response?.statusText ?? errors.code,
+    } as IApiResponse;
+    const errorResp = getErrorResponse(statusCode, errorData);
+    return Promise.reject(errorResp);
   },
 );
 

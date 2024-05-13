@@ -10,6 +10,7 @@ export interface ISignupInput {
 
 export interface IAuthSliceState {
   user: null | IUnSafeObject;
+  userDetails: null | IUnSafeObject;
   isLoading: boolean;
   errors: null | IUnSafeObject;
 }

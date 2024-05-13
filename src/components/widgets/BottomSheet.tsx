@@ -10,9 +10,11 @@ interface BottomSheetProps {
   variant?: string;
   height?: number;
   title?: string;
+  optionProps?: Record<string, string | number>;
   options?: any[];
   defaultOptions?: any[];
   setSelectedOption?: (arg1: ISelectedOption) => void;
+  onClose?: () => void;
   children?: React.ReactNode;
 }
 
@@ -23,12 +25,14 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
     bottomSheetRef,
     variant,
     title,
+    optionProps,
     options,
     defaultOptions,
     height = 500,
     setSelectedOption,
+    onClose,
   } = rest;
-  const optionProperty = {
+  const optionProperty = optionProps ?? {
     id: 'id',
     title: 'title',
   };
@@ -70,6 +74,23 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       });
   };
 
+  const handleDefaultSelectOption = (item: Record<string, any>) => {
+    setOptions(prevOptions =>
+      prevOptions.map(option =>
+        (item?.[optionProperty.id] && option[optionProperty.id] === item?.[optionProperty.id]) ||
+        (item?.[optionProperty.title] &&
+          option[optionProperty.title] === item?.[optionProperty.title])
+          ? { ...option, isSelected: true }
+          : { ...option, isSelected: false },
+      ),
+    );
+    setSelectedOption &&
+      setSelectedOption({
+        id: item?.[optionProperty.id] || item?.[optionProperty.title] || '',
+        value: item?.[optionProperty.title] || '',
+      });
+  };
+
   // LIST OF ITEMS RENDERER..
   const renderDefaultItems = (items: Records) => {
     return (
@@ -79,9 +100,9 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
           <TouchableOpacity
             key={index}
             style={styles.pickerSelect}
-            onPress={() => handleSelectOption(item?.id)}>
+            onPress={() => handleDefaultSelectOption(item)}>
             <View style={styles.leftContainer}>
-              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.title}>{item?.[optionProperty.title]}</Text>
             </View>
 
             <View style={styles.rightContainer}>
@@ -216,13 +237,17 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
           }}>
           <View style={styles.mainView}>
             {/* Your X button component goes here */}
-            <TouchableOpacity
-              style={styles.xButton}
-              onPress={() => {
-                bottomSheetRef?.current?.close();
-              }}>
-              <CrossRoundedIcon />
-            </TouchableOpacity>
+            <View style={{ alignItems: 'flex-end'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  onClose && onClose();
+                  bottomSheetRef?.current?.close();
+                }}>
+                <View>
+                  <CrossRoundedIcon />
+                </View>
+              </TouchableOpacity>
+            </View>
 
             {title && <Text style={styles.mainText}>{title}</Text>}
 
@@ -260,9 +285,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
 
               <View style={{ alignItems: 'flex-end' }}>
                 <TouchableOpacity
-                  // style={styles.xButton}
                   onPress={() => {
-                    console.log('close...');
                     bottomSheetRef?.current?.close();
                   }}>
                   <MIcon name="close" size={24} color={'white'} />

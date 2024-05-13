@@ -58,3 +58,11 @@ export interface ISelectedOption {
   value: string;
   isDefault?: boolean;
 }
+
+export type ISliderRange = {
+  title?: string;
+  progressLength?: number;
+  minLength?: number;
+  maxLength?: number;
+  handleSliderValueChange?: (value: number) => void;
+};

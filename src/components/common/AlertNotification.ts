@@ -53,6 +53,7 @@ export function AlertNotification({
   button,
   onPress,
   onShow,
+  onHide,
   autoClose = true,
 }: IAlertNotification) {
   switch (variant) {
@@ -70,7 +71,7 @@ export function AlertNotification({
             onPress();
           }
         },
-        onHide: onPress,
+        onHide,
         autoClose,
         onShow,
       });
@@ -88,7 +89,7 @@ export function AlertNotification({
             onPress();
           }
         },
-        onHide: onPress,
+        onHide,
         autoClose,
       });
       break;
@@ -105,7 +106,7 @@ export function AlertNotification({
             onPress();
           }
         },
-        onHide: onPress,
+        onHide,
         autoClose,
       });
       break;

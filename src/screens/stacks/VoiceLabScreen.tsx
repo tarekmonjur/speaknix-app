@@ -1,69 +1,77 @@
-import React from 'react';
-import { View, ScrollView, Text, StyleSheet } from 'react-native';
-import GradientView from '../../components/common/GradientView';
 import { StackScreenProps } from '@react-navigation/stack';
-import { RootStackParamList } from '../../types';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSelector } from 'react-redux';
+import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
-import Button from '../../components/widgets/Button';
+import Loading from '../../components/common/Loading';
 import VoiceCard from '../../components/common/VoiceCard';
+import Button from '../../components/widgets/Button';
+import {
+  contextLoadingSelector,
+  useGetSubscriptionDetailsQuery,
+  voicesSelector,
+} from '../../store';
+import { RootStackParamList } from '../../types';
+import { SubscriptionExceededAlert } from '../../utils';
 
-interface VoiceLabAddScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLabAdd'> { };
+interface VoiceLabAddScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLabAdd'> {}
 
 const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): React.JSX.Element => {
-    return (
-        <GradientView>
-            <Header title="Generate Voice" variant='stack' navigation={navigation} />
+  const { data: subscription, isLoading, isFetching } = useGetSubscriptionDetailsQuery();
+  const contextLoading = useSelector(contextLoadingSelector);
+  const voices = useSelector(voicesSelector);
+  console.log(contextLoading, subscription, voices);
 
-            <View style={styles.mainView}>
-                <Button title="Add Voice" variant='add' onPress={() => navigation.navigate('GenerateVoice')} />
+  return (
+    <GradientView>
+      {contextLoading?.voice && <Loading />}
 
-                <Text style={styles.projectTitleText}>Voice List</Text>
+      <Header title="Generated Voices" variant="stack" navigation={navigation} />
 
-                <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-                    <VoiceCard
-                        title="Alexa"
-                        variant="history"
-                        age="Middle Aged"
-                        accent="European"
-                        gender="Female"
-                        voiceId={123456}
-                    />
+      <View style={styles.mainView}>
+        <Button
+          title="Add Voice"
+          variant="add"
+          disabled={isLoading || isFetching}
+          onPress={() => {
+            if (subscription?.voices_remaining > 0) {
+              navigation.navigate('GenerateVoice');
+            } else {
+              SubscriptionExceededAlert(navigation);
+            }
+          }}
+        />
 
-                    <VoiceCard
-                        title="Alexa"
-                        variant="history"
-                        age="Middle Aged"
-                        accent="European"
-                        gender="Female"
-                        voiceId={123456}
-                    />
-
-                    <VoiceCard
-                        title="Alexa"
-                        variant="history"
-                        age="Middle Aged"
-                        accent="European"
-                        gender="Female"
-                        voiceId={123456}
-                    />
-                </ScrollView>
-            </View>
-        </GradientView>
-    );
+        <Text style={styles.projectTitleText}>Voice List</Text>
+        <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
+          {(voices ?? [])?.map(voice => (
+            <VoiceCard
+              title={voice?.name as string}
+              variant="history"
+              age={voice?.labels?.age}
+              accent={voice?.labels?.accent}
+              gender={voice?.labels?.gender}
+              voiceId={voice?.voice_id}
+            />
+          ))}
+        </ScrollView>
+      </View>
+    </GradientView>
+  );
 };
 
-
 const styles = StyleSheet.create({
-    mainView: {
-        flex: 1,
-    },
-    projectTitleText: {
-        color: '#fff',
-        marginTop: 30,
-        paddingLeft: 10,
-        marginBottom: 5,
-        fontSize: 16,
-    },
+  mainView: {
+    flex: 1,
+  },
+  projectTitleText: {
+    color: '#fff',
+    marginTop: 30,
+    paddingLeft: 10,
+    marginBottom: 5,
+    fontSize: 16,
+  },
 });
 
 export default VoiceLabAddScreen;

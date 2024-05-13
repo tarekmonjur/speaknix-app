@@ -1,7 +1,7 @@
 import { ThunkDispatch } from '@reduxjs/toolkit';
 import { BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { AxiosRequestConfig } from 'axios';
-import { reload } from '..';
+import { reloadAuth } from '..';
 import { IApiResponse, IAuthSliceState } from '../../types';
 import apiClient from './api';
 
@@ -29,6 +29,10 @@ export const axiosBaseQuery =
   async ({ url, method, data, params, headers, extraConfig }, api: BaseQueryApi, extraOptions) => {
     // console.log(api, extraOptions);
     try {
+      // return {
+      //   error: {},
+      // };
+      // return {data: {result: {success: true, data: {} }}};
       const state = api.getState() as { authSlice: IAuthSliceState };
       const accessToken = state?.authSlice?.user?.access_token ?? '';
       const result = await apiClient.request({
@@ -48,7 +52,7 @@ export const axiosBaseQuery =
       // console.log('result', errors);
       const error = errors as IApiResponse;
       if (error?.status === 401) {
-        api.dispatch(reload(true));
+        api.dispatch(reloadAuth(true));
       }
       return {
         error,

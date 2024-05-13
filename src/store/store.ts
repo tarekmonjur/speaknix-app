@@ -1,7 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
-import authReducer, { AuthSlice, ContextSlice, SpeechSlice, contextReducer } from './slices';
+import authReducer, {
+  AuthSlice,
+  ContextSlice,
+  PaymentSlice,
+  SpeechSlice,
+  VoiceSlice,
+  contextReducer,
+} from './slices';
 
 const rootPersistConfig = {
   key: 'root',
@@ -13,13 +20,15 @@ const rootPersistConfig = {
 const authPersistConfig = {
   key: 'auth',
   storage: AsyncStorage,
-  whitelist: ['user'],
+  whitelist: ['user', 'userDetails'],
 };
 
 const rootReducer = combineReducers({
   [AuthSlice.name]: persistReducer(authPersistConfig, authReducer),
   [ContextSlice.name]: contextReducer,
   [SpeechSlice.reducerPath]: SpeechSlice.reducer,
+  [VoiceSlice.reducerPath]: VoiceSlice.reducer,
+  [PaymentSlice.reducerPath]: PaymentSlice.reducer,
 });
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
@@ -27,7 +36,11 @@ const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
 export const store = configureStore({
   reducer: persistedReducer,
   middleware: getDefaultMiddleware =>
-    getDefaultMiddleware({ serializableCheck: false }).concat(SpeechSlice.middleware),
+    getDefaultMiddleware({ serializableCheck: false }).concat([
+      SpeechSlice.middleware,
+      VoiceSlice.middleware,
+      PaymentSlice.middleware,
+    ]),
   devTools: true,
 });
 

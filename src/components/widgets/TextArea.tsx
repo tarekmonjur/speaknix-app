@@ -21,24 +21,24 @@ interface TextAreaProp {
   placeholderColor?: string;
   value?: string;
   multiline?: boolean;
-  maxWords?: number;
   maxLength?: number;
+  remainingLength?: number;
   showCounters?: boolean;
   tagsList?: String[];
   customStyles?: Object;
 }
 
-const workCounter = (value: string, maxLength: number) => {
-  // WORDS COUNTING AND REMAINNIG CHARACTERS..
-  let text = (value ?? '');
+const wordCounter = (value: string, maxLength: number, remainingLength: number) => {
+  let text = value ?? '';
   text = text.slice(0, maxLength);
-  const wordCount = text.split(/\s+/).filter(Boolean).length;
-  const remainingCharecters = maxLength - text.length;
+  // const wordCount = text.split(/\s+/).filter(Boolean).length;
+  const wordCount = text.length;
+  const remainingCharacters = remainingLength > -1 ? remainingLength : maxLength - text.length;
 
   return {
     text,
     wordCount,
-    remainingCharecters: remainingCharecters < 0 ? 0 : remainingCharecters,
+    remainingCharacters: remainingCharacters < 0 ? 0 : remainingCharacters,
   };
 };
 
@@ -50,25 +50,26 @@ const TextArea = ({
   placeholderColor = 'gray',
   value,
   multiline = true,
-  maxWords = 250,
-  maxLength = 10000,
+  maxLength = 300,
+  remainingLength = -1,
   showCounters = true,
   tagsList = [],
   customStyles = {},
 }: TextAreaProp): React.JSX.Element => {
-  const [counter, setCounter] = useState(workCounter(value ?? '', maxLength));
-  if (textRef) {
-    textRef.current = {
-      value: counter.text,
-    };
-  }
+  const [counter, setCounter] = useState(wordCounter(value ?? '', maxLength, remainingLength));
+  // if (textRef) {
+  //   textRef.current = {
+  //     ...textRef.current,
+  //     value: counter.text,
+  //   };
+  // }
 
   // HANDLE CHANGE TEXT..
   const handleChangeText = (text: string) => {
     let wordCount;
 
     if (showCounters) {
-      wordCount = workCounter(text, maxLength);
+      wordCount = wordCounter(text, maxLength, remainingLength);
       text = wordCount.text;
     }
 
@@ -90,11 +91,11 @@ const TextArea = ({
 
   // HANDLE KEY PRESS..
   const handleKeyPress = (e: NativeSyntheticEvent<any>) => {
-    if (e.nativeEvent.key !== 'Backspace' && showCounters && counter.wordCount >= maxWords) {
+    if (e.nativeEvent.key !== 'Backspace' && showCounters && counter.wordCount > maxLength) {
       Keyboard.dismiss();
       AlertNotification({
         title: 'Exceeds Limit!',
-        textBody: 'Work count limit exceeds.',
+        textBody: 'Characters count limit exceeds.',
         variant: AlertVarient.DIALOG,
         type: AlertType.WARNING,
         button: 'ok',
@@ -153,10 +154,10 @@ const TextArea = ({
           {showCounters && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 5 }}>
               <Text style={styles.textGray}>
-                {counter.wordCount} / {maxWords}
+                {counter.wordCount} / {maxLength}
               </Text>
               <Text style={styles.textGray}>
-                Total quota remaining: {counter.remainingCharecters}
+                Total quota remaining: {counter.remainingCharacters}
               </Text>
             </View>
           )}

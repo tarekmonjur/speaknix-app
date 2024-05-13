@@ -31,7 +31,7 @@ export const authLogin = createAsyncThunk(
   },
 );
 
-export const authLogout = createAsyncThunk('auth/logout', async (_paylaod, thunkAPI) => {
+export const authLogout = createAsyncThunk('auth/logout', async (_payload, thunkAPI) => {
   try {
     const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
     const session_id = state?.authSlice?.user?.session_id;
@@ -158,8 +158,28 @@ export const authProvider = createAsyncThunk(
   },
 );
 
+export const getUserDetails = createAsyncThunk('user/getUser', async (_payload, thunkAPI) => {
+  try {
+    const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
+    const response = await apiClient.request({
+      method: 'get',
+      url: '/user/get-user',
+      headers: {
+        Authorization: `bearer ${accessToken}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.log('failed get user details', error);
+    return thunkAPI.rejectWithValue(error);
+  }
+});
+
 const initialState: IAuthSliceState = {
   user: null,
+  userDetails: null,
   isLoading: false,
   errors: null,
 };
@@ -172,7 +192,7 @@ export const AuthSlice = createSlice({
       console.log(action);
       state.user = null;
     },
-    reload(state, action) {
+    reloadAuth(state, action) {
       state.isLoading = action.payload ?? true;
     },
   },
@@ -257,7 +277,6 @@ export const AuthSlice = createSlice({
     });
     builder.addCase(authProvider.fulfilled, (state, action) => {
       state.isLoading = false;
-      console.log('action', action);
       if (action?.payload?.status === 200 && action?.payload?.data) {
         state.user = {
           ...(action.payload?.data?.user ?? {}),
@@ -266,6 +285,21 @@ export const AuthSlice = createSlice({
       }
     });
     builder.addCase(authProvider.rejected, (state, action) => {
+      state.isLoading = false;
+      state.errors = action.payload as IUnSafeObject;
+    });
+
+    // get user details action
+    builder.addCase(getUserDetails.pending, state => {
+      state.isLoading = true;
+    });
+    builder.addCase(getUserDetails.fulfilled, (state, action) => {
+      state.isLoading = false;
+      if (action?.payload?.status === 200 && action?.payload?.data) {
+        state.userDetails = action.payload?.data?.user ?? {};
+      }
+    });
+    builder.addCase(getUserDetails.rejected, (state, action) => {
       state.isLoading = false;
       state.errors = action.payload as IUnSafeObject;
     });
@@ -278,6 +312,7 @@ export const authLoadingSelector = createSelector(
   auth => auth.isLoading,
 );
 export const userSelector = createSelector(authState, auth => auth.user);
+export const userDetailsSelector = createSelector(authState, auth => auth.userDetails);
 export const accessTokenSelector = createSelector(userSelector, user => !!user?.access_token);
 export const accessTokeExpiredSelector = createSelector(userSelector, user => {
   let isExpired = true;
@@ -288,6 +323,13 @@ export const accessTokeExpiredSelector = createSelector(userSelector, user => {
   }
   return isExpired;
 });
+export const currentSubscriptionSelector = createSelector(userDetailsSelector, details => {
+  const { subscriptions } = details as IUnSafeObject<Record<string, any>>;
+  const currentSubs = (subscriptions ?? []).find(
+    (sub: IUnSafeObject<any>) => sub?.status === 'active',
+  );
+  return currentSubs ?? subscriptions?.[0];
+});
 
-export const { logout, reload } = AuthSlice.actions;
+export const { logout, reloadAuth } = AuthSlice.actions;
 export default AuthSlice.reducer;

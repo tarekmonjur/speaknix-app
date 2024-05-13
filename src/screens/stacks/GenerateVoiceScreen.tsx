@@ -1,214 +1,366 @@
-import React, { useState, useRef } from 'react';
-import { ScrollView, Text, View, TextInput, StyleSheet, Dimensions } from 'react-native';
-import GradientView from '../../components/common/GradientView';
 import { StackScreenProps } from '@react-navigation/stack';
-import { RootStackParamList } from '../../types';
-import TextArea from '../../components/widgets/TextArea';
-import Button from '../../components/widgets/Button';
-import SliderRange from '../../components/widgets/SliderRange';
+import React, { useEffect, useRef, useState } from 'react';
+import { Dimensions, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import RBSheet from 'react-native-raw-bottom-sheet';
+import { useSelector } from 'react-redux';
+import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
+import GradientView from '../../components/common/GradientView';
+import Header from '../../components/common/Header';
+import Loading from '../../components/common/Loading';
 import SelectorDropdown from '../../components/common/SelectorDropdown';
 import AudioPlayer from '../../components/widgets/AudioPlayer';
-import RBSheet from 'react-native-raw-bottom-sheet';
 import BottomSheet from '../../components/widgets/BottomSheet';
-import Header from '../../components/common/Header';
+import Button from '../../components/widgets/Button';
+import SliderRange from '../../components/widgets/SliderRange';
+import TextArea from '../../components/widgets/TextArea';
+import {
+  labelsSelector,
+  useCreateVoiceMutation,
+  useGenerateVoiceMutation,
+  useGetSubscriptionDetailsQuery,
+  voiceParametersSelector,
+} from '../../store';
+import { fetchVoices } from '../../store/actions';
+import { useAppDispatch } from '../../store/hooks';
+import { IQueryResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../../types';
+import { removeFileFromCacheFolder } from '../../utils';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
 
+interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> {}
 
-interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> { };
+const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
+  navigation,
+}): React.JSX.Element => {
+  const dispatch = useAppDispatch();
 
-const genderOptions = [
-    {
-        id: 1,
-        title: 'Male',
-        isSelected: false,
-    },
-    {
-        id: 2,
-        title: 'Female',
-        isSelected: false,
-    },
-    {
-        id: 3,
-        title: 'Other',
-        isSelected: false,
+  const genderSheetRef = useRef<RBSheet>(null);
+  const ageSheetRef = useRef<RBSheet>(null);
+  const accentSheetRef = useRef<RBSheet>(null);
+  const createVoicePopupRef = useRef<RBSheet>(null);
+
+  const labels = useSelector(labelsSelector);
+  const voiceParameters = useSelector(voiceParametersSelector);
+  const { data: subscription, isLoading } = useGetSubscriptionDetailsQuery();
+
+  const [selectedGender, setGenderSelect] = useState({} as ISelectedOption);
+  const [selectedAge, setAgeSelect] = useState({} as ISelectedOption);
+  const [selectedAccent, setAccentSelect] = useState({} as ISelectedOption);
+  const voiceText = useRef<any>(null);
+  const accentStrength = useRef<number>(0);
+  const [generateVoice, generateVoiceResult] = useGenerateVoiceMutation();
+
+  const voiceTitle = useRef<any>('');
+  const voiceDescription = useRef<any>('');
+  const [voiceFile, setVoiceFile] = useState({});
+  const [createVoice, createVoiceResult] = useCreateVoiceMutation();
+
+  const getLabel = (category: string) => {
+    const label = (labels ?? [])?.find(item => item.label === category);
+    return (label?.values ?? []) as any[];
+  };
+
+  const handleSliderValueChange = (value: number): void => {
+    let accentValue: number = +parseFloat(String(value)).toFixed(2);
+    const minValue = voiceParameters?.minimum_accent_strength as number;
+    if (accentValue < minValue) {
+      accentValue = minValue;
     }
-];
+    accentStrength.current = accentValue;
+  };
 
-const ageOptions = [
-    {
-        id: 1,
-        title: 'Mid Aged',
-        isSelected: false,
-    },
-    {
-        id: 2,
-        title: 'Old Aged',
-        isSelected: false,
-    },
-    {
-        id: 3,
-        title: 'Young Aged',
-        isSelected: false,
+  const handleVoiceGenerateValidation = () => {
+    if (!selectedGender?.id || selectedGender?.value === '') {
+      const message = 'Please choose gender';
+      return { valid: false, message };
     }
-];
-
-const accentOptions = [
-    {
-        id: 1,
-        title: 'American',
-        isSelected: false,
-    },
-    {
-        id: 2,
-        title: 'European',
-        isSelected: false,
-    },
-    {
-        id: 3,
-        title: 'Indian',
-        isSelected: false,
+    if (!selectedAge?.id || selectedAge?.value === '') {
+      const message = 'Please choose age';
+      return { valid: false, message };
     }
-];
+    if (!selectedAccent?.id || selectedAccent?.value === '') {
+      const message = 'Please choose accent';
+      return { valid: false, message };
+    }
+    const textContent = voiceText?.current?.value;
+    if (!textContent || textContent === '') {
+      const message = 'Please enter your text';
+      voiceText?.current?.focus();
+      return { valid: false, message };
+    }
+    const minimumCharacters = +(voiceParameters?.minimum_characters ?? 0);
+    if (textContent && +textContent?.length < minimumCharacters) {
+      const message = 'Text length has to be between 100 and 1000.';
+      return { valid: false, message };
+    }
+    return { valid: true, message: '' };
+  };
 
+  const handleVoiceGenerate = async () => {
+    try {
+      const { valid, message } = handleVoiceGenerateValidation();
+      if (!valid) {
+        AlertNotification({
+          title: 'Required Validation!',
+          textBody: message,
+          variant: AlertVarient.DIALOG,
+          type: AlertType.DANGER,
+          button: 'Close',
+        });
+        return false;
+      }
 
-const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({ navigation }): React.JSX.Element => {
-    const [isAudioStarted, setAudioStart] = useState<Boolean>(false);
-    const genderSheetRef = useRef<RBSheet>(null);
-    const ageSheetRef = useRef<RBSheet>(null);
-    const accentScheetRef = useRef<RBSheet>(null);
-    const createVoicePopupRef = useRef<RBSheet>(null);
+      const textContent = voiceText?.current?.value;
+      const previousFile = generateVoiceResult?.data?.filePath;
+      const result = await generateVoice({
+        body: {
+          gender: selectedGender?.id,
+          accent: selectedAccent?.id,
+          age: selectedAge?.id,
+          accent_strength: accentStrength.current,
+          text: textContent,
+        },
+      });
+      if (result?.data && result?.data?.filePath && result?.data?.fileName) {
+        if (previousFile) {
+          await removeFileFromCacheFolder(previousFile);
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-    const [selectedGender, setGenderSelect] = useState<String>('');
-    const [selectedAge, setAgeSelect] = useState<String>('');
-    const [selectedAccent, setAccentSelect] = useState<String>('');
+  const handleAddVoiceValidation = (payload: IUnSafeObject<any>) => {
+    if (!payload?.name || payload?.name === '') {
+      const message = 'Enter voice name';
+      voiceTitle.current.focus();
+      return { valid: false, message };
+    }
+    if (!payload?.description || payload?.description === '') {
+      const message = 'Enter voice description';
+      voiceDescription.current.focus();
+      return { valid: false, message };
+    }
+    return { valid: true, message: '' };
+  };
 
-    // SLIDER RANGE VALUE CHANGE..
-    const handleSliderValueChange = (value: number): void => {
-        console.log('Slider value:', value);
-    };
+  const handleAddVoice = async () => {
+    try {
+      const payload = {
+        name: voiceTitle?.value,
+        description: voiceDescription?.value,
+        labels: JSON.stringify({
+          gender: selectedGender?.id,
+          accent: selectedAccent?.id,
+          age: selectedAge?.id,
+        }),
+        files: voiceFile,
+      };
+      const { valid, message } = handleAddVoiceValidation(payload);
 
-    return (
-        <GradientView>
-            <BottomSheet
-                bottomSheetRef={createVoicePopupRef}
-                variant="popup"
-                height={screenHeight * 0.8 - 300}
-            >
-                <View style={styles.popupContainer}>
-                    <View style={styles.popupHeader}>
-                        <Text style={styles.popupHeaderText}>Middle aged</Text>
-                        <Text style={styles.popupHeaderText}>British</Text>
-                        <Text style={styles.popupHeaderText}>Female</Text>
-                    </View>
+      if (!valid) {
+        console.log(payload, valid);
+        AlertNotification({
+          title: 'Required Validation!',
+          textBody: message,
+          variant: AlertVarient.TOAST,
+          type: AlertType.DANGER,
+          button: 'Close',
+        });
+        return false;
+      }
+      const result = (await createVoice(payload)) as IQueryResponse;
+      if (result?.data && result?.data?.success) {
+        if (generateVoiceResult?.data?.filePath) {
+          await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
+        }
+        dispatch(fetchVoices());
+        createVoicePopupRef.current?.close();
+        navigation.goBack();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-                    <View style={styles.popupBody}>
-                        <Text style={styles.popupBodyTitle}>Voice Title</Text>
-                        <TextInput style={styles.popupTextField} />
+  useEffect(() => {
+    accentStrength.current = voiceParameters?.minimum_accent_strength as number;
+  });
 
-                        <Text style={styles.popupBodyTitle}>Description</Text>
-                        <TextInput style={[styles.popupTextField, { height: 70 }]} />
+  return (
+    <GradientView>
+      {isLoading && <Loading />}
+      <BottomSheet
+        bottomSheetRef={createVoicePopupRef}
+        variant="popup"
+        height={screenHeight * 0.8 - 300}
+        onClose={() => {
+          voiceTitle.value = '';
+          voiceDescription.value = '';
+        }}>
+        <View style={styles.popupContainer}>
+          <View style={styles.popupHeader}>
+            <Text style={styles.popupHeaderText}>{selectedGender && selectedGender?.value}</Text>
+            <Text style={styles.popupHeaderText}>{selectedAge && selectedAge?.value}</Text>
+            <Text style={styles.popupHeaderText}>{selectedAccent && selectedAccent?.value}</Text>
+          </View>
 
-                        <View style={{marginTop: 20}}>
-                            <Button title="Create Voice" />
-                        </View>
-                    </View>
-                </View>
-            </BottomSheet>
+          <View style={styles.popupBody}>
+            <Text style={styles.popupBodyTitle}>Voice Title</Text>
+            <TextInput
+              ref={voiceTitle}
+              style={styles.popupTextField}
+              onChangeText={value => {
+                voiceTitle.value = value;
+              }}
+            />
 
-            <Header title="Generate Voice" variant='stack' navigation={navigation} />
+            <Text style={styles.popupBodyTitle}>Description</Text>
+            <TextInput
+              ref={voiceDescription}
+              multiline
+              placeholder={voiceDescription?.current?.value}
+              style={[styles.popupTextField, { height: 70 }]}
+              onChangeText={value => {
+                voiceDescription.value = value;
+              }}
+            />
 
-            <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-                <SelectorDropdown 
-                    title="Gender"
-                    pickerRef={genderSheetRef}
-                    selectedOption={selectedGender}
-                    setSelectedOption={setGenderSelect}
-                    options={genderOptions}
-                />
+            <View style={{ marginTop: 20 }}>
+              <Button title="Create Voice" onPress={handleAddVoice} />
+            </View>
+          </View>
+        </View>
+      </BottomSheet>
 
-                <SelectorDropdown 
-                    title="Age" 
-                    pickerRef={ageSheetRef}
-                    selectedOption={selectedAge}
-                    setSelectedOption={setAgeSelect}
-                    options={ageOptions}
-                />
+      <Header title="Generate Voice" variant="stack" navigation={navigation} />
 
-                <SelectorDropdown 
-                    title="Accent" 
-                    pickerRef={accentScheetRef}
-                    selectedOption={selectedAccent}
-                    setSelectedOption={setAccentSelect}
-                    options={accentOptions}
-                />
+      <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
+        <SelectorDropdown
+          title="Gender"
+          pickerRef={genderSheetRef}
+          selectedOption={selectedGender}
+          setSelectedOption={setGenderSelect}
+          options={getLabel('Gender')}
+        />
 
-                <SliderRange
-                    title="Accent Strength"
-                    handleSliderValueChange={handleSliderValueChange}
-                />
+        <SelectorDropdown
+          title="Age"
+          pickerRef={ageSheetRef}
+          selectedOption={selectedAge}
+          setSelectedOption={setAgeSelect}
+          options={voiceParameters?.ages as Record<string, string>[]}
+          optionProps={{
+            id: 'code',
+            title: 'name',
+          }}
+          position={0.7}
+        />
 
-                <TextArea />
+        <SelectorDropdown
+          title="Accent"
+          pickerRef={accentSheetRef}
+          selectedOption={selectedAccent}
+          setSelectedOption={setAccentSelect}
+          options={getLabel('Accent')}
+          position={0.63}
+        />
 
-                {isAudioStarted && <AudioPlayer />}
+        <SliderRange
+          title="Accent Strength"
+          progressLength={voiceParameters?.minimum_accent_strength as number}
+          maxLength={voiceParameters?.maximum_accent_strength as number}
+          handleSliderValueChange={handleSliderValueChange}
+        />
 
-                {!isAudioStarted && (
-                    <View style={styles.mb}>
-                        <Button title="Generate" onPress={() => setAudioStart(!isAudioStarted)} />
-                    </View>
-                )}
+        <TextArea
+          textRef={voiceText}
+          onChange={(value, _isPaste) => {
+            voiceText.current.value = value;
+          }}
+          maxLength={300}
+          remainingLength={subscription?.remaining_characters ?? 0}
+        />
 
-                <View style={styles.mb}>
-                    <Button
-                        title="Create Voice"
-                        variant='muted'
-                        onPress={() => createVoicePopupRef.current?.open()}
-                    />
-                </View>
-            </ScrollView>
-        </GradientView>
-    );
+        {generateVoiceResult?.isSuccess && (
+          <AudioPlayer fileName={generateVoiceResult?.data?.fileName} />
+        )}
+
+        {!generateVoiceResult?.isSuccess && (
+          <View style={styles.mb}>
+            <Button
+              title="Generate"
+              onPress={handleVoiceGenerate}
+              loading={generateVoiceResult?.isLoading}
+              disabled={generateVoiceResult?.isLoading}
+            />
+          </View>
+        )}
+
+        <View style={styles.mb}>
+          <Button
+            title="Create Voice"
+            variant={generateVoiceResult?.isSuccess ? '' : 'muted'}
+            loading={createVoiceResult?.isLoading}
+            disabled={!generateVoiceResult?.isSuccess || createVoiceResult?.isLoading}
+            onPress={() => {
+              setVoiceFile({
+                name: generateVoiceResult?.data?.fileName,
+                type: 'audio/mpeg',
+                uri: generateVoiceResult?.data?.filePath,
+              });
+              createVoicePopupRef.current?.open();
+            }}
+          />
+        </View>
+      </ScrollView>
+    </GradientView>
+  );
 };
 
-
 const styles = StyleSheet.create({
-    mainView: {
-        flex: 1,
-    },
-    textWhite: {
-        color: 'white',
-    },
-    mb: {
-        marginBottom: 20,
-    },
-    popupContainer: {
-        padding: 10,
-    },
-    popupHeader: {
-        flexDirection: 'row',
-        gap: 10,
-    },
-    popupHeaderText: {
-        color: '#979797',
-        fontSize: 12,
-    },
-    popupBody: {
-        marginTop: 10,
-    },
-    popupBodyTitle: {
-        marginTop: 20,
-    },
-    popupTextField: {
-        width: '100%',
-        borderColor: '#979797',
-        borderWidth: 1,
-        borderRadius: 10,
-        height: 40,
-        paddingLeft: 10,
-        paddingRight: 10,
-        marginTop: 5,
-    },
+  mainView: {
+    flex: 1,
+  },
+  textWhite: {
+    color: 'white',
+  },
+  mb: {
+    marginBottom: 20,
+  },
+  popupContainer: {
+    padding: 10,
+    paddingTop: 0,
+  },
+  popupHeader: {
+    flexDirection: 'row',
+    gap: 10,
+    position: 'absolute',
+    paddingLeft: 10,
+    top: -25,
+  },
+  popupHeaderText: {
+    color: '#979797',
+    fontSize: 12,
+  },
+  popupBody: {
+    marginTop: 10,
+  },
+  popupBodyTitle: {
+    marginTop: 20,
+  },
+  popupTextField: {
+    width: '100%',
+    borderColor: '#979797',
+    borderWidth: 1,
+    borderRadius: 10,
+    height: 40,
+    paddingLeft: 10,
+    paddingRight: 10,
+    marginTop: 5,
+  },
 });
 
 export default GenerateVoiceScreen;
