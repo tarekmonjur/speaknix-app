@@ -1,4 +1,7 @@
+import { NavigationProp } from '@react-navigation/native';
+import { Dialog } from 'react-native-alert-notification';
 import RNFetchBlob from 'rn-fetch-blob';
+import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import { IApiResponse, IUnSafeObject } from '../types';
 import { ERROR_402_TEXT } from './const';
 
@@ -78,7 +81,7 @@ export const moveFileToDownloadFolder = async (
     // Move the file from the source path to the destination folder
     const fileName = sourcePath.split('/').pop(); // Extract file name from the source path
     const destinationFilePath = `${destinationPath}/${fileName}`;
-    await RNFetchBlob.fs.mv(sourcePath, destinationFilePath);
+    await RNFetchBlob.fs.cp(sourcePath, destinationFilePath);
 
     console.log(sourcePath, 'File moved successfully:', destinationFilePath);
     return {
@@ -115,3 +118,21 @@ export function formatSeconds(totalSeconds: number) {
   let seconds = totalSeconds % 60;
   return `${minutes}:${seconds < 10 ? '0' : ''}${Math.ceil(seconds)}`;
 }
+
+export const SubscriptionExceededAlert = (
+  navigation: NavigationProp<any>,
+  placeholder?: string,
+) => {
+  const message = `You exceeded your ${placeholder ?? 'current'} limit, please upgrade your plan.`;
+  AlertNotification({
+    title: 'Limit quota exceeded!',
+    textBody: message,
+    variant: AlertVarient.DIALOG,
+    type: AlertType.WARNING,
+    button: 'Upgrade Plan',
+    onPress: () => {
+      navigation.navigate('Package');
+      Dialog.hide();
+    },
+  });
+};

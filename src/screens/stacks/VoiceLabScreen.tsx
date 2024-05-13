@@ -7,15 +7,21 @@ import Header from '../../components/common/Header';
 import Loading from '../../components/common/Loading';
 import VoiceCard from '../../components/common/VoiceCard';
 import Button from '../../components/widgets/Button';
-import { contextLoadingSelector, voicesSelector } from '../../store';
+import {
+  contextLoadingSelector,
+  useGetSubscriptionDetailsQuery,
+  voicesSelector,
+} from '../../store';
 import { RootStackParamList } from '../../types';
+import { SubscriptionExceededAlert } from '../../utils';
 
 interface VoiceLabAddScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLabAdd'> {}
 
 const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): React.JSX.Element => {
+  const { data: subscription, isLoading, isFetching } = useGetSubscriptionDetailsQuery();
   const contextLoading = useSelector(contextLoadingSelector);
   const voices = useSelector(voicesSelector);
-  console.log(contextLoading, voices);
+  console.log(contextLoading, subscription, voices);
 
   return (
     <GradientView>
@@ -27,7 +33,14 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
         <Button
           title="Add Voice"
           variant="add"
-          onPress={() => navigation.navigate('GenerateVoice')}
+          disabled={isLoading || isFetching}
+          onPress={() => {
+            if (subscription?.voices_remaining > 0) {
+              navigation.navigate('GenerateVoice');
+            } else {
+              SubscriptionExceededAlert(navigation);
+            }
+          }}
         />
 
         <Text style={styles.projectTitleText}>Voice List</Text>

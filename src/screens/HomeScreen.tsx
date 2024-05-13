@@ -47,6 +47,11 @@ const HomeScreen = (): React.JSX.Element => {
         initPlayer();
         setPlayLoading(false);
       },
+      onHide: () => {
+        speechResult.reset();
+        initPlayer();
+        setPlayLoading(false);
+      },
     });
   }
 

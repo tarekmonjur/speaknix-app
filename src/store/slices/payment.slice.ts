@@ -7,6 +7,7 @@ export const PaymentSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: '',
   }),
+  refetchOnFocus: true,
   endpoints(build) {
     return {
       getSubscriptionDetails: build.query<IUnSafeObject<any>, void>({
@@ -19,6 +20,7 @@ export const PaymentSlice = createApi({
             },
           };
         },
+        keepUnusedDataFor: 5,
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           const { data } = response?.result as IApiResponse;
           return (data ?? {}) as IUnSafeObject<any>;

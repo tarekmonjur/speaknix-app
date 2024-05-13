@@ -23,7 +23,7 @@ import {
 import { fetchVoices } from '../../store/actions';
 import { useAppDispatch } from '../../store/hooks';
 import { IQueryResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../../types';
-import { SOUND_TEMP_LOCATION, removeFileFromCacheFolder } from '../../utils';
+import { removeFileFromCacheFolder } from '../../utils';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -173,6 +173,9 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
       }
       const result = (await createVoice(payload)) as IQueryResponse;
       if (result?.data && result?.data?.success) {
+        if (generateVoiceResult?.data?.filePath) {
+          await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
+        }
         dispatch(fetchVoices());
         createVoicePopupRef.current?.close();
         navigation.goBack();
@@ -304,11 +307,9 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
             disabled={!generateVoiceResult?.isSuccess || createVoiceResult?.isLoading}
             onPress={() => {
               setVoiceFile({
-                name: generateVoiceResult?.data?.fileName ?? 'voice-1715445427680.mpeg',
+                name: generateVoiceResult?.data?.fileName,
                 type: 'audio/mpeg',
-                uri:
-                  generateVoiceResult?.data?.filePath ??
-                  `${SOUND_TEMP_LOCATION}/voice-1715445427680.mpeg`,
+                uri: generateVoiceResult?.data?.filePath,
               });
               createVoicePopupRef.current?.open();
             }}

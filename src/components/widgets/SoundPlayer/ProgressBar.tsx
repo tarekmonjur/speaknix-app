@@ -47,7 +47,6 @@ export const ProgressBar = ({
   const [refresh, seRefresh] = useState(0);
 
   useEffect(() => {
-    console.log('loop', loop);
     player?.player?.getCurrentTime((value, isPlaying) => {
       if (value <= 0 && !isPlaying) {
         cache.value = 0;
