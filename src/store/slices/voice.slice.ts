@@ -3,8 +3,8 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import RNFetchBlob from 'rn-fetch-blob';
 import { reloadAuth } from '..';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
-import { IApiResponse, IAuthSliceState, IResponse } from '../../types';
-import { getErrorResponse } from '../../utils';
+import { IApiResponse, IAuthSliceState, ITransformResponse } from '../../types';
+import { SOUND_TEMP_LOCATION, getErrorResponse } from '../../utils';
 import { API_BASE_PREFIX } from '../api/api';
 import { axiosBaseQuery } from './../api';
 
@@ -15,31 +15,53 @@ export const VoiceSlice = createApi({
   }),
   endpoints(build) {
     return {
-      generateSpeechFromTextOld: build.mutation({
-        query: ({ voiceId, body, headers }) => {
+      createVoice: build.mutation({
+        query: payload => {
+          console.log('payload', payload);
+          const formData = new FormData();
+          for (const key in payload) {
+            formData.append(key, payload[key]);
+            // if (key !== 'files') {
+            //   formData.append(key, payload[key]);
+            // } else {
+            //   const files = payload[key];
+            //   for (const file of files) {
+            //     formData.append('files', {
+            //       uri: file?.uri,
+            //       type: file.type,
+            //       name: file?.name,
+            //     });
+            //   }
+            // }
+          }
           return {
-            url: `/text-to-speech/${voiceId}`,
+            url: '/voices/add',
             method: 'post',
-            data: body,
-            extraConfig: {
-              responseType: 'json',
-            },
+            data: formData,
             headers: {
-              Accept: 'audio/mpeg, audio/mp3, application/json',
-              ...headers,
+              accept: 'application/json',
+              'Content-Type': 'multipart/form-data',
             },
           };
         },
-        extraOptions: {},
-        transformResponse: async (response: IResponse, meta, arg) => {
-          console.log('response data', response, meta, arg);
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          console.log('response data', response);
+          AlertNotification({
+            title: 'Generated Success!',
+            textBody: 'Voice successfully added, Use voice to generate speech.',
+            variant: AlertVarient.TOAST,
+            type: AlertType.SUCCESS,
+          });
+          return response?.result;
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
-          // console.log('response error', response, meta, arg);
-          if (response.status === 402) {
-            response.error =
-              'You exceeded your current quota, please check your plan and billing details.';
-          }
+          console.log('response error', response);
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
           return response;
         },
       }),
@@ -61,7 +83,7 @@ export const VoiceSlice = createApi({
 
           try {
             const fileName = `voice-${new Date().getTime()}.mpeg`;
-            const filePath = `${RNFetchBlob.fs.dirs.DocumentDir}/${fileName}`;
+            const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
               config.url,
@@ -118,4 +140,4 @@ export const VoiceSlice = createApi({
   },
 });
 
-export const { useGenerateVoiceMutation } = VoiceSlice;
+export const { useGenerateVoiceMutation, useCreateVoiceMutation } = VoiceSlice;

@@ -7,15 +7,22 @@ export interface IPlaySound {
   onLoading?: (loading: boolean) => void;
 }
 
-export interface IPlayButton {
-  playing: boolean;
-  playLoading: boolean;
-  handleGenerate?: () => void;
+interface IButtonStyle {
   style?: {
     size?: number;
     color?: string;
   };
-};
+}
+
+export interface IPlayButton extends IButtonStyle {
+  playing: boolean;
+  playLoading: boolean;
+  handleGenerate?: () => void;
+}
+
+export interface IDownloadButton extends IButtonStyle {
+  downloadFilePath?: string;
+}
 
 export interface IPlayer {
   player: Sound | null;
@@ -26,7 +33,7 @@ export interface IPlayer {
   filePath: string;
   renderPlayButton?: (args: IPlayButton) => React.JSX.Element;
   renderLoopButton?: () => React.JSX.Element;
-  renderDownloadButton?: (downloadFilePath: string) => React.JSX.Element;
+  renderDownloadButton?: (args: IDownloadButton) => React.JSX.Element;
 }
 
 export interface IInitPlayer {

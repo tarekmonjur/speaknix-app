@@ -84,7 +84,7 @@ export const moveFileToDownloadFolder = async (
     return {
       success: true,
       filePath: destinationFilePath,
-      message: `File download location: ${destinationFilePath}`,
+      message: `Filename: ${fileName} \n Download location: Download/${destinationFolder} folder`,
     };
   } catch (error) {
     console.error('Error moving file:', error);

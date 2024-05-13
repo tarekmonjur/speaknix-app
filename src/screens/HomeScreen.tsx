@@ -66,6 +66,7 @@ const HomeScreen = (): React.JSX.Element => {
     const textContent = voiceText?.current?.value;
     if (!textContent || textContent === '') {
       const message = 'Please enter your text';
+      voiceText?.current && voiceText?.current?.focus();
       return { valid: false, message };
     }
     return { valid: true, message: '' };
@@ -196,7 +197,10 @@ const HomeScreen = (): React.JSX.Element => {
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>
-          {player && player?.renderDownloadButton(speechResult?.data?.filePath as string)}
+          {player &&
+            player?.renderDownloadButton({
+              downloadFilePath: speechResult?.data?.filePath as string,
+            })}
         </View>
       </View>
     </GradientView>

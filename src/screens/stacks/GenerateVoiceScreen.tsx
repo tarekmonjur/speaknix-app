@@ -13,9 +13,17 @@ import BottomSheet from '../../components/widgets/BottomSheet';
 import Button from '../../components/widgets/Button';
 import SliderRange from '../../components/widgets/SliderRange';
 import TextArea from '../../components/widgets/TextArea';
-import { labelsSelector, useGenerateVoiceMutation, useGetSubscriptionDetailsQuery, voiceParametersSelector } from '../../store';
-import { ISelectedOption, RootStackParamList } from '../../types';
-import { removeFileFromCacheFolder } from '../../utils';
+import {
+  labelsSelector,
+  useCreateVoiceMutation,
+  useGenerateVoiceMutation,
+  useGetSubscriptionDetailsQuery,
+  voiceParametersSelector,
+} from '../../store';
+import { fetchVoices } from '../../store/actions';
+import { useAppDispatch } from '../../store/hooks';
+import { IQueryResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../../types';
+import { SOUND_TEMP_LOCATION, removeFileFromCacheFolder } from '../../utils';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -25,12 +33,11 @@ interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, '
 const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   navigation,
 }): React.JSX.Element => {
-  // const [player, setPlayer] = useState<IPlayer | null>();
-  // const [playing, setPlaying] = useState<boolean>(false);
-  // const [playLoading, setPlayLoading] = useState<boolean>(false);
+  const dispatch = useAppDispatch();
+
   const genderSheetRef = useRef<RBSheet>(null);
   const ageSheetRef = useRef<RBSheet>(null);
-  const accentScheetRef = useRef<RBSheet>(null);
+  const accentSheetRef = useRef<RBSheet>(null);
   const createVoicePopupRef = useRef<RBSheet>(null);
 
   const labels = useSelector(labelsSelector);
@@ -44,14 +51,15 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   const accentStrength = useRef<number>(0);
   const [generateVoice, generateVoiceResult] = useGenerateVoiceMutation();
 
+  const voiceTitle = useRef<any>('');
+  const voiceDescription = useRef<any>('');
+  const [voiceFile, setVoiceFile] = useState({});
+  const [createVoice, createVoiceResult] = useCreateVoiceMutation();
+
   const getLabel = (category: string) => {
     const label = (labels ?? [])?.find(item => item.label === category);
     return (label?.values ?? []) as any[];
   };
-
-  // const initPlayer = async (filePath: string = '') => {
-  //   return await InitSoundPlayer({ setPlayer, setPlaying, setPlayLoading, filePath });
-  // };
 
   const handleSliderValueChange = (value: number): void => {
     let accentValue: number = +parseFloat(String(value)).toFixed(2);
@@ -78,6 +86,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
     const textContent = voiceText?.current?.value;
     if (!textContent || textContent === '') {
       const message = 'Please enter your text';
+      voiceText?.current?.focus();
       return { valid: false, message };
     }
     const minimumCharacters = +(voiceParameters?.minimum_characters ?? 0);
@@ -89,37 +98,87 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   };
 
   const handleVoiceGenerate = async () => {
-    const { valid, message } = handleVoiceGenerateValidation();
-    if (!valid) {
-      AlertNotification({
-        title: 'Required Validation!',
-        textBody: message,
-        variant: AlertVarient.DIALOG,
-        type: AlertType.DANGER,
-        button: 'close',
-        onPress: () => {},
-        onShow: () => {},
-      });
-      return false;
-    }
-
-    const textContent = voiceText?.current?.value;
-    const previousFile = generateVoiceResult?.data?.filePath;
-    const result = await generateVoice({
-      body: {
-        gender: selectedGender?.id,
-        accent: selectedAccent?.id,
-        age: selectedAge?.id,
-        accent_strength: accentStrength.current,
-        text: textContent,
-      },
-    });
-    if (result?.data && result?.data?.filePath && result?.data?.fileName) {
-      // const playSound = await initPlayer(result?.data?.fileName);
-      // playSound.play();
-      if (previousFile) {
-        await removeFileFromCacheFolder(previousFile);
+    try {
+      const { valid, message } = handleVoiceGenerateValidation();
+      if (!valid) {
+        AlertNotification({
+          title: 'Required Validation!',
+          textBody: message,
+          variant: AlertVarient.DIALOG,
+          type: AlertType.DANGER,
+          button: 'Close',
+        });
+        return false;
       }
+
+      const textContent = voiceText?.current?.value;
+      const previousFile = generateVoiceResult?.data?.filePath;
+      const result = await generateVoice({
+        body: {
+          gender: selectedGender?.id,
+          accent: selectedAccent?.id,
+          age: selectedAge?.id,
+          accent_strength: accentStrength.current,
+          text: textContent,
+        },
+      });
+      if (result?.data && result?.data?.filePath && result?.data?.fileName) {
+        if (previousFile) {
+          await removeFileFromCacheFolder(previousFile);
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleAddVoiceValidation = (payload: IUnSafeObject<any>) => {
+    if (!payload?.name || payload?.name === '') {
+      const message = 'Enter voice name';
+      voiceTitle.current.focus();
+      return { valid: false, message };
+    }
+    if (!payload?.description || payload?.description === '') {
+      const message = 'Enter voice description';
+      voiceDescription.current.focus();
+      return { valid: false, message };
+    }
+    return { valid: true, message: '' };
+  };
+
+  const handleAddVoice = async () => {
+    try {
+      const payload = {
+        name: voiceTitle?.value,
+        description: voiceDescription?.value,
+        labels: JSON.stringify({
+          gender: selectedGender?.id,
+          accent: selectedAccent?.id,
+          age: selectedAge?.id,
+        }),
+        files: voiceFile,
+      };
+      const { valid, message } = handleAddVoiceValidation(payload);
+
+      if (!valid) {
+        console.log(payload, valid);
+        AlertNotification({
+          title: 'Required Validation!',
+          textBody: message,
+          variant: AlertVarient.TOAST,
+          type: AlertType.DANGER,
+          button: 'Close',
+        });
+        return false;
+      }
+      const result = (await createVoice(payload)) as IQueryResponse;
+      if (result?.data && result?.data?.success) {
+        dispatch(fetchVoices());
+        createVoicePopupRef.current?.close();
+        navigation.goBack();
+      }
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -133,23 +192,41 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
       <BottomSheet
         bottomSheetRef={createVoicePopupRef}
         variant="popup"
-        height={screenHeight * 0.8 - 300}>
+        height={screenHeight * 0.8 - 300}
+        onClose={() => {
+          voiceTitle.value = '';
+          voiceDescription.value = '';
+        }}>
         <View style={styles.popupContainer}>
           <View style={styles.popupHeader}>
-            <Text style={styles.popupHeaderText}>Middle aged</Text>
-            <Text style={styles.popupHeaderText}>British</Text>
-            <Text style={styles.popupHeaderText}>Female</Text>
+            <Text style={styles.popupHeaderText}>{selectedGender && selectedGender?.value}</Text>
+            <Text style={styles.popupHeaderText}>{selectedAge && selectedAge?.value}</Text>
+            <Text style={styles.popupHeaderText}>{selectedAccent && selectedAccent?.value}</Text>
           </View>
 
           <View style={styles.popupBody}>
             <Text style={styles.popupBodyTitle}>Voice Title</Text>
-            <TextInput style={styles.popupTextField} />
+            <TextInput
+              ref={voiceTitle}
+              style={styles.popupTextField}
+              onChangeText={value => {
+                voiceTitle.value = value;
+              }}
+            />
 
             <Text style={styles.popupBodyTitle}>Description</Text>
-            <TextInput style={[styles.popupTextField, { height: 70 }]} />
+            <TextInput
+              ref={voiceDescription}
+              multiline
+              placeholder={voiceDescription?.current?.value}
+              style={[styles.popupTextField, { height: 70 }]}
+              onChangeText={value => {
+                voiceDescription.value = value;
+              }}
+            />
 
             <View style={{ marginTop: 20 }}>
-              <Button title="Create Voice" />
+              <Button title="Create Voice" onPress={handleAddVoice} />
             </View>
           </View>
         </View>
@@ -181,7 +258,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
 
         <SelectorDropdown
           title="Accent"
-          pickerRef={accentScheetRef}
+          pickerRef={accentSheetRef}
           selectedOption={selectedAccent}
           setSelectedOption={setAccentSelect}
           options={getLabel('Accent')}
@@ -204,15 +281,17 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           remainingLength={subscription?.remaining_characters ?? 0}
         />
 
-        <AudioPlayer />
+        {generateVoiceResult?.isSuccess && (
+          <AudioPlayer fileName={generateVoiceResult?.data?.fileName} />
+        )}
 
-        {(
+        {!generateVoiceResult?.isSuccess && (
           <View style={styles.mb}>
             <Button
               title="Generate"
               onPress={handleVoiceGenerate}
-              loading={generateVoiceResult.isLoading}
-              disabled={generateVoiceResult.isLoading}
+              loading={generateVoiceResult?.isLoading}
+              disabled={generateVoiceResult?.isLoading}
             />
           </View>
         )}
@@ -220,8 +299,19 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         <View style={styles.mb}>
           <Button
             title="Create Voice"
-            variant="muted"
-            onPress={() => createVoicePopupRef.current?.open()}
+            variant={generateVoiceResult?.isSuccess ? '' : 'muted'}
+            loading={createVoiceResult?.isLoading}
+            disabled={!generateVoiceResult?.isSuccess || createVoiceResult?.isLoading}
+            onPress={() => {
+              setVoiceFile({
+                name: generateVoiceResult?.data?.fileName ?? 'voice-1715445427680.mpeg',
+                type: 'audio/mpeg',
+                uri:
+                  generateVoiceResult?.data?.filePath ??
+                  `${SOUND_TEMP_LOCATION}/voice-1715445427680.mpeg`,
+              });
+              createVoicePopupRef.current?.open();
+            }}
           />
         </View>
       </ScrollView>
@@ -241,10 +331,14 @@ const styles = StyleSheet.create({
   },
   popupContainer: {
     padding: 10,
+    paddingTop: 0,
   },
   popupHeader: {
     flexDirection: 'row',
     gap: 10,
+    position: 'absolute',
+    paddingLeft: 10,
+    top: -25,
   },
   popupHeaderText: {
     color: '#979797',

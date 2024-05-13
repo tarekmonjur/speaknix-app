@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { IApiResponse, IResponse, IUnSafeObject } from '../../types';
+import { IApiResponse, ITransformResponse, IUnSafeObject } from '../../types';
 import { axiosBaseQuery } from '../api';
 
 export const PaymentSlice = createApi({
@@ -19,7 +19,7 @@ export const PaymentSlice = createApi({
             },
           };
         },
-        transformResponse: async (response: IResponse, _meta, _arg) => {
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           const { data } = response?.result as IApiResponse;
           return (data ?? {}) as IUnSafeObject<any>;
         },

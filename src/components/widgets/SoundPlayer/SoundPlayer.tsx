@@ -2,10 +2,10 @@ import { ActivityIndicator, TouchableOpacity } from 'react-native';
 import Sound from 'react-native-sound';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { MUTED_COLOR, PLAY_COLOR, PUASE_COLOR } from '../../../types';
-import { moveFileToDownloadFolder } from '../../../utils';
+import { SOUND_TEMP_LOCATION, moveFileToDownloadFolder } from '../../../utils';
 import { AlertNotification, AlertType, AlertVarient } from '../../common/AlertNotification';
 import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../icons';
-import { IInitPlayer, IPlayButton, IPlaySound, IPlayer } from './type';
+import { IDownloadButton, IInitPlayer, IPlayButton, IPlaySound, IPlayer } from './type';
 
 export const SoundPlayer = async ({
   filePath,
@@ -17,7 +17,7 @@ export const SoundPlayer = async ({
     // console.log('filePath', filePath, Sound.DOCUMENT);
 
     return new Promise((resolve, _reject) => {
-      const sound = new Sound(filePath, Sound.DOCUMENT, error => {
+      const sound = new Sound(filePath, SOUND_TEMP_LOCATION, error => {
         if (error) {
           AlertNotification({
             title: 'Warning!!',
@@ -175,10 +175,11 @@ export const SoundPlayer = async ({
     }
   };
 
-  const renderDownloadButton = (downloadFilePath?: string): React.JSX.Element => {
-    downloadFilePath = (downloadFilePath ?? filePath) as string;
+  const renderDownloadButton = (args: IDownloadButton): React.JSX.Element => {
+    const { downloadFilePath = '', style } = args;
+    const fileLocation = (downloadFilePath ?? filePath) as string;
     const handleDownload = async () => {
-      const result = await moveFileToDownloadFolder(downloadFilePath);
+      const result = await moveFileToDownloadFolder(fileLocation);
       AlertNotification({
         title: `Download ${result.success ? 'Success' : 'Failed'}!`,
         textBody: result?.message,
@@ -187,14 +188,20 @@ export const SoundPlayer = async ({
       });
     };
 
-    if (player || downloadFilePath) {
+    if (fileLocation) {
       return (
         <TouchableOpacity onPress={handleDownload}>
-          <DownloadIcon />
+          <DownloadIcon
+            color={style?.color ?? 'white'}
+            width={style?.size ?? 22}
+            height={style?.size ?? 22}
+          />
         </TouchableOpacity>
       );
     } else {
-      return <DownloadIcon color={MUTED_COLOR} />;
+      return (
+        <DownloadIcon color={MUTED_COLOR} width={style?.size ?? 22} height={style?.size ?? 22} />
+      );
     }
   };
 

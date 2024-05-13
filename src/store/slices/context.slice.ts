@@ -122,7 +122,7 @@ const contextState = (state: AppState) => state.contextSlice;
 export const contextSelector = createSelector(contextState, context => context);
 export const contextLoadingSelector = createSelector(
   contextState,
-  context => context.isLoading as IUnSafeObject,
+  context => context.isLoading as IUnSafeObject<boolean>,
 );
 export const voicesSelector = createSelector(contextState, context => context.voices);
 export const voicesDefaultSelector = createSelector(contextState, context => context.defaultVoices);

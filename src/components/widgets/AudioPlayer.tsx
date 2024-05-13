@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AUDIO_PLAYER_BG, PRIMARY_DOWNLOAD_ICON_COLOR } from '../../types';
-import { DownloadIcon } from '../icons';
+import { SOUND_TEMP_LOCATION } from '../../utils';
 import InitSoundPlayer, { IPlayer, ProgressBar } from './SoundPlayer';
 
 interface AudioPlayerProp {
@@ -11,8 +11,8 @@ interface AudioPlayerProp {
 }
 
 const AudioPlayer = ({
-  fileName = '/voice-1715445427680.mpeg',
-  title = 'Lets make app..',
+  fileName = 'voice-1715445427680.mpeg',
+  title,
 }: AudioPlayerProp): React.JSX.Element => {
   const [player, setPlayer] = useState<IPlayer | null>();
   const [playing, setPlaying] = useState<boolean>(false);
@@ -25,8 +25,13 @@ const AudioPlayer = ({
   };
 
   useEffect(() => {
-    console.log('AudioPlayer');
-    fileName && initPlayer(fileName);
+    let soundPlayer: any;
+    if (fileName) {
+      initPlayer(fileName).then(sound => (soundPlayer = sound));
+    }
+    return () => {
+      soundPlayer?.player?.release();
+    };
   }, [fileName]);
 
   return (
@@ -54,7 +59,7 @@ const AudioPlayer = ({
                 })}
               </TouchableOpacity>
               <View style={{ marginTop: 10 }}>
-                <Text style={styles.textWhite}>{title}</Text>
+                <Text style={styles.textWhite}>{title ?? fileName}</Text>
                 <ProgressBar
                   player={player}
                   playing={playing}
@@ -63,10 +68,10 @@ const AudioPlayer = ({
                 />
               </View>
             </View>
-
-            <TouchableOpacity style={{ marginRight: 10 }}>
-              <DownloadIcon width={20} height={20} color={PRIMARY_DOWNLOAD_ICON_COLOR} />
-            </TouchableOpacity>
+            {player?.renderDownloadButton({
+              downloadFilePath: `${SOUND_TEMP_LOCATION}/${fileName}`,
+              style: { color: PRIMARY_DOWNLOAD_ICON_COLOR, size: 20 },
+            })}
           </>
         )}
       </View>

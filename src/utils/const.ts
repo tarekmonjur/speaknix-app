@@ -1,3 +1,7 @@
+import RNFetchBlob from 'rn-fetch-blob';
+
+export const SOUND_TEMP_LOCATION = RNFetchBlob.fs.dirs.DocumentDir;
+
 export const DEFAULT_VOICE_SETTING = {
   stability: 0.5,
   similarity_boost: 0.5,

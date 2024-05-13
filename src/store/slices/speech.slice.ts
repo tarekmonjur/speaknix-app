@@ -2,12 +2,13 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import RNFetchBlob from 'rn-fetch-blob';
 import { reloadAuth } from '..';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
-import { IApiResponse, IAuthSliceState, IContextSliceState, IResponse } from '../../types';
+import { IApiResponse, IAuthSliceState, IContextSliceState, ITransformResponse } from '../../types';
 import {
   DEFAULT_VOICE_SETTING,
+  SOUND_TEMP_LOCATION,
   convertBlobToBase64,
   extractFilenameFromContentDisposition,
-  getErrorResponse
+  getErrorResponse,
 } from '../../utils';
 import { API_BASE_PREFIX, API_BASE_URL } from '../api/api';
 import { axiosBaseQuery } from './../api';
@@ -39,7 +40,7 @@ export const SpeechSlice = createApi({
           };
         },
         extraOptions: {},
-        transformResponse: async (response: IResponse, _meta, _arg) => {
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           // console.log('response data', response, meta, arg);
           const contentDisposition = response.headers['content-disposition'] as string;
           const fileName = extractFilenameFromContentDisposition(contentDisposition);
@@ -91,14 +92,14 @@ export const SpeechSlice = createApi({
 
           try {
             const fileName = `voice-${new Date().getTime()}-${voiceId}.mpeg`;
-            const filePath = `${RNFetchBlob.fs.dirs.DocumentDir}/${fileName}`;
+            const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
               config.url,
               config.headers,
               config.data,
             );
-            console.log('response', response, response.info());
+            // console.log('response', response, response.info());
             const status = response.info().status;
             if (status === 200 || status === 201) {
               const base64Ddata = response.base64();

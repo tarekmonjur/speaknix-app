@@ -12,8 +12,13 @@ export interface IContextSliceState {
   errors: null | IUnSafeObject;
 }
 
-export interface IResponse {
-  result: IApiResponse | string;
+export interface ITransformResponse<T = IApiResponse> {
+  result: T;
   headers: AxiosHeaders;
   status: number;
+}
+
+export interface IQueryResponse<T = IApiResponse> {
+  data?: T;
+  error?: T;
 }

@@ -1,18 +1,27 @@
 import { StackScreenProps } from '@react-navigation/stack';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSelector } from 'react-redux';
 import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
+import Loading from '../../components/common/Loading';
 import VoiceCard from '../../components/common/VoiceCard';
 import Button from '../../components/widgets/Button';
+import { contextLoadingSelector, voicesSelector } from '../../store';
 import { RootStackParamList } from '../../types';
 
 interface VoiceLabAddScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLabAdd'> {}
 
 const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): React.JSX.Element => {
+  const contextLoading = useSelector(contextLoadingSelector);
+  const voices = useSelector(voicesSelector);
+  console.log(contextLoading, voices);
+
   return (
     <GradientView>
-      <Header title="Generate Voice" variant="stack" navigation={navigation} />
+      {contextLoading?.voice && <Loading />}
+
+      <Header title="Generated Voices" variant="stack" navigation={navigation} />
 
       <View style={styles.mainView}>
         <Button
@@ -22,34 +31,17 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
         />
 
         <Text style={styles.projectTitleText}>Voice List</Text>
-
         <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-          <VoiceCard
-            title="Alexa"
-            variant="history"
-            age="Middle Aged"
-            accent="European"
-            gender="Female"
-            voiceId={123456}
-          />
-
-          <VoiceCard
-            title="Alexa"
-            variant="history"
-            age="Middle Aged"
-            accent="European"
-            gender="Female"
-            voiceId={123456}
-          />
-
-          <VoiceCard
-            title="Alexa"
-            variant="history"
-            age="Middle Aged"
-            accent="European"
-            gender="Female"
-            voiceId={123456}
-          />
+          {(voices ?? [])?.map(voice => (
+            <VoiceCard
+              title={voice?.name as string}
+              variant="history"
+              age={voice?.labels?.age}
+              accent={voice?.labels?.accent}
+              gender={voice?.labels?.gender}
+              voiceId={voice?.voice_id}
+            />
+          ))}
         </ScrollView>
       </View>
     </GradientView>

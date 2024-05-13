@@ -57,11 +57,12 @@ const TextArea = ({
   customStyles = {},
 }: TextAreaProp): React.JSX.Element => {
   const [counter, setCounter] = useState(wordCounter(value ?? '', maxLength, remainingLength));
-  if (textRef) {
-    textRef.current = {
-      value: counter.text,
-    };
-  }
+  // if (textRef) {
+  //   textRef.current = {
+  //     ...textRef.current,
+  //     value: counter.text,
+  //   };
+  // }
 
   // HANDLE CHANGE TEXT..
   const handleChangeText = (text: string) => {
