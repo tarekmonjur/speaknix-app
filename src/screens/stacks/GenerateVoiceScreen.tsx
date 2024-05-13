@@ -42,7 +42,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
 
   const labels = useSelector(labelsSelector);
   const voiceParameters = useSelector(voiceParametersSelector);
-  const { data: subscription, isLoading } = useGetSubscriptionDetailsQuery();
+  const { data: subscription, isLoading, refetch } = useGetSubscriptionDetailsQuery();
 
   const [selectedGender, setGenderSelect] = useState({} as ISelectedOption);
   const [selectedAge, setAgeSelect] = useState({} as ISelectedOption);
@@ -161,7 +161,6 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
       const { valid, message } = handleAddVoiceValidation(payload);
 
       if (!valid) {
-        console.log(payload, valid);
         AlertNotification({
           title: 'Required Validation!',
           textBody: message,
@@ -177,6 +176,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
         }
         dispatch(fetchVoices());
+        refetch();
         createVoicePopupRef.current?.close();
         navigation.goBack();
       }

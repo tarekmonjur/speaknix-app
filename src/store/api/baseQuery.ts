@@ -27,12 +27,14 @@ export const axiosBaseQuery =
     IApiResponse
   > =>
   async ({ url, method, data, params, headers, extraConfig }, api: BaseQueryApi, extraOptions) => {
-    // console.log(api, extraOptions);
+    // console.log(url, api, extraOptions);
     try {
-      // return {
-      //   error: {},
-      // };
-      // return {data: {result: {success: true, data: {} }}};
+      // if (url === '/voices/add') {
+      //   return {
+      //     error: {},
+      //   };
+      //   return {data: {result: {success: true, data: {} }}};
+      // }
       const state = api.getState() as { authSlice: IAuthSliceState };
       const accessToken = state?.authSlice?.user?.access_token ?? '';
       const result = await apiClient.request({
@@ -49,7 +51,6 @@ export const axiosBaseQuery =
 
       return { data: { result: result.data, headers: result.headers, status: result.status } };
     } catch (errors) {
-      // console.log('result', errors);
       const error = errors as IApiResponse;
       if (error?.status === 401) {
         api.dispatch(reloadAuth(true));

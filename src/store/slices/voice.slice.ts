@@ -17,7 +17,6 @@ export const VoiceSlice = createApi({
     return {
       createVoice: build.mutation({
         query: payload => {
-          console.log('payload', payload);
           const formData = new FormData();
           for (const key in payload) {
             formData.append(key, payload[key]);
@@ -45,7 +44,6 @@ export const VoiceSlice = createApi({
           };
         },
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
-          console.log('response data', response);
           AlertNotification({
             title: 'Generated Success!',
             textBody: 'Voice successfully added, Use voice to generate speech.',
@@ -55,7 +53,6 @@ export const VoiceSlice = createApi({
           return response?.result;
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
-          console.log('response error', response);
           AlertNotification({
             title: response.message,
             textBody: response.error,
@@ -90,7 +87,6 @@ export const VoiceSlice = createApi({
               config.headers,
               config.data,
             );
-            console.log('response', response, response.info());
             const status = response.info().status;
             if (status === 200 || status === 201) {
               const base64Ddata = response.base64();

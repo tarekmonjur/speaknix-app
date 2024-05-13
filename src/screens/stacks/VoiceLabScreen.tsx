@@ -21,7 +21,6 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
   const { data: subscription, isLoading, isFetching } = useGetSubscriptionDetailsQuery();
   const contextLoading = useSelector(contextLoadingSelector);
   const voices = useSelector(voicesSelector);
-  console.log(contextLoading, subscription, voices);
 
   return (
     <GradientView>
@@ -35,6 +34,7 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
           variant="add"
           disabled={isLoading || isFetching}
           onPress={() => {
+            console.log(contextLoading, subscription, voices);
             if (subscription?.voices_remaining > 0) {
               navigation.navigate('GenerateVoice');
             } else {
@@ -43,7 +43,7 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
           }}
         />
 
-        <Text style={styles.projectTitleText}>Voice List</Text>
+        {(voices ?? []).length > 0 && <Text style={styles.projectTitleText}>Voice List</Text>}
         <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
           {(voices ?? [])?.map(voice => (
             <VoiceCard
