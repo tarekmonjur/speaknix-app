@@ -9,7 +9,7 @@ export const PaymentSlice = createApi({
   }),
   // refetchOnMountOrArgChange: true,
   // refetchOnFocus: true,
-  tagTypes: ['Subscription'],
+  tagTypes: ['Payment', 'Subscription'],
   endpoints(build) {
     return {
       getSubscriptionDetails: build.query<IUnSafeObject<any>, void>({
@@ -22,14 +22,15 @@ export const PaymentSlice = createApi({
             },
           };
         },
-        // keepUnusedDataFor: 5,
+        keepUnusedDataFor: 5,
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           const { data } = response?.result as IApiResponse;
           return (data ?? {}) as IUnSafeObject<any>;
         },
-        forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
-        },
+        // forceRefetch({ currentArg, previousArg }) {
+        //   return currentArg !== previousArg;
+        // },
+        providesTags: ['Subscription'],
       }),
     };
   },

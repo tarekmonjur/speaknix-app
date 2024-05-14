@@ -136,3 +136,8 @@ export const SubscriptionExceededAlert = (
     },
   });
 };
+
+export const formatLabel = (label: string) => {
+  label = label.charAt(0).toUpperCase() + label.slice(1);
+  return label.replaceAll('_', '-');
+};

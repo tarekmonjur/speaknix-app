@@ -34,7 +34,6 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
           variant="add"
           disabled={isLoading || isFetching}
           onPress={() => {
-            console.log(contextLoading, subscription, voices);
             if (subscription?.voices_remaining > 0) {
               navigation.navigate('GenerateVoice');
             } else {
@@ -52,7 +51,7 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
               age={voice?.labels?.age}
               accent={voice?.labels?.accent}
               gender={voice?.labels?.gender}
-              voiceId={voice?.voice_id}
+              voiceId={voice?.voice_id as string}
             />
           ))}
         </ScrollView>

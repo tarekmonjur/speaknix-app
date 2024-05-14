@@ -1,5 +1,13 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 import { MUTED_BTN_COLOR, SECONDARY_BG_COLOR } from '../../types';
 import { AddVoiceRoundedIcon } from '../icons';
 
@@ -11,8 +19,8 @@ interface RestProp {
   title: string;
   variant?: string;
   onPress?: () => void;
-  customStyles?: Object;
-  customTitleStyles?: Object;
+  customStyles?: StyleProp<ViewStyle>;
+  customTitleStyles?: StyleProp<TextStyle>;
   disabled?: boolean;
   loading?: boolean;
 }

@@ -37,15 +37,19 @@ export const axiosBaseQuery =
       // }
       const state = api.getState() as { authSlice: IAuthSliceState };
       const accessToken = state?.authSlice?.user?.access_token ?? '';
+      headers = {
+        ...headers,
+      };
+      if (!headers?.['xi-api-key']) {
+        url = baseUrl + url;
+        headers.Authorization = `bearer ${accessToken}`;
+      }
       const result = await apiClient.request({
-        url: baseUrl + url,
+        url: headers?.['xi-api-key'] ? url : baseUrl + url,
         method,
         data,
         params,
-        headers: {
-          ...headers,
-          Authorization: `bearer ${accessToken}`,
-        },
+        headers,
         ...extraConfig,
       });
 
