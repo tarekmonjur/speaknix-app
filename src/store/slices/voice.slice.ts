@@ -3,7 +3,7 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import RNFetchBlob from 'rn-fetch-blob';
 import { reloadAuth } from '..';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
-import { IApiResponse, IAuthSliceState, ITransformResponse } from '../../types';
+import { IApiResponse, IAuthSliceState, ITransformResponse, IUnSafeObject } from '../../types';
 import { SOUND_TEMP_LOCATION, getErrorResponse } from '../../utils';
 import { API_BASE_PREFIX } from '../api/api';
 import { axiosBaseQuery } from './../api';
@@ -13,11 +13,11 @@ export const VoiceSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: API_BASE_PREFIX,
   }),
+  tagTypes: ['CreateVoice', 'LibraryVoice'],
   endpoints(build) {
     return {
       createVoice: build.mutation({
         query: payload => {
-          console.log('payload', payload);
           const formData = new FormData();
           for (const key in payload) {
             formData.append(key, payload[key]);
@@ -45,7 +45,6 @@ export const VoiceSlice = createApi({
           };
         },
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
-          console.log('response data', response);
           AlertNotification({
             title: 'Generated Success!',
             textBody: 'Voice successfully added, Use voice to generate speech.',
@@ -55,7 +54,6 @@ export const VoiceSlice = createApi({
           return response?.result;
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
-          console.log('response error', response);
           AlertNotification({
             title: response.message,
             textBody: response.error,
@@ -90,7 +88,6 @@ export const VoiceSlice = createApi({
               config.headers,
               config.data,
             );
-            console.log('response', response, response.info());
             const status = response.info().status;
             if (status === 200 || status === 201) {
               const base64Ddata = response.base64();
@@ -136,8 +133,40 @@ export const VoiceSlice = createApi({
           }
         },
       }),
+
+      getVoiceLibrary: build.query<IUnSafeObject<any>, number>({
+        query: page => {
+          return {
+            url: `${EL_API_BASE_URL}/shared-voices`,
+            method: 'get',
+            params: { page },
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+              'xi-api-key': EL_XI_API_KEY,
+            },
+          };
+        },
+        keepUnusedDataFor: 60,
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          return response?.result as IApiResponse;
+        },
+        serializeQueryArgs: args => {
+          return args?.endpointName;
+        },
+        merge: (currentCache, newItems) => {
+          currentCache.has_more = newItems?.has_more;
+          currentCache.last_sort_id = newItems?.last_sort_id;
+          currentCache?.voices.push(...newItems?.voices);
+        },
+        forceRefetch({ currentArg, previousArg }) {
+          return currentArg !== previousArg;
+        },
+        providesTags: ['LibraryVoice'],
+      }),
     };
   },
 });
 
-export const { useGenerateVoiceMutation, useCreateVoiceMutation } = VoiceSlice;
+export const { useGenerateVoiceMutation, useCreateVoiceMutation, useGetVoiceLibraryQuery } =
+  VoiceSlice;

@@ -7,7 +7,9 @@ export const PaymentSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: '',
   }),
-  refetchOnFocus: true,
+  // refetchOnMountOrArgChange: true,
+  // refetchOnFocus: true,
+  tagTypes: ['Payment', 'Subscription'],
   endpoints(build) {
     return {
       getSubscriptionDetails: build.query<IUnSafeObject<any>, void>({
@@ -25,6 +27,10 @@ export const PaymentSlice = createApi({
           const { data } = response?.result as IApiResponse;
           return (data ?? {}) as IUnSafeObject<any>;
         },
+        // forceRefetch({ currentArg, previousArg }) {
+        //   return currentArg !== previousArg;
+        // },
+        providesTags: ['Subscription'],
       }),
     };
   },

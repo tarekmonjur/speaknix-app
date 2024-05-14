@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LINK_COLOR, PRIMARY_TAG_COLOR, SECONDARY_TAG_COLOR, THIRD_TAG_COLOR } from '../../types';
+import { formatLabel } from '../../utils';
 import { AudioPlayIcon, CopyIcon, DeleteIcon, ExpandIcon, VoiceCircleIcon } from '../icons';
 import { AlertNotification, AlertType, AlertVarient } from './AlertNotification';
 
@@ -43,10 +44,7 @@ const VoiceCard = ({
       type: AlertType.SUCCESS,
     });
   };
-  const formatLabel = (label: string) => {
-    label = label.charAt(0).toUpperCase() + label.slice(1);
-    return label.replaceAll('_', '-');
-  };
+
   switch (variant?.toUpperCase()) {
     case 'VOICE':
       return (
