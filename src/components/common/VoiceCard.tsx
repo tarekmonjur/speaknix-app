@@ -85,7 +85,7 @@ const VoiceCard = ({
                   styles.genVoiceTitleMainText,
                   { marginLeft: -10, fontSize: 16},
                 ]}>
-                {title}
+                {formatLabel(title)}
               </Text>
             </View>
 

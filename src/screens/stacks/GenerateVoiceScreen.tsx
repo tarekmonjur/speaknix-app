@@ -1,6 +1,6 @@
 import { StackScreenProps } from '@react-navigation/stack';
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { useSelector } from 'react-redux';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
@@ -16,6 +16,7 @@ import TextArea from '../../components/widgets/TextArea';
 import {
   labelsSelector,
   useCreateVoiceMutation,
+  useEditVoiceMutation,
   useGenerateVoiceMutation,
   useGetSubscriptionDetailsQuery,
   voiceParametersSelector,
@@ -25,9 +26,6 @@ import { useAppDispatch } from '../../store/hooks';
 import { IQueryResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../../types';
 import { SubscriptionExceededAlert, removeFileFromCacheFolder } from '../../utils';
 
-// GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
-const screenHeight = Dimensions.get('window').height;
-
 interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> {}
 
 const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
@@ -35,7 +33,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   route,
 }): React.JSX.Element => {
   const dispatch = useAppDispatch();
-  const params = route.params ?? null;
+  const params = route.params ?? ({} as IUnSafeObject<any>);
 
   const genderSheetRef = useRef<RBSheet>(null);
   const ageSheetRef = useRef<RBSheet>(null);
@@ -57,6 +55,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   const voiceDescription = useRef<any>('');
   const [voiceFile, setVoiceFile] = useState({});
   const [createVoice, createVoiceResult] = useCreateVoiceMutation();
+  const [editVoice, editVoiceResult] = useEditVoiceMutation();
 
   const getLabel = (category: string) => {
     const label = (labels ?? [])?.find(item => item.label === category);
@@ -172,7 +171,10 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         });
         return false;
       }
-      const result = (await createVoice(payload)) as IQueryResponse;
+      const result =
+        params?.action === 'edit'
+          ? ((await editVoice(payload)) as IQueryResponse)
+          : ((await createVoice(payload)) as IQueryResponse);
       if (result?.data && result?.data?.success) {
         if (generateVoiceResult?.data?.filePath) {
           await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
@@ -194,19 +196,45 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         type: 'audio/mpeg',
         uri: generateVoiceResult?.data?.filePath,
       });
-    } else if (params?.voice_id && params?.preview_url) {
+      createVoicePopupRef.current?.open();
+      return;
+    }
+
+    if (params?.voice_id && params?.preview_url && params?.action === 'add') {
       voiceTitle.value = params?.descriptive;
       voiceDescription.value = params?.description;
-      setAgeSelect({ id: params?.age, value: params?.age });
-      setGenderSelect({ id: params?.gender, value: params?.gender });
-      setAccentSelect({ id: params?.accent, value: params?.accent });
+      const age = params?.age as string;
+      const gender = params?.gender as string;
+      const accent = params?.accent as string;
+      setAgeSelect({ id: age, value: age });
+      setGenderSelect({ id: gender, value: gender });
+      setAccentSelect({ id: accent, value: accent });
       setVoiceFile({
         name: params?.preview_url?.split('/').pop(),
         type: 'audio/mpeg',
         uri: params?.preview_url,
       });
+      createVoicePopupRef.current?.open();
+      return;
     }
-    createVoicePopupRef.current?.open();
+
+    if (params?.voice_id && params?.action === 'edit') {
+      voiceTitle.value = params?.name;
+      voiceDescription.value = params?.description;
+      const { age, gender, accent } = (params?.labels ?? {}) as IUnSafeObject<string>;
+      setAgeSelect({ id: age, value: age });
+      setGenderSelect({ id: gender, value: gender });
+      setAccentSelect({ id: accent, value: accent });
+      if (params?.preview_url) {
+        setVoiceFile({
+          name: params?.preview_url?.split('/').pop(),
+          type: 'audio/mpeg',
+          uri: params?.preview_url,
+        });
+      }
+      createVoicePopupRef.current?.open();
+      return;
+    }
   };
 
   useEffect(() => {
@@ -218,17 +246,17 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   });
 
   useEffect(() => {
+    console.log(params);
     if (params?.voice_id) {
       handleAddVoiceButton();
     }
   }, [params]);
 
-  console.log('render generate voice');
-
   return (
     <GradientView>
       {isLoading && <Loading />}
       <AddVoicePopup
+        buttonLabel={params?.action === 'edit' ? 'Edit Voice' : 'Create Voice'}
         selectedGender={selectedGender}
         selectedAge={selectedAge}
         selectedAccent={selectedAccent}
@@ -304,7 +332,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           />
         )}
 
-        {!(generateVoiceResult?.isSuccess || params?.preview_url) && (
+        {!(generateVoiceResult?.isSuccess || params?.action) && (
           <View style={styles.mb}>
             <Button
               title="Generate"
@@ -317,12 +345,13 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
 
         <View style={styles.mb}>
           <Button
-            title="Create Voice"
-            variant={generateVoiceResult?.isSuccess || params?.preview_url ? '' : 'muted'}
-            loading={createVoiceResult?.isLoading}
+            title={params?.action === 'edit' ? 'Edit Voice' : 'Create Voice'}
+            variant={generateVoiceResult?.isSuccess || params?.action ? '' : 'muted'}
+            loading={createVoiceResult?.isLoading || editVoiceResult?.isLoading}
             disabled={
-              (!generateVoiceResult?.isSuccess && !params?.preview_url) ||
-              createVoiceResult?.isLoading
+              (!generateVoiceResult?.isSuccess && !params?.action) ||
+              createVoiceResult?.isLoading ||
+              editVoiceResult?.isLoading
             }
             onPress={handleAddVoiceButton}
           />

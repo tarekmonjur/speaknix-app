@@ -55,8 +55,8 @@ const HomeScreen = (): React.JSX.Element => {
     });
   }
 
-  const initPlayer = async (filePath: string = '') => {
-    return await InitSoundPlayer({ setPlayer, setPlaying, setPlayLoading, filePath });
+  const initPlayer = async (fileName: string = '') => {
+    return await InitSoundPlayer({ setPlayer, setPlaying, setPlayLoading, fileName });
   };
 
   const handleValidation = () => {

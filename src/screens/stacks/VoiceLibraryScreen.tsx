@@ -26,7 +26,7 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   };
 
   const handleAddVoice = (item: any) => {
-    navigation.navigate('GenerateVoice', item);
+    navigation.navigate('GenerateVoice', { ...item, action: 'add' });
   };
 
   // RENDERING THE VOICE LIBRARY CARDS ITEMS..

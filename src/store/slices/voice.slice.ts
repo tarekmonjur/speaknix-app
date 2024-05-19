@@ -65,6 +65,45 @@ export const VoiceSlice = createApi({
         },
       }),
 
+      editVoice: build.mutation({
+        query: payload => {
+          const formData = new FormData();
+          for (const key in payload) {
+            formData.append(key, payload[key]);
+          }
+          const paramData = { ...payload, files: null };
+          return {
+            url: `/voices/${payload?.voice_id}}/edit`,
+            method: 'post',
+            data: formData,
+            params: paramData,
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'multipart/form-data',
+            },
+          };
+        },
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          AlertNotification({
+            title: 'Updated Success!',
+            textBody: 'Voice successfully updated, Use voice to generate speech.',
+            variant: AlertVarient.TOAST,
+            type: AlertType.SUCCESS,
+          });
+          return response?.result;
+        },
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          console.log(response);
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
+          return response;
+        },
+      }),
+
       generateVoice: build.mutation({
         queryFn: async ({ body }, api) => {
           const state = api.getState() as { authSlice: IAuthSliceState };
@@ -165,9 +204,46 @@ export const VoiceSlice = createApi({
         },
         providesTags: ['LibraryVoice'],
       }),
+
+      deleteVoice: build.mutation({
+        query: voiceId => {
+          return {
+            url: '/voices',
+            method: 'post',
+            params: { voice_id: voiceId },
+            headers: {
+              accept: 'application/json',
+            },
+          };
+        },
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          AlertNotification({
+            title: 'Deleted Success!',
+            textBody: 'Voice successfully deleted.',
+            variant: AlertVarient.TOAST,
+            type: AlertType.SUCCESS,
+          });
+          return response?.result;
+        },
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          console.log(response);
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
+          return response;
+        },
+      }),
     };
   },
 });
 
-export const { useGenerateVoiceMutation, useCreateVoiceMutation, useGetVoiceLibraryQuery } =
-  VoiceSlice;
+export const {
+  useGenerateVoiceMutation,
+  useCreateVoiceMutation,
+  useGetVoiceLibraryQuery,
+  useDeleteVoiceMutation,
+  useEditVoiceMutation,
+} = VoiceSlice;

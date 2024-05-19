@@ -141,3 +141,20 @@ export const formatLabel = (label: string) => {
   label = label.charAt(0).toUpperCase() + label.slice(1);
   return label.replaceAll('_', '-');
 };
+
+export const ConfirmDeleteAlert = (
+  onPressDelete: () => void,
+  message = 'Are you sure want to delete?',
+) => {
+  AlertNotification({
+    title: 'Want to delete?',
+    textBody: message,
+    variant: AlertVarient.DIALOG,
+    type: AlertType.DANGER,
+    button: 'Yes, Delete!',
+    onPress: () => {
+      onPressDelete();
+      Dialog.hide();
+    },
+  });
+};

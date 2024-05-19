@@ -14,7 +14,7 @@ interface AudioPlayerProp {
 
 const AudioPlayer = ({
   title,
-  fileName,
+  fileName = '',
   filePath = '',
   autoPlay = true,
   download = true,

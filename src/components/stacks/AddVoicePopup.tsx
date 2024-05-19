@@ -7,6 +7,7 @@ const screenHeight = Dimensions.get('window').height;
 
 const AddVoicePopup: React.FC<Record<string, any>> = ({ ...rest }): React.ReactElement => {
   const {
+    buttonLabel,
     selectedGender,
     selectedAge,
     selectedAccent,
@@ -60,7 +61,7 @@ const AddVoicePopup: React.FC<Record<string, any>> = ({ ...rest }): React.ReactE
           />
 
           <View style={{ marginTop: 20 }}>
-            <Button title="Create Voice" onPress={handleAddVoice} />
+            <Button title={buttonLabel} onPress={handleAddVoice} />
           </View>
         </View>
       </View>
