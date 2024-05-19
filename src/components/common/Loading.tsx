@@ -18,13 +18,14 @@ const styles = StyleSheet.create({
 
 type Props = React.PropsWithoutRef<{
   size?: number | 'large' | 'small';
+  bgColor?: string;
 }>;
 
-export default function Loading({ size }: Props): React.JSX.Element {
+export default function Loading({ size, bgColor = 'black' }: Props): React.JSX.Element {
   // const isDarkMode = useColorScheme() === 'dark';
   // const color = isDarkMode ? Colors.lighter : Colors.darker;
   return (
-    <View style={styles.loading}>
+    <View style={[styles.loading, { backgroundColor: bgColor }]}>
       <ActivityIndicator size={size ?? 'large'} color={'white'} />
     </View>
   );

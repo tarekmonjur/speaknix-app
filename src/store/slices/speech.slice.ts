@@ -2,7 +2,13 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import RNFetchBlob from 'rn-fetch-blob';
 import { reloadAuth } from '..';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
-import { IApiResponse, IAuthSliceState, IContextSliceState, ITransformResponse } from '../../types';
+import {
+  IApiResponse,
+  IAuthSliceState,
+  IContextSliceState,
+  ITransformResponse,
+  IUnSafeObject,
+} from '../../types';
 import {
   DEFAULT_VOICE_SETTING,
   SOUND_TEMP_LOCATION,
@@ -18,6 +24,7 @@ export const SpeechSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: API_BASE_PREFIX,
   }),
+  tagTypes: ['SpeechHistory'],
   endpoints(build) {
     return {
       generateSpeechFromTextOld: build.mutation({
@@ -131,8 +138,38 @@ export const SpeechSlice = createApi({
           }
         },
       }),
+
+      getSpeechHistory: build.query<IUnSafeObject<any>, number>({
+        query: page => {
+          return {
+            url: '/history',
+            method: 'get',
+            params: { page },
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+          };
+        },
+        keepUnusedDataFor: 1,
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          return response?.result as IApiResponse;
+        },
+        serializeQueryArgs: args => {
+          return args?.endpointName;
+        },
+        merge: (currentCache, newItems) => {
+          currentCache.pagination = newItems?.pagination;
+          currentCache.data.count = newItems?.data?.count;
+          currentCache?.data?.history.push(...newItems?.data?.history);
+        },
+        forceRefetch({ currentArg, previousArg }) {
+          return currentArg !== previousArg;
+        },
+        providesTags: ['SpeechHistory'],
+      }),
     };
   },
 });
 
-export const { useGenerateSpeechFromTextMutation } = SpeechSlice;
+export const { useGenerateSpeechFromTextMutation, useGetSpeechHistoryQuery } = SpeechSlice;
