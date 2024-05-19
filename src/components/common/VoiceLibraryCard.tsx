@@ -1,14 +1,17 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { LINK_COLOR } from '../../types';
+import React, { useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Sound from 'react-native-sound';
+import { LINK_COLOR, PLAY_COLOR } from '../../types';
 import { formatLabel } from '../../utils';
 import {
   AddVoiceIcon,
+  AudioPlayIcon,
   AvatarIcon,
   VoiceCircleIcon,
   VoiceSmallWaveIcon,
   VolumeIcon,
 } from '../icons';
+import { ProgressBar } from '../widgets/SoundPlayer';
 
 interface VoiceLibraryCardProps {
   title: string;
@@ -17,6 +20,9 @@ interface VoiceLibraryCardProps {
   userName: string;
   voiceCount: number;
   region: string;
+  previewLink: string;
+  onPlayStart: (currentlyPlaying: any) => void;
+  onPressButton: () => void;
 }
 
 const VoiceLibraryCard = ({
@@ -26,13 +32,67 @@ const VoiceLibraryCard = ({
   userName,
   voiceCount,
   region,
+  previewLink,
+  onPlayStart,
+  onPressButton,
 }: VoiceLibraryCardProps): React.JSX.Element => {
+  const sound = useRef<Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Initialize Sound object when audioPreviewLink changes
+  const initializeSound = async (previewLink: string): Promise<Sound | null> => {
+    return new Promise((resolve, reject) => {
+      const newSound = new Sound(previewLink, '', error => {
+        if (error) {
+          console.error('Error loading sound:', error);
+          reject(null);
+        } else {
+          newSound.setVolume(1);
+          resolve(newSound);
+        }
+      });
+    });
+  };
+
+  const handlePause = () => {
+    sound.current?.pause();
+    setIsPlaying(false);
+  };
+
+  const handlePlayPause = async () => {
+    if (previewLink && !sound?.current) {
+      setIsLoading(true);
+      sound.current = await initializeSound(previewLink);
+      setIsLoading(false);
+    }
+
+    if (sound.current) {
+      if (isPlaying) {
+        handlePause();
+      } else {
+        onPlayStart(handlePause);
+        sound.current?.play(success => {
+          if (success) {
+            sound.current?.release();
+            setIsPlaying(false);
+            sound.current = null;
+            console.log('Sound played successfully!');
+          } else {
+            console.log('Playback failed due to audio decoding errors');
+          }
+        });
+      }
+      setIsPlaying(true);
+    }
+  };
+
   return (
     <View style={styles.halfScreenContainer}>
       <View style={styles.halfScreenContentWrapper}>
         <View style={{ marginBottom: 5 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <VoiceCircleIcon width={24} height={24} />
+            <VoiceCircleIcon width={24} height={24} color={isPlaying ? PLAY_COLOR : 'white'} />
             <Text style={styles.halfScreenTitle}>{formatLabel(title)}</Text>
           </View>
         </View>
@@ -58,12 +118,30 @@ const VoiceLibraryCard = ({
       </View>
 
       <View style={styles.buttonsContainer}>
-        <TouchableOpacity style={styles.playSampleButton}>
-          <VolumeIcon />
-          <Text style={styles.playSampleButtonText}>Play Sample</Text>
-        </TouchableOpacity>
+        {previewLink && (
+          <TouchableOpacity style={styles.playSampleButton} onPress={handlePlayPause}>
+            {isLoading ? (
+              <ActivityIndicator size={18} />
+            ) : isPlaying ? (
+              <>
+                <AudioPlayIcon color={PLAY_COLOR} width={18} height={18} />
+                <ProgressBar
+                  player={sound?.current}
+                  playing={isPlaying}
+                  options={{ bar: false, timer: true }}
+                  styles={{ timer: styles.audioTimerText }}
+                />
+              </>
+            ) : (
+              <>
+                <VolumeIcon />
+                <Text style={styles.playSampleButtonText}>Play Sample</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
 
-        <TouchableOpacity style={styles.addVoiceLabButton}>
+        <TouchableOpacity style={styles.addVoiceLabButton} onPress={onPressButton}>
           <AddVoiceIcon />
           <Text style={styles.addVoiceLabButtonText}>Add to voice lab</Text>
         </TouchableOpacity>
@@ -147,6 +225,10 @@ const styles = StyleSheet.create({
   addVoiceLabButtonText: {
     fontSize: 14,
     color: 'white',
+  },
+  audioTimerText: {
+    fontSize: 12,
+    textAlign: 'left',
   },
 });
 

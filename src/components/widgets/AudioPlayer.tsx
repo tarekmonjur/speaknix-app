@@ -5,34 +5,45 @@ import { SOUND_TEMP_LOCATION } from '../../utils';
 import InitSoundPlayer, { IPlayer, ProgressBar } from './SoundPlayer';
 
 interface AudioPlayerProp {
-  fileName?: string;
   title?: string;
-  timeStamp?: string;
+  fileName?: string;
+  filePath?: string;
+  autoPlay?: boolean;
+  download?: boolean;
 }
 
 const AudioPlayer = ({
-  fileName = 'voice-1715445427680.mpeg',
   title,
+  fileName,
+  filePath = '',
+  autoPlay = true,
+  download = true,
 }: AudioPlayerProp): React.JSX.Element => {
   const [player, setPlayer] = useState<IPlayer | null>();
   const [playing, setPlaying] = useState<boolean>(false);
   const [playLoading, setPlayLoading] = useState<boolean>(false);
 
-  const initPlayer = async (filePath: string = '') => {
-    const soundPlayer = await InitSoundPlayer({ setPlayer, setPlaying, setPlayLoading, filePath });
-    await soundPlayer.play();
+  const initPlayer = async () => {
+    const soundPlayer = await InitSoundPlayer({
+      setPlayer,
+      setPlaying,
+      setPlayLoading,
+      fileName,
+      filePath,
+    });
+    autoPlay && (await soundPlayer.play());
     return soundPlayer;
   };
 
   useEffect(() => {
     let soundPlayer: any;
-    if (fileName) {
-      initPlayer(fileName).then(sound => (soundPlayer = sound));
+    if (fileName || filePath) {
+      initPlayer().then(sound => (soundPlayer = sound));
     }
     return () => {
       soundPlayer?.player?.release();
     };
-  }, [fileName]);
+  }, [fileName, filePath]);
 
   return (
     <View style={styles.mainView}>
@@ -50,7 +61,7 @@ const AudioPlayer = ({
         )}
         {player && (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <TouchableOpacity>
                 {player?.renderPlayButton({
                   playing,
@@ -58,20 +69,21 @@ const AudioPlayer = ({
                   style: { size: 25, color: 'white' },
                 })}
               </TouchableOpacity>
-              <View style={{ marginTop: 10 }}>
+              <View style={{ marginTop: 10, width: '92%' }}>
                 <Text style={styles.textWhite}>{title ?? fileName}</Text>
                 <ProgressBar
-                  player={player}
+                  player={player?.player}
                   playing={playing}
                   options={{ bar: false, timer: true }}
                   styles={{ timer: styles.audioTimerText }}
                 />
               </View>
             </View>
-            {player?.renderDownloadButton({
-              downloadFilePath: `${SOUND_TEMP_LOCATION}/${fileName}`,
-              style: { color: PRIMARY_DOWNLOAD_ICON_COLOR, size: 20 },
-            })}
+            {download &&
+              player?.renderDownloadButton({
+                downloadFilePath: `${SOUND_TEMP_LOCATION}/${fileName}`,
+                style: { color: PRIMARY_DOWNLOAD_ICON_COLOR, size: 20 },
+              })}
           </>
         )}
       </View>

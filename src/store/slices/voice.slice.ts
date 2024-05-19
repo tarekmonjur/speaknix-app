@@ -54,6 +54,7 @@ export const VoiceSlice = createApi({
           return response?.result;
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          console.log(response);
           AlertNotification({
             title: response.message,
             textBody: response.error,

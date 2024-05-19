@@ -185,7 +185,7 @@ const HomeScreen = (): React.JSX.Element => {
       <View style={{ margin: 20, marginTop: 45 }}>
         {player && player?.player && (
           <ProgressBar
-            player={player}
+            player={player?.player}
             playing={playing}
             styles={{ bar: { marginBottom: 10 }, timer: { color: 'white', textAlign: 'right' } }}
           />

@@ -1,6 +1,6 @@
 import { StackScreenProps } from '@react-navigation/stack';
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { useSelector } from 'react-redux';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
@@ -8,8 +8,8 @@ import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
 import Loading from '../../components/common/Loading';
 import SelectorDropdown from '../../components/common/SelectorDropdown';
+import AddVoicePopup from '../../components/stacks/AddVoicePopup';
 import AudioPlayer from '../../components/widgets/AudioPlayer';
-import BottomSheet from '../../components/widgets/BottomSheet';
 import Button from '../../components/widgets/Button';
 import SliderRange from '../../components/widgets/SliderRange';
 import TextArea from '../../components/widgets/TextArea';
@@ -23,7 +23,7 @@ import {
 import { fetchVoices } from '../../store/actions';
 import { useAppDispatch } from '../../store/hooks';
 import { IQueryResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../../types';
-import { removeFileFromCacheFolder } from '../../utils';
+import { SubscriptionExceededAlert, removeFileFromCacheFolder } from '../../utils';
 
 // GETTING ACTUAL SCREEN HEIGHT FOR ALL KIND OF DEVICE SCREEN..
 const screenHeight = Dimensions.get('window').height;
@@ -32,8 +32,10 @@ interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, '
 
 const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   navigation,
+  route,
 }): React.JSX.Element => {
   const dispatch = useAppDispatch();
+  const params = route.params ?? null;
 
   const genderSheetRef = useRef<RBSheet>(null);
   const ageSheetRef = useRef<RBSheet>(null);
@@ -185,55 +187,60 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
     }
   };
 
+  const handleAddVoiceButton = () => {
+    if (generateVoiceResult?.data) {
+      setVoiceFile({
+        name: generateVoiceResult?.data?.fileName,
+        type: 'audio/mpeg',
+        uri: generateVoiceResult?.data?.filePath,
+      });
+    } else if (params?.voice_id && params?.preview_url) {
+      voiceTitle.value = params?.descriptive;
+      voiceDescription.value = params?.description;
+      setAgeSelect({ id: params?.age, value: params?.age });
+      setGenderSelect({ id: params?.gender, value: params?.gender });
+      setAccentSelect({ id: params?.accent, value: params?.accent });
+      setVoiceFile({
+        name: params?.preview_url?.split('/').pop(),
+        type: 'audio/mpeg',
+        uri: params?.preview_url,
+      });
+    }
+    createVoicePopupRef.current?.open();
+  };
+
   useEffect(() => {
     accentStrength.current = voiceParameters?.minimum_accent_strength as number;
+    if (subscription?.voices_remaining <= 0) {
+      SubscriptionExceededAlert(navigation);
+      navigation.goBack();
+    }
   });
+
+  useEffect(() => {
+    if (params?.voice_id) {
+      handleAddVoiceButton();
+    }
+  }, [params]);
+
+  console.log('render generate voice');
 
   return (
     <GradientView>
       {isLoading && <Loading />}
-      <BottomSheet
-        bottomSheetRef={createVoicePopupRef}
-        variant="popup"
-        height={screenHeight * 0.8 - 300}
+      <AddVoicePopup
+        selectedGender={selectedGender}
+        selectedAge={selectedAge}
+        selectedAccent={selectedAccent}
+        voiceTitle={voiceTitle}
+        voiceDescription={voiceDescription}
+        handleAddVoice={handleAddVoice}
+        createVoicePopupRef={createVoicePopupRef}
         onClose={() => {
           voiceTitle.value = '';
           voiceDescription.value = '';
-        }}>
-        <View style={styles.popupContainer}>
-          <View style={styles.popupHeader}>
-            <Text style={styles.popupHeaderText}>{selectedGender && selectedGender?.value}</Text>
-            <Text style={styles.popupHeaderText}>{selectedAge && selectedAge?.value}</Text>
-            <Text style={styles.popupHeaderText}>{selectedAccent && selectedAccent?.value}</Text>
-          </View>
-
-          <View style={styles.popupBody}>
-            <Text style={styles.popupBodyTitle}>Voice Title</Text>
-            <TextInput
-              ref={voiceTitle}
-              style={styles.popupTextField}
-              onChangeText={value => {
-                voiceTitle.value = value;
-              }}
-            />
-
-            <Text style={styles.popupBodyTitle}>Description</Text>
-            <TextInput
-              ref={voiceDescription}
-              multiline
-              placeholder={voiceDescription?.current?.value}
-              style={[styles.popupTextField, { height: 70 }]}
-              onChangeText={value => {
-                voiceDescription.value = value;
-              }}
-            />
-
-            <View style={{ marginTop: 20 }}>
-              <Button title="Create Voice" onPress={handleAddVoice} />
-            </View>
-          </View>
-        </View>
-      </BottomSheet>
+        }}
+      />
 
       <Header title="Generate Voice" variant="stack" navigation={navigation} />
 
@@ -288,7 +295,16 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           <AudioPlayer fileName={generateVoiceResult?.data?.fileName} />
         )}
 
-        {!generateVoiceResult?.isSuccess && (
+        {params?.preview_url && (
+          <AudioPlayer
+            filePath={params?.preview_url}
+            title={params?.description}
+            autoPlay={false}
+            download={false}
+          />
+        )}
+
+        {!(generateVoiceResult?.isSuccess || params?.preview_url) && (
           <View style={styles.mb}>
             <Button
               title="Generate"
@@ -302,17 +318,13 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         <View style={styles.mb}>
           <Button
             title="Create Voice"
-            variant={generateVoiceResult?.isSuccess ? '' : 'muted'}
+            variant={generateVoiceResult?.isSuccess || params?.preview_url ? '' : 'muted'}
             loading={createVoiceResult?.isLoading}
-            disabled={!generateVoiceResult?.isSuccess || createVoiceResult?.isLoading}
-            onPress={() => {
-              setVoiceFile({
-                name: generateVoiceResult?.data?.fileName,
-                type: 'audio/mpeg',
-                uri: generateVoiceResult?.data?.filePath,
-              });
-              createVoicePopupRef.current?.open();
-            }}
+            disabled={
+              (!generateVoiceResult?.isSuccess && !params?.preview_url) ||
+              createVoiceResult?.isLoading
+            }
+            onPress={handleAddVoiceButton}
           />
         </View>
       </ScrollView>

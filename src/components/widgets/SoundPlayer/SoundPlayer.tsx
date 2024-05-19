@@ -8,6 +8,7 @@ import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../icons';
 import { IDownloadButton, IInitPlayer, IPlayButton, IPlaySound, IPlayer } from './type';
 
 export const SoundPlayer = async ({
+  fileName,
   filePath,
   onPlaying,
   onLoading,
@@ -17,7 +18,10 @@ export const SoundPlayer = async ({
     // console.log('filePath', filePath, Sound.DOCUMENT);
 
     return new Promise((resolve, _reject) => {
-      const sound = new Sound(filePath, SOUND_TEMP_LOCATION, error => {
+      const location = fileName ? SOUND_TEMP_LOCATION : '';
+      const path = fileName ? fileName : filePath;
+      console.log('loadSound', location, path);
+      const sound = new Sound(path, location, error => {
         if (error) {
           AlertNotification({
             title: 'Warning!!',
@@ -37,7 +41,7 @@ export const SoundPlayer = async ({
   var player: Sound | null = null;
   var timeId: any;
 
-  if (filePath) {
+  if (fileName || filePath) {
     onLoading && onLoading(true);
     player = await loadSound();
     onLoading && onLoading(false);
@@ -211,6 +215,7 @@ export const SoundPlayer = async ({
     stop,
     pause,
     loop,
+    fileName,
     filePath,
     renderPlayButton,
     renderLoopButton,
@@ -222,9 +227,11 @@ const InitSoundPlayer = async ({
   setPlaying,
   setPlayLoading,
   setPlayer,
+  fileName = '',
   filePath = '',
 }: IInitPlayer) => {
   const playSound = await SoundPlayer({
+    fileName,
     filePath,
     onPlaying: setPlaying,
     onLoading: setPlayLoading,

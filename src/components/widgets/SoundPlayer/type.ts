@@ -2,6 +2,7 @@ import { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import Sound from 'react-native-sound';
 
 export interface IPlaySound {
+  fileName: string;
   filePath: string;
   onPlaying: (play: boolean) => void;
   onLoading?: (loading: boolean) => void;
@@ -30,6 +31,7 @@ export interface IPlayer {
   stop: () => void;
   pause: () => void;
   loop: () => void;
+  fileName: string;
   filePath: string;
   renderPlayButton?: (args: IPlayButton) => React.JSX.Element;
   renderLoopButton?: () => React.JSX.Element;
@@ -37,7 +39,8 @@ export interface IPlayer {
 }
 
 export interface IInitPlayer {
-  filePath: string;
+  fileName?: string;
+  filePath?: string;
   setPlaying: (playing: boolean) => void;
   setPlayLoading: (loading: boolean) => void;
   setPlayer: (player: IPlayer) => void;
@@ -49,7 +52,7 @@ export interface IProgressStyles {
 }
 
 export interface IProgressBar {
-  player: IPlayer;
+  player: Sound | null;
   playing: boolean;
   options?: {
     bar?: boolean;
