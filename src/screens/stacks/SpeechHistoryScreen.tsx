@@ -1,5 +1,5 @@
 import { StackScreenProps } from '@react-navigation/stack';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
@@ -14,7 +14,14 @@ interface SpeechHistoryScreenProp extends StackScreenProps<RootStackParamList, '
 const SpeechHistoryScreen = ({ navigation }: SpeechHistoryScreenProp): React.ReactElement => {
   const [page, setPage] = useState<number>(1);
   const { data, isLoading } = useGetSpeechHistoryQuery(page ?? 1);
-  console.log(data);
+  const pausePreviousPlaying = useRef<() => void>();
+
+  const handlePlayStart = (handlePause: any) => {
+    if (pausePreviousPlaying.current) {
+      pausePreviousPlaying.current();
+    }
+    pausePreviousPlaying.current = handlePause;
+  };
 
   return (
     <GradientView>
@@ -24,10 +31,10 @@ const SpeechHistoryScreen = ({ navigation }: SpeechHistoryScreenProp): React.Rea
       <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
         {(data?.data?.history ?? []).length ? (
           <>
-            {(data?.data?.history ?? []).map(item => (
-              <SpeechCard item={item} />
+            {(data?.data?.history ?? []).map((item, index) => (
+              <SpeechCard key={index + item?.voice_id} item={item} onPlayStart={handlePlayStart} />
             ))}
-            {!data?.pagination?.is_last && (
+            {data?.pagination && !data?.pagination?.is_last && (
               <LoadMore
                 isLoading={isLoading}
                 onPress={() => {

@@ -12,6 +12,7 @@ import {
   VolumeIcon,
 } from '../icons';
 import { ProgressBar } from '../widgets/SoundPlayer';
+import { initializeSound } from '../widgets/SoundPlayer/SoundPlayer';
 
 interface VoiceLibraryCardProps {
   title: string;
@@ -39,21 +40,6 @@ const VoiceLibraryCard = ({
   const sound = useRef<Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Initialize Sound object when audioPreviewLink changes
-  const initializeSound = async (previewLink: string): Promise<Sound | null> => {
-    return new Promise((resolve, reject) => {
-      const newSound = new Sound(previewLink, '', error => {
-        if (error) {
-          console.error('Error loading sound:', error);
-          reject(null);
-        } else {
-          newSound.setVolume(1);
-          resolve(newSound);
-        }
-      });
-    });
-  };
 
   const handlePause = () => {
     sound.current?.pause();

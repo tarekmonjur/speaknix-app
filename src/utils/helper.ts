@@ -158,3 +158,11 @@ export const ConfirmDeleteAlert = (
     },
   });
 };
+
+export const wordLength = (text: string, length = 90) => {
+  const textPart = text.split(' ');
+  const updateText = textPart.reduce((sum, current) => {
+    return sum.length + current.length < length ? sum + ' ' + current : sum;
+  }, '');
+  return text.length > updateText.length ? updateText + '...' : updateText;
+};

@@ -191,13 +191,19 @@ export const VoiceSlice = createApi({
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           return response?.result as IApiResponse;
         },
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          return { error: response };
+        },
         serializeQueryArgs: args => {
           return args?.endpointName;
         },
         merge: (currentCache, newItems) => {
-          currentCache.has_more = newItems?.has_more;
-          currentCache.last_sort_id = newItems?.last_sort_id;
-          currentCache?.voices.push(...newItems?.voices);
+          if (newItems?.voices) {
+            currentCache.has_more = newItems?.has_more;
+            currentCache.last_sort_id = newItems?.last_sort_id;
+            currentCache?.voices.push(...newItems?.voices);
+            return currentCache;
+          }
         },
         forceRefetch({ currentArg, previousArg }) {
           return currentArg !== previousArg;

@@ -204,7 +204,11 @@ export const SoundPlayer = async ({
       );
     } else {
       return (
-        <DownloadIcon color={MUTED_COLOR} width={style?.size ?? 22} height={style?.size ?? 22} />
+        <DownloadIcon
+          color={style?.color ?? MUTED_COLOR}
+          width={style?.size ?? 22}
+          height={style?.size ?? 22}
+        />
       );
     }
   };
@@ -238,6 +242,21 @@ const InitSoundPlayer = async ({
   });
   setPlayer(playSound);
   return playSound;
+};
+
+// Initialize Sound object when audioPreviewLink changes
+export const initializeSound = async (previewLink: string): Promise<Sound | null> => {
+  return new Promise((resolve, _reject) => {
+    const newSound = new Sound(previewLink, '', error => {
+      if (error) {
+        console.error('Error loading sound:', error);
+        resolve(null);
+      } else {
+        newSound.setVolume(1);
+        resolve(newSound);
+      }
+    });
+  });
 };
 
 export default InitSoundPlayer;

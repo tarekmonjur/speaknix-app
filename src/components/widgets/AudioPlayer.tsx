@@ -61,7 +61,7 @@ const AudioPlayer = ({
         )}
         {player && (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <TouchableOpacity>
                 {player?.renderPlayButton({
                   playing,
@@ -69,13 +69,13 @@ const AudioPlayer = ({
                   style: { size: 25, color: 'white' },
                 })}
               </TouchableOpacity>
-              <View style={{ marginTop: 10, width: '92%' }}>
+              <View style={{ marginTop: 10 }}>
                 <Text style={styles.textWhite}>{title ?? fileName}</Text>
                 <ProgressBar
                   player={player?.player}
                   playing={playing}
                   options={{ bar: false, timer: true }}
-                  styles={{ timer: styles.audioTimerText }}
+                  styles={{ timer: styles.audioTimerText, bar: { marginTop: 15 } }}
                 />
               </View>
             </View>
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.8,
   },
   controllerContainer: {
+    flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

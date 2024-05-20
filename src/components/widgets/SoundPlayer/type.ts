@@ -18,7 +18,7 @@ interface IButtonStyle {
 export interface IPlayButton extends IButtonStyle {
   playing: boolean;
   playLoading: boolean;
-  handleGenerate?: () => void;
+  onPress?: () => void;
 }
 
 export interface IDownloadButton extends IButtonStyle {

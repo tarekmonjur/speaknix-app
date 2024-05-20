@@ -198,7 +198,7 @@ const HomeScreen = (): React.JSX.Element => {
         </View>
 
         <View style={styles.iconWrapper}>
-          {player && player?.renderPlayButton({ playing, playLoading, handleGenerate })}
+          {player && player?.renderPlayButton({ playing, playLoading, onPress: handleGenerate })}
         </View>
 
         <View style={[styles.iconWrapper, styles.helperIcon]}>

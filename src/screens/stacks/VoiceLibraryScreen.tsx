@@ -15,7 +15,8 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   navigation,
 }): React.JSX.Element => {
   const [page, setPage] = useState<number>(1);
-  const { data, isLoading } = useGetVoiceLibraryQuery(page);
+  const { data, isLoading } = useGetVoiceLibraryQuery(page ?? 1);
+  console.log(isLoading, data);
   const pausePreviousPlaying = useRef<() => void>();
 
   const handlePlayStart = (handlePause: any) => {
@@ -49,9 +50,8 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
 
   return (
     <GradientView>
-      {isLoading && <Loading />}
       <Header title="Voice Library" variant="stack" navigation={navigation} />
-
+      {isLoading && <Loading bgColor="" />}
       <ScrollView style={{ marginTop: 10 }} showsVerticalScrollIndicator={false}>
         <View style={styles.mainContainer}>
           {(data?.voices ?? []).length ? (

@@ -144,7 +144,7 @@ export const SpeechSlice = createApi({
           return {
             url: '/history',
             method: 'get',
-            params: { page },
+            params: { page, is_api: false },
             headers: {
               accept: 'application/json',
               'Content-Type': 'application/json',
@@ -168,8 +168,73 @@ export const SpeechSlice = createApi({
         },
         providesTags: ['SpeechHistory'],
       }),
+
+      getSpeechFromHistory: build.mutation({
+        queryFn: async ({ historyId }, api) => {
+          const { authSlice, contextSlice } = api.getState() as {
+            authSlice: IAuthSliceState;
+            contextSlice: IContextSliceState;
+          };
+
+          const accessToken = authSlice?.user?.access_token ?? '';
+          const config = {
+            url: `${API_BASE_URL}${API_BASE_PREFIX}/history/${historyId}/audio`,
+            method: 'GET',
+            headers: {
+              Accept: 'audio/mpeg, audio/mp3, application/json',
+              'Content-Type': 'application/json',
+              Authorization: `bearer ${accessToken}`,
+            },
+          };
+
+          try {
+            const fileName = `speech-${historyId}-${new Date().getTime()}.mpeg`;
+            const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
+            const response = await RNFetchBlob.fetch(config.method, config.url, config.headers);
+            console.log('response', response, response.info());
+            const status = response.info().status;
+            if (status === 200) {
+              const base64Ddata = response.base64();
+              await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
+              return { data: { filePath, fileName } };
+            }
+
+            const result = JSON.parse(response.data);
+            const errors = getErrorResponse(status, result);
+            if (status === 401) {
+              api.dispatch(reloadAuth(true));
+            }
+            AlertNotification({
+              title: 'Something Wrong!',
+              textBody: errors?.message + ', Operation Failed.',
+              variant: AlertVarient.TOAST,
+              type: AlertType.DANGER,
+            });
+            return { error: errors };
+          } catch (error) {
+            console.error('failed get speech:', error);
+            let errors = error as unknown as IApiResponse;
+            const status = errors?.status ?? 500;
+            errors = getErrorResponse(status, errors);
+            if (status === 401) {
+              api.dispatch(reloadAuth(true));
+            }
+            AlertNotification({
+              title: 'Something Wrong!',
+              textBody: errors?.message + ', Operation Failed.',
+              variant: AlertVarient.TOAST,
+              type: AlertType.DANGER,
+            });
+            return { error: errors };
+          }
+        },
+      }),
     };
   },
 });
 
-export const { useGenerateSpeechFromTextMutation, useGetSpeechHistoryQuery } = SpeechSlice;
+export const {
+  useGenerateSpeechFromTextMutation,
+  useGetSpeechHistoryQuery,
+  useGetSpeechFromHistoryMutation,
+} = SpeechSlice;
