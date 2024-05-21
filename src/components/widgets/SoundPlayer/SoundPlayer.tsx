@@ -135,7 +135,7 @@ export const SoundPlayer = async ({
   };
 
   const renderPlayButton = (args: IPlayButton): React.JSX.Element => {
-    const { playing, playLoading, handleGenerate, style } = args;
+    const { playing, playLoading, onPress, style } = args;
     if (player && !playLoading) {
       return (
         <TouchableOpacity onPress={handlePlaying}>
@@ -158,7 +158,7 @@ export const SoundPlayer = async ({
 
     if (!player && !playLoading) {
       return (
-        <TouchableOpacity onPress={handleGenerate}>
+        <TouchableOpacity onPress={onPress}>
           <MusicPlayIcon width={style?.size ?? 50} height={style?.size ?? 50} />
         </TouchableOpacity>
       );

@@ -227,6 +227,7 @@ export const AuthSlice = createSlice({
     builder.addCase(authLogout.fulfilled, state => {
       state.isLoading = false;
       state.user = null;
+      state.userDetails = null;
     });
     builder.addCase(authLogout.rejected, (state, action) => {
       state.isLoading = false;

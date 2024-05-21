@@ -1,11 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Sound from 'react-native-sound';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useGetSpeechFromHistoryMutation } from '../../store';
 import { DOWNLOAD_COLOR, PUASE_COLOR } from '../../types';
-import { wordLength } from '../../utils';
+import { moveFileToDownloadFolder, removeFileFromCacheFolder, wordLength } from '../../utils';
+import { AlertNotification, AlertType, AlertVarient } from '../common';
 import { DeleteIcon, DownloadIcon, MusicPlayIcon, VoiceCircleIcon } from '../icons';
+import { ProgressBar } from './SoundPlayer';
 import { initializeSound } from './SoundPlayer/SoundPlayer';
 
 interface SoundCardProps {
@@ -17,11 +19,10 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
   const voiceDate = new Date(String(item?.voice?.created_at + 'Z')).toLocaleDateString();
   const sound = useRef<Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [playLoading, setPlayLoading] = useState(false);
+  const [downloadLoading, setDownloadLoading] = useState(false);
 
   const [getSpeech, getSpeechResult] = useGetSpeechFromHistoryMutation();
-
-  console.log('SpeechCard');
 
   const handlePause = () => {
     sound.current?.pause();
@@ -31,19 +32,22 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
   const handlePlayPause = async () => {
     let filePath = getSpeechResult?.data?.filePath;
     if (!filePath) {
+      setPlayLoading(true);
       const result = await getSpeech({ historyId: item?.history_item_id });
+      setPlayLoading(false);
       if (result?.data && result?.data?.filePath && result?.data?.fileName) {
         filePath = result?.data?.filePath;
       }
     }
 
     if (filePath && !sound?.current) {
-      setIsLoading(true);
+      setPlayLoading(true);
       sound.current = await initializeSound(filePath);
-      setIsLoading(false);
+      setPlayLoading(false);
     }
 
     if (sound.current) {
+      console.log('sss', isPlaying);
       if (isPlaying) {
         handlePause();
       } else {
@@ -58,10 +62,43 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
             console.log('Playback failed due to audio decoding errors');
           }
         });
+        setIsPlaying(true);
       }
-      setIsPlaying(true);
     }
   };
+
+  const handleDownload = async () => {
+    setDownloadLoading(true);
+    let filePath = getSpeechResult?.data?.filePath;
+    if (!filePath) {
+      const result = await getSpeech({ historyId: item?.history_item_id });
+      if (result?.data && result?.data?.filePath && result?.data?.fileName) {
+        filePath = result?.data?.filePath;
+      }
+    }
+
+    if (filePath) {
+      const download = await moveFileToDownloadFolder(filePath);
+      AlertNotification({
+        title: `Download ${download.success ? 'Success' : 'Failed'}!`,
+        textBody: download?.message,
+        variant: AlertVarient.TOAST,
+        type: download.success ? AlertType.SUCCESS : AlertType.WARNING,
+      });
+    }
+    setDownloadLoading(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (sound.current) {
+        sound.current.stop();
+      }
+      if (getSpeechResult?.data?.filePath) {
+        removeFileFromCacheFolder(getSpeechResult?.data?.filePath);
+      }
+    };
+  }, [getSpeechResult?.data?.filePath]);
 
   return (
     <View style={styles.speechView}>
@@ -73,12 +110,20 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
         <View style={styles.speechTimeView}>
           <Text style={styles.textGray}>{item?.voice?.name}</Text>
           <Text style={styles.textGray}>{voiceDate}</Text>
+          {isPlaying && (
+            <ProgressBar
+              options={{ bar: false, timer: true }}
+              player={sound.current}
+              playing={isPlaying}
+              styles={{ timer: { color: '#939393', fontSize: 12 } }}
+            />
+          )}
         </View>
       </View>
 
       <View style={styles.iconContainer}>
-        <TouchableOpacity onPress={handlePlayPause}>
-          {isLoading || getSpeechResult?.isLoading ? (
+        <TouchableOpacity onPress={handlePlayPause} disabled={playLoading}>
+          {playLoading ? (
             <ActivityIndicator size={24} />
           ) : isPlaying ? (
             <MIcon name={'pause-circle'} size={24} color={PUASE_COLOR} />
@@ -87,8 +132,12 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity>
-          <DownloadIcon width={18} height={18} color={DOWNLOAD_COLOR} />
+        <TouchableOpacity onPress={handleDownload} disabled={downloadLoading}>
+          {downloadLoading ? (
+            <ActivityIndicator size={20} />
+          ) : (
+            <DownloadIcon width={18} height={18} color={DOWNLOAD_COLOR} />
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity>

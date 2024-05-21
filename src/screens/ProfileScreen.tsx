@@ -164,7 +164,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 10,
-    justifyContent: 'left',
     marginTop: 30,
     marginLeft: 10,
     marginBottom: 60,

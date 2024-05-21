@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Sound from 'react-native-sound';
 import { LINK_COLOR, PLAY_COLOR } from '../../types';
@@ -72,6 +72,14 @@ const VoiceLibraryCard = ({
       setIsPlaying(true);
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (isPlaying && sound.current) {
+        sound.current.stop();
+      }
+    };
+  }, [isPlaying]);
 
   return (
     <View style={styles.halfScreenContainer}>

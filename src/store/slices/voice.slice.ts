@@ -187,12 +187,14 @@ export const VoiceSlice = createApi({
             },
           };
         },
-        keepUnusedDataFor: 60,
+        keepUnusedDataFor: 0,
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          console.log('res', response?.result);
           return response?.result as IApiResponse;
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
-          return { error: response };
+          console.log('error', response);
+          return response;
         },
         serializeQueryArgs: args => {
           return args?.endpointName;

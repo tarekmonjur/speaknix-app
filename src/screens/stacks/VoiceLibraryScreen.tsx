@@ -1,5 +1,5 @@
 import { StackScreenProps } from '@react-navigation/stack';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
@@ -15,8 +15,8 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   navigation,
 }): React.JSX.Element => {
   const [page, setPage] = useState<number>(1);
-  const { data, isLoading } = useGetVoiceLibraryQuery(page ?? 1);
-  console.log(isLoading, data);
+  const { data, isLoading, error, reset } = useGetVoiceLibraryQuery(page ?? 1);
+  console.log(isLoading, error, data);
   const pausePreviousPlaying = useRef<() => void>();
 
   const handlePlayStart = (handlePause: any) => {
@@ -29,6 +29,12 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   const handleAddVoice = (item: any) => {
     navigation.navigate('GenerateVoice', { ...item, action: 'add' });
   };
+
+  useEffect(() => {
+    if (error?.message === 'ECONNABORTED') {
+      reset();
+    }
+  }, [error?.message]);
 
   // RENDERING THE VOICE LIBRARY CARDS ITEMS..
   const renderVoiceLibraryCards = (voiceLibraryData: any[]) => {

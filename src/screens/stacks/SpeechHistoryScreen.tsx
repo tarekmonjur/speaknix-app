@@ -31,8 +31,12 @@ const SpeechHistoryScreen = ({ navigation }: SpeechHistoryScreenProp): React.Rea
       <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
         {(data?.data?.history ?? []).length ? (
           <>
-            {(data?.data?.history ?? []).map((item, index) => (
-              <SpeechCard key={index + item?.voice_id} item={item} onPlayStart={handlePlayStart} />
+            {(data?.data?.history ?? []).map((item: any, index: number) => (
+              <SpeechCard
+                key={index + item?.history_item_id}
+                item={item}
+                onPlayStart={handlePlayStart}
+              />
             ))}
             {data?.pagination && !data?.pagination?.is_last && (
               <LoadMore
