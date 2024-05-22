@@ -2,9 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Sound from 'react-native-sound';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useGetSpeechFromHistoryMutation } from '../../store';
+import { useDeleteSpeechMutation, useGetSpeechAudioMutation } from '../../store';
 import { DOWNLOAD_COLOR, PUASE_COLOR } from '../../types';
-import { moveFileToDownloadFolder, removeFileFromCacheFolder, wordLength } from '../../utils';
+import {
+  ConfirmDeleteAlert,
+  moveFileToDownloadFolder,
+  removeFileFromCacheFolder,
+  wordLength,
+} from '../../utils';
 import { AlertNotification, AlertType, AlertVarient } from '../common';
 import { DeleteIcon, DownloadIcon, MusicPlayIcon, VoiceCircleIcon } from '../icons';
 import { ProgressBar } from './SoundPlayer';
@@ -22,7 +27,8 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
   const [playLoading, setPlayLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
 
-  const [getSpeech, getSpeechResult] = useGetSpeechFromHistoryMutation();
+  const [getSpeech, getSpeechResult] = useGetSpeechAudioMutation();
+  const [deleteSpeech, deleteSpeechResult] = useDeleteSpeechMutation();
 
   const handlePause = () => {
     sound.current?.pause();
@@ -47,7 +53,6 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
     }
 
     if (sound.current) {
-      console.log('sss', isPlaying);
       if (isPlaying) {
         handlePause();
       } else {
@@ -89,6 +94,12 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
     setDownloadLoading(false);
   };
 
+  const handleDelte = () => {
+    ConfirmDeleteAlert(() => {
+      deleteSpeech(item?.history_item_id);
+    });
+  };
+
   useEffect(() => {
     return () => {
       if (sound.current) {
@@ -96,6 +107,7 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
       }
       if (getSpeechResult?.data?.filePath) {
         removeFileFromCacheFolder(getSpeechResult?.data?.filePath);
+        getSpeechResult.reset();
       }
     };
   }, [getSpeechResult?.data?.filePath]);
@@ -140,8 +152,12 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity>
-          <DeleteIcon width={18} height={18} color={DOWNLOAD_COLOR} />
+        <TouchableOpacity onPress={handleDelte} disabled={deleteSpeechResult?.isLoading}>
+          {deleteSpeechResult?.isLoading ? (
+            <ActivityIndicator size={20} />
+          ) : (
+            <DeleteIcon width={18} height={18} color={DOWNLOAD_COLOR} />
+          )}
         </TouchableOpacity>
       </View>
     </View>

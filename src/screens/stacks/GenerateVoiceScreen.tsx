@@ -23,10 +23,20 @@ import {
 } from '../../store';
 import { fetchVoices } from '../../store/actions';
 import { useAppDispatch } from '../../store/hooks';
-import { IQueryResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../../types';
+import {
+  IQueryResponse,
+  ISelectedOption,
+  IUnSafeObject,
+  MainTabParamList,
+  RootStackParamList,
+} from '../../types';
 import { SubscriptionExceededAlert, removeFileFromCacheFolder } from '../../utils';
 
-interface GenerateVoiceScreenProp extends StackScreenProps<RootStackParamList, 'GenerateVoice'> {}
+type VoiceStackList = Partial<
+  Pick<RootStackParamList, 'GenerateVoice'> & Pick<MainTabParamList, 'VoiceLab'>
+>;
+
+interface GenerateVoiceScreenProp extends StackScreenProps<VoiceStackList, 'GenerateVoice'> {}
 
 const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   navigation,
@@ -176,13 +186,14 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           ? ((await editVoice(payload)) as IQueryResponse)
           : ((await createVoice(payload)) as IQueryResponse);
       if (result?.data && result?.data?.success) {
-        if (generateVoiceResult?.data?.filePath) {
-          await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
-        }
-        dispatch(fetchVoices());
-        refetch();
+        // don't want to delete for next time edit
+        // if (generateVoiceResult?.data?.filePath) {
+        //   await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
+        // }
+        await dispatch(fetchVoices({}));
+        await refetch();
         createVoicePopupRef.current?.close();
-        navigation.goBack();
+        navigation.navigate('VoiceLab');
       }
     } catch (err) {
       console.error(err);
@@ -200,25 +211,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
       return;
     }
 
-    if (params?.voice_id && params?.preview_url && params?.action === 'add') {
-      voiceTitle.value = params?.descriptive;
-      voiceDescription.value = params?.description;
-      const age = params?.age as string;
-      const gender = params?.gender as string;
-      const accent = params?.accent as string;
-      setAgeSelect({ id: age, value: age });
-      setGenderSelect({ id: gender, value: gender });
-      setAccentSelect({ id: accent, value: accent });
-      setVoiceFile({
-        name: params?.preview_url?.split('/').pop(),
-        type: 'audio/mpeg',
-        uri: params?.preview_url,
-      });
-      createVoicePopupRef.current?.open();
-      return;
-    }
-
-    if (params?.voice_id && params?.action === 'edit') {
+    if (params?.voice_id && (params?.action === 'edit' || params?.action === 'add')) {
       voiceTitle.value = params?.name;
       voiceDescription.value = params?.description;
       const { age, gender, accent } = (params?.labels ?? {}) as IUnSafeObject<string>;
@@ -241,12 +234,14 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
     accentStrength.current = voiceParameters?.minimum_accent_strength as number;
     if (subscription?.voices_remaining <= 0) {
       SubscriptionExceededAlert(navigation);
-      navigation.goBack();
+      const routes = navigation.getState()?.routes || [];
+      const backStack = routes[routes.length - 2] || {};
+      backStack?.name ? navigation.navigate(backStack?.name) : navigation.goBack();
     }
   });
 
   useEffect(() => {
-    console.log(params);
+    // console.log(params);
     if (params?.voice_id) {
       handleAddVoiceButton();
     }
@@ -270,7 +265,11 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         }}
       />
 
-      <Header title="Generate Voice" variant="stack" navigation={navigation} />
+      <Header
+        title={params?.action === 'edit' ? 'Edit Voice' : 'Generate Voice'}
+        variant="stack"
+        navigation={navigation}
+      />
 
       <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
         <SelectorDropdown
@@ -279,6 +278,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           selectedOption={selectedGender}
           setSelectedOption={setGenderSelect}
           options={getLabel('Gender')}
+          disabled={params?.action === 'edit'}
         />
 
         <SelectorDropdown
@@ -292,6 +292,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
             title: 'name',
           }}
           position={0.7}
+          disabled={params?.action === 'edit'}
         />
 
         <SelectorDropdown
@@ -301,6 +302,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           setSelectedOption={setAccentSelect}
           options={getLabel('Accent')}
           position={0.63}
+          disabled={params?.action === 'edit'}
         />
 
         <SliderRange
@@ -308,22 +310,25 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           progressLength={voiceParameters?.minimum_accent_strength as number}
           maxLength={voiceParameters?.maximum_accent_strength as number}
           handleSliderValueChange={handleSliderValueChange}
+          disable={params?.action === 'edit'}
         />
 
-        <TextArea
-          textRef={voiceText}
-          onChange={(value, _isPaste) => {
-            voiceText.current.value = value;
-          }}
-          maxLength={300}
-          remainingLength={subscription?.remaining_characters ?? 0}
-        />
+        {!params?.action && (
+          <TextArea
+            textRef={voiceText}
+            onChange={(value, _isPaste) => {
+              voiceText.current.value = value;
+            }}
+            maxLength={300}
+            remainingLength={subscription?.remaining_characters ?? 0}
+          />
+        )}
 
         {generateVoiceResult?.isSuccess && (
           <AudioPlayer fileName={generateVoiceResult?.data?.fileName} />
         )}
 
-        {params?.preview_url && (
+        {params?.action && params?.preview_url && (
           <AudioPlayer
             filePath={params?.preview_url}
             title={params?.description}

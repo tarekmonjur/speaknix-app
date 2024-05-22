@@ -27,7 +27,17 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   };
 
   const handleAddVoice = (item: any) => {
-    navigation.navigate('GenerateVoice', { ...item, action: 'add' });
+    const voice: any = {
+      ...item,
+      name: item?.descriptive,
+      description: item?.description,
+      labels: {
+        age: item?.age,
+        gender: item?.gender,
+        accent: item?.accent,
+      },
+    };
+    navigation.navigate('GenerateVoice', { ...voice, action: 'add' });
   };
 
   useEffect(() => {

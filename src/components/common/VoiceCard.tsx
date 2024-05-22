@@ -1,12 +1,24 @@
+import { NavigationProp } from '@react-navigation/native';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { LINK_COLOR, PRIMARY_TAG_COLOR, SECONDARY_TAG_COLOR, THIRD_TAG_COLOR } from '../../types';
-import { formatLabel } from '../../utils';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import RNFetchBlob from 'rn-fetch-blob';
+import { useGetVoiceAudioMutation, useGetVoiceMutation } from '../../store';
+import {
+  IApiResponse,
+  IQueryResponse,
+  LINK_COLOR,
+  PRIMARY_TAG_COLOR,
+  SECONDARY_TAG_COLOR,
+  THIRD_TAG_COLOR,
+} from '../../types';
+import { SOUND_TEMP_LOCATION, formatLabel } from '../../utils';
 import { AudioPlayIcon, CopyIcon, DeleteIcon, ExpandIcon, VoiceCircleIcon } from '../icons';
 import { AlertNotification, AlertType, AlertVarient } from './AlertNotification';
 
 interface VoiceCardProp {
   title: string;
+  item: any;
+  navigation: NavigationProp<any>;
   variant?: string;
   voiceName?: string;
   voiceQuality?: string;
@@ -23,6 +35,8 @@ interface VoiceCardProp {
 
 const VoiceCard = ({
   title,
+  item,
+  navigation,
   variant,
   voiceName,
   voiceQuality,
@@ -32,10 +46,12 @@ const VoiceCard = ({
   accent,
   gender,
   voiceId,
-  onEditPress,
   onDeletePress,
   onUsePress,
 }: VoiceCardProp): React.ReactElement => {
+  const [getVoice, getVoiceResult] = useGetVoiceMutation();
+  const [getVoiceAudio, getVoiceAudioResult] = useGetVoiceAudioMutation();
+
   const copyToClipboard = (id: any) => {
     AlertNotification({
       title: `ID: ${id}`,
@@ -43,6 +59,31 @@ const VoiceCard = ({
       variant: AlertVarient.TOAST,
       type: AlertType.SUCCESS,
     });
+  };
+
+  const handleEditVoice = async () => {
+    const result = (await getVoice(item?.voice_id)) as IApiResponse<any>;
+    if (result?.data?.data) {
+      let preview_url = result.data?.data?.preview_url;
+      if (!preview_url) {
+        const sampleFileName = result.data?.data?.samples[0]?.file_name;
+        const filePath = `${SOUND_TEMP_LOCATION}/${sampleFileName}`;
+        const isFileExists = await RNFetchBlob.fs.exists(filePath);
+        if (isFileExists) {
+          preview_url = filePath;
+        } else {
+          const audio = (await getVoiceAudio({ voiceId: item?.voice_id })) as IQueryResponse<any>;
+          if (audio?.data?.filePath) {
+            preview_url = audio?.data?.filePath;
+          }
+        }
+      }
+      navigation.navigate('GenerateVoice', {
+        ...result.data?.data,
+        preview_url: preview_url,
+        action: 'edit',
+      });
+    }
   };
 
   switch (variant?.toUpperCase()) {
@@ -120,8 +161,13 @@ const VoiceCard = ({
 
             <TouchableOpacity
               style={[styles.labVoiceActionBtns, { width: 60, backgroundColor: '#01D796' }]}
-              onPress={onEditPress}>
-              <Text style={styles.textWhite}>Edit</Text>
+              disabled={getVoiceResult?.isLoading || getVoiceAudioResult?.isLoading}
+              onPress={handleEditVoice}>
+              {getVoiceResult?.isLoading || getVoiceAudioResult?.isLoading ? (
+                <ActivityIndicator size={24} />
+              ) : (
+                <Text style={styles.textWhite}>Edit</Text>
+              )}
             </TouchableOpacity>
 
             <TouchableOpacity

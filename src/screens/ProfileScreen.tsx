@@ -25,7 +25,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
   const userDetails = useSelector(userDetailsSelector) as IUnSafeObject<any>;
   const handleLogout = async () => {
     await dispatch(authLogout());
-    dispatch(resetContextState({}));
+    await dispatch(resetContextState({}));
   };
 
   return (

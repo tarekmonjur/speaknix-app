@@ -6,6 +6,7 @@ import {
   IApiResponse,
   IAuthSliceState,
   IContextSliceState,
+  IQueryParams,
   ITransformResponse,
   IUnSafeObject,
 } from '../../types';
@@ -139,12 +140,12 @@ export const SpeechSlice = createApi({
         },
       }),
 
-      getSpeechHistory: build.query<IUnSafeObject<any>, number>({
-        query: page => {
+      getSpeechHistory: build.query<IUnSafeObject<any>, IQueryParams>({
+        query: ({ page, perPage = 10 }: IQueryParams) => {
           return {
             url: '/history',
             method: 'get',
-            params: { page, is_api: false },
+            params: { page, per_page: perPage, is_api: false },
             headers: {
               accept: 'application/json',
               'Content-Type': 'application/json',
@@ -158,10 +159,26 @@ export const SpeechSlice = createApi({
         serializeQueryArgs: args => {
           return args?.endpointName;
         },
-        merge: (currentCache, newItems) => {
+        merge: (currentCache, newItems, { arg }) => {
+          console.log('arg', arg);
+          const { page } = arg;
+          if (page === 1) {
+            return newItems;
+          }
+          const updatedData = [
+            ...(currentCache?.data?.history ?? []).filter(
+              (existingItem: IUnSafeObject) =>
+                !(newItems?.data?.history ?? []).some(
+                  (newItem: IUnSafeObject) =>
+                    newItem.history_item_id === existingItem.history_item_id,
+                ),
+            ),
+            ...newItems.data,
+          ];
           currentCache.pagination = newItems?.pagination;
           currentCache.data.count = newItems?.data?.count;
-          currentCache?.data?.history.push(...newItems?.data?.history);
+          currentCache.data.history = updatedData;
+          return currentCache;
         },
         forceRefetch({ currentArg, previousArg }) {
           return currentArg !== previousArg;
@@ -169,9 +186,9 @@ export const SpeechSlice = createApi({
         providesTags: ['SpeechHistory'],
       }),
 
-      getSpeechFromHistory: build.mutation({
+      getSpeechAudio: build.mutation({
         queryFn: async ({ historyId }, api) => {
-          const { authSlice, contextSlice } = api.getState() as {
+          const { authSlice } = api.getState() as {
             authSlice: IAuthSliceState;
             contextSlice: IContextSliceState;
           };
@@ -191,7 +208,7 @@ export const SpeechSlice = createApi({
             const fileName = `speech-${historyId}-${new Date().getTime()}.mpeg`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(config.method, config.url, config.headers);
-            console.log('response', response, response.info());
+            // console.log('response', response, response.info());
             const status = response.info().status;
             if (status === 200) {
               const base64Ddata = response.base64();
@@ -204,29 +221,67 @@ export const SpeechSlice = createApi({
             if (status === 401) {
               api.dispatch(reloadAuth(true));
             }
+            const errorMessage =
+              status === 400 ? errors?.error : errors?.message + ', Operation Failed.';
             AlertNotification({
               title: 'Something Wrong!',
-              textBody: errors?.message + ', Operation Failed.',
+              textBody: errorMessage,
               variant: AlertVarient.TOAST,
               type: AlertType.DANGER,
             });
             return { error: errors };
           } catch (error) {
-            console.error('failed get speech:', error);
             let errors = error as unknown as IApiResponse;
             const status = errors?.status ?? 500;
             errors = getErrorResponse(status, errors);
             if (status === 401) {
               api.dispatch(reloadAuth(true));
             }
+            const errorMessage =
+              status === 400 ? errors?.error : errors?.message + ', Operation Failed.';
             AlertNotification({
               title: 'Something Wrong!',
-              textBody: errors?.message + ', Operation Failed.',
+              textBody: errorMessage,
               variant: AlertVarient.TOAST,
               type: AlertType.DANGER,
             });
             return { error: errors };
           }
+        },
+      }),
+
+      deleteSpeech: build.mutation({
+        query: (historyId: string) => {
+          return {
+            url: `/history/${historyId}`,
+            method: 'delete',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            extraConfig: {
+              responseType: 'json',
+            },
+          };
+        },
+        invalidatesTags: ['SpeechHistory'],
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          AlertNotification({
+            title: 'Deleted Success!',
+            textBody: 'Speech successfully deleted.',
+            variant: AlertVarient.TOAST,
+            type: AlertType.SUCCESS,
+          });
+          return response?.result;
+        },
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
+          return response;
         },
       }),
     };
@@ -236,5 +291,6 @@ export const SpeechSlice = createApi({
 export const {
   useGenerateSpeechFromTextMutation,
   useGetSpeechHistoryQuery,
-  useGetSpeechFromHistoryMutation,
+  useGetSpeechAudioMutation,
+  useDeleteSpeechMutation,
 } = SpeechSlice;

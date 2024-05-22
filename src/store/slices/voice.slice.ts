@@ -3,9 +3,9 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import RNFetchBlob from 'rn-fetch-blob';
 import { reloadAuth } from '..';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
-import { IApiResponse, IAuthSliceState, ITransformResponse, IUnSafeObject } from '../../types';
+import { IApiResponse, IAuthSliceState, IContextSliceState, ITransformResponse, IUnSafeObject } from '../../types';
 import { SOUND_TEMP_LOCATION, getErrorResponse } from '../../utils';
-import { API_BASE_PREFIX } from '../api/api';
+import { API_BASE_PREFIX, API_BASE_URL } from '../api/api';
 import { axiosBaseQuery } from './../api';
 
 export const VoiceSlice = createApi({
@@ -55,6 +55,31 @@ export const VoiceSlice = createApi({
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
           console.log(response);
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
+          return response;
+        },
+      }),
+
+      getVoice: build.mutation({
+        query: voiceId => {
+          return {
+            url: `/voices/${voiceId}`,
+            method: 'get',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+          };
+        },
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          return response?.result as IApiResponse;
+        },
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
           AlertNotification({
             title: response.message,
             textBody: response.error,
@@ -120,7 +145,7 @@ export const VoiceSlice = createApi({
           };
 
           try {
-            const fileName = `voice-${new Date().getTime()}.mpeg`;
+            const fileName = `generate-voice-${new Date().getTime()}.mpeg`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
@@ -216,8 +241,8 @@ export const VoiceSlice = createApi({
       deleteVoice: build.mutation({
         query: voiceId => {
           return {
-            url: '/voices',
-            method: 'post',
+            url: `/voices/${voiceId}`,
+            method: 'delete',
             params: { voice_id: voiceId },
             headers: {
               accept: 'application/json',
@@ -244,6 +269,70 @@ export const VoiceSlice = createApi({
           return response;
         },
       }),
+
+      getVoiceAudio: build.mutation({
+        queryFn: async ({ voiceId }, api) => {
+          const { authSlice } = api.getState() as {
+            authSlice: IAuthSliceState;
+            contextSlice: IContextSliceState;
+          };
+
+          const accessToken = authSlice?.user?.access_token ?? '';
+          const config = {
+            url: `${API_BASE_URL}${API_BASE_PREFIX}/voices/${voiceId}/samples/audio`,
+            method: 'GET',
+            headers: {
+              Accept: 'audio/mpeg, audio/mp3, application/json',
+              'Content-Type': 'application/json',
+              Authorization: `bearer ${accessToken}`,
+            },
+          };
+
+          try {
+            const fileName = `generate-voice-${new Date().getTime()}.mpeg`;
+            const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
+            const response = await RNFetchBlob.fetch(config.method, config.url, config.headers);
+            // console.log('response', response, response.info());
+            const status = response.info().status;
+            if (status === 200) {
+              const base64Ddata = response.base64();
+              await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
+              return { data: { filePath, fileName } };
+            }
+
+            const result = JSON.parse(response.data);
+            const errors = getErrorResponse(status, result);
+            if (status === 401) {
+              api.dispatch(reloadAuth(true));
+            }
+            const errorMessage =
+              status === 400 ? errors?.error : errors?.message + ', Operation Failed.';
+            AlertNotification({
+              title: 'Something Wrong!',
+              textBody: errorMessage,
+              variant: AlertVarient.TOAST,
+              type: AlertType.DANGER,
+            });
+            return { error: errors };
+          } catch (error) {
+            let errors = error as unknown as IApiResponse;
+            const status = errors?.status ?? 500;
+            errors = getErrorResponse(status, errors);
+            if (status === 401) {
+              api.dispatch(reloadAuth(true));
+            }
+            const errorMessage =
+              status === 400 ? errors?.error : errors?.message + ', Operation Failed.';
+            AlertNotification({
+              title: 'Something Wrong!',
+              textBody: errorMessage,
+              variant: AlertVarient.TOAST,
+              type: AlertType.DANGER,
+            });
+            return { error: errors };
+          }
+        },
+      }),
     };
   },
 });
@@ -254,4 +343,6 @@ export const {
   useGetVoiceLibraryQuery,
   useDeleteVoiceMutation,
   useEditVoiceMutation,
+  useGetVoiceMutation,
+  useGetVoiceAudioMutation,
 } = VoiceSlice;

@@ -13,7 +13,7 @@ interface SpeechHistoryScreenProp extends StackScreenProps<RootStackParamList, '
 
 const SpeechHistoryScreen = ({ navigation }: SpeechHistoryScreenProp): React.ReactElement => {
   const [page, setPage] = useState<number>(1);
-  const { data, isLoading } = useGetSpeechHistoryQuery(page ?? 1);
+  const { data, isLoading } = useGetSpeechHistoryQuery({ page: page ?? 1 });
   const pausePreviousPlaying = useRef<() => void>();
 
   const handlePlayStart = (handlePause: any) => {

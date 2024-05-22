@@ -65,4 +65,5 @@ export type ISliderRange = {
   minLength?: number;
   maxLength?: number;
   handleSliderValueChange?: (value: number) => void;
+  disable?: boolean;
 };

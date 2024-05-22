@@ -6,14 +6,14 @@ const getFilterVoices = (voices: Record<string, any>, isCommon = true) => {
   return voices.filter((voice: Record<string, any>) => voice.is_common === isCommon);
 };
 
-export const fetchVoices = createAsyncThunk('context/voices', async (_payload, thunkAPI) => {
+export const fetchVoices = createAsyncThunk('context/voices', async (payload: any, thunkAPI) => {
   try {
     const state = thunkAPI.getState() as { authSlice: IAuthSliceState };
     const accessToken = state?.authSlice?.user?.access_token ?? '';
     const response = await apiClient.request({
       method: 'get',
       url: `${API_BASE_PREFIX}/voices`,
-      params: { per_page: 1000, page: 1, is_user: true },
+      params: { per_page: payload?.perPage ?? 1000, page: 1, is_user: true },
       headers: {
         Authorization: `bearer ${accessToken}`,
       },
