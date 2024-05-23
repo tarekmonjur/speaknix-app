@@ -8,7 +8,7 @@ export type RootStackParamList = {
   Package: undefined;
   VoiceLabAdd: undefined;
   GenerateVoice: undefined;
-  GeneratedVoice: undefined;
+  PremadeVoice: undefined;
   SpeechHistory: undefined;
   Projects: undefined;
   AddProject: undefined;

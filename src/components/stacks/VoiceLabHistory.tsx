@@ -18,10 +18,6 @@ const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
   const voices = useSelector(voicesSelector);
   const [deleteVoice, deleteVoiceResult] = useDeleteVoiceMutation();
 
-  const handleUseVoice = (item: any) => {
-    navigation.navigate('SpeechSynthesis', { ...item, action: 'use' });
-  };
-
   const handleDeleteVoice = (item: any) => {
     ConfirmDeleteAlert(() => {
       deleteVoice(item?.voice_id);
@@ -42,12 +38,10 @@ const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
             title={voice?.name as string}
             item={voice}
             navigation={navigation}
-            variant="history"
             age={voice?.labels?.age}
             accent={voice?.labels?.accent}
             gender={voice?.labels?.gender}
             voiceId={voice?.voice_id as string}
-            onUsePress={() => handleUseVoice(voice)}
             onDeletePress={() => handleDeleteVoice(voice)}
           />
         ))}
