@@ -15,6 +15,7 @@ export const getErrorResponse = (status: number, respData: IApiResponse | IUnSaf
       data: respData?.data ?? null,
     } as IApiResponse;
   }
+
   if (status === 402) {
     return {
       status,
@@ -24,13 +25,20 @@ export const getErrorResponse = (status: number, respData: IApiResponse | IUnSaf
       data: respData?.data ?? null,
     };
   }
+
+  const errorMessage = 'Something Wrong. Please retry again!';
   if (respData?.data && respData?.status) {
-    return (respData?.data ?? respData) as IApiResponse;
+    const errors = (respData?.data ?? respData) as IApiResponse;
+    if (status === 401 || respData?.status === 401) {
+      errors.error = errorMessage;
+    }
+    return errors;
   }
+
   const { statusText, code } = respData as unknown as IUnSafeObject;
   return {
     status,
-    error: respData?.error ?? null,
+    error: status === 401 ? errorMessage : respData?.error ?? null,
     message: respData?.message || statusText || code || 'Error!!',
     success: false,
     data: respData?.data ?? null,

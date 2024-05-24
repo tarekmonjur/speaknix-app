@@ -14,7 +14,7 @@ import {
   SECONDARY_TAG_COLOR,
   THIRD_TAG_COLOR,
 } from '../../types';
-import { SOUND_TEMP_LOCATION, formatLabel } from '../../utils';
+import { SOUND_TEMP_LOCATION, formatLabel, removeFileFromCacheFolder } from '../../utils';
 import { MusicPlayIcon, VoiceCircleIcon, VolumeIcon } from '../icons';
 import { initializeSound } from '../widgets/SoundPlayer/SoundPlayer';
 
@@ -44,12 +44,54 @@ const VoiceCard = ({
   const [isPlaying, setIsPlaying] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
 
+  const getVoiceData = async () => {
+    let previewUrl = null;
+    const result = getVoiceResult?.data?.data
+      ? getVoiceResult
+      : ((await getVoice(item?.voice_id)) as IApiResponse<any>);
+
+    if (result?.data?.data) {
+      previewUrl = result.data?.data?.preview_url;
+      if (previewUrl) {
+        return { ...result?.data?.data, preview_url: previewUrl };
+      }
+
+      const sampleFileName = result.data?.data?.samples[0]?.file_name;
+      const filePath = `${SOUND_TEMP_LOCATION}/${sampleFileName}`;
+      const isFileExists = await RNFetchBlob.fs.exists(filePath);
+      if (isFileExists) {
+        return { ...result?.data?.data, preview_url: filePath };
+      }
+
+      if (getVoiceAudioResult?.data?.filePath) {
+        return { ...result?.data?.data, preview_url: getVoiceAudioResult?.data?.filePath };
+      }
+
+      const audio = (await getVoiceAudio({
+        voiceId: item?.voice_id,
+        sampleFileName,
+      })) as IQueryResponse<any>;
+
+      if (audio?.data?.filePath) {
+        previewUrl = audio?.data?.filePath;
+        return { ...result?.data?.data, preview_url: previewUrl };
+      }
+    }
+    return null;
+  };
+
   const handlePause = () => {
     sound.current?.pause();
     setIsPlaying('pause');
   };
 
-  const handlePlayPause = async (previewLink: string) => {
+  const handlePlayPause = async () => {
+    const voiceData = await getVoiceData();
+    let previewLink = null;
+    if (voiceData && voiceData?.preview_url) {
+      previewLink = voiceData?.preview_url;
+    }
+
     if (previewLink && !sound?.current) {
       setIsLoading(true);
       sound.current = await initializeSound(previewLink);
@@ -71,42 +113,13 @@ const VoiceCard = ({
             console.log('Playback failed due to audio decoding errors');
           }
         });
+        setIsPlaying('play');
       }
-      setIsPlaying('play');
     }
   };
 
-  useEffect(() => {
-    return () => {
-      if (isPlaying && sound.current) {
-        sound.current.stop();
-      }
-    };
-  }, [isPlaying]);
-
-  const handleUseVoice = (item: any) => {
+  const handleUseVoice = () => {
     navigation.navigate('SpeechSynthesis', { ...item, action: 'use' });
-  };
-
-  const handlePlayVoice = async () => {
-    const result = (await getVoice(item?.voice_id)) as IApiResponse<any>;
-    if (result?.data?.data) {
-      let preview_url = result.data?.data?.preview_url;
-      if (!preview_url) {
-        const sampleFileName = result.data?.data?.samples[0]?.file_name;
-        const filePath = `${SOUND_TEMP_LOCATION}/${sampleFileName}`;
-        const isFileExists = await RNFetchBlob.fs.exists(filePath);
-        if (isFileExists) {
-          preview_url = filePath;
-        } else {
-          const audio = (await getVoiceAudio({ voiceId: item?.voice_id })) as IQueryResponse<any>;
-          if (audio?.data?.filePath) {
-            preview_url = audio?.data?.filePath;
-          }
-        }
-      }
-      await handlePlayPause(preview_url);
-    }
   };
 
   const randerPlay = () => {
@@ -140,10 +153,25 @@ const VoiceCard = ({
     );
   };
 
+  useEffect(() => {
+    return () => {
+      if (sound.current) {
+        console.log('premade sound release');
+        sound.current?.stop();
+        sound.current?.release();
+        sound.current = null;
+      }
+      if (getVoiceAudioResult?.data?.filePath) {
+        removeFileFromCacheFolder(getVoiceAudioResult?.data?.filePath);
+        getVoiceAudioResult.reset();
+      }
+    };
+  }, []);
+
   return (
     <View style={[styles.genVoiceView, styles.labVoiceView]}>
       <View style={[styles.genVoiceMainIcon, styles.voiceHistory]}>
-        <View style={{flex: 1, flexDirection: 'row', gap: 15}}>
+        <View style={{ flex: 1, flexDirection: 'row', gap: 15 }}>
           <VoiceCircleIcon />
           <Text
             style={[
@@ -168,14 +196,16 @@ const VoiceCard = ({
       </View>
 
       <View style={[styles.labVoiceActionWrapper, { marginTop: 10 }]}>
-        <TouchableOpacity style={styles.labVoiceActionBtns} onPress={handleUseVoice}>
-          <Text>Use</Text>
+        <TouchableOpacity
+          style={[styles.labVoiceActionBtns, { backgroundColor: '#01D796' }]}
+          onPress={handleUseVoice}>
+          <Text style={styles.textWhite}>Use</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.labVoiceActionBtns, {flexDirection: 'row', gap: 10}]}
+          style={[styles.labVoiceActionBtns, { flexDirection: 'row', gap: 10 }]}
           disabled={getVoiceResult?.isLoading || getVoiceAudioResult?.isLoading}
-          onPress={handlePlayVoice}>
+          onPress={handlePlayPause}>
           {randerPlay()}
         </TouchableOpacity>
       </View>

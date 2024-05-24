@@ -104,15 +104,18 @@ const SpeechCard = ({ item, onPlayStart, onDeleted }: SoundCardProps): React.Rea
 
   useEffect(() => {
     return () => {
+      console.log('speech mount');
       if (sound.current) {
         sound.current.stop();
+        sound.current.release();
+        sound.current = null;
       }
       if (getSpeechResult?.data?.filePath) {
         removeFileFromCacheFolder(getSpeechResult?.data?.filePath);
         getSpeechResult.reset();
       }
     };
-  }, [getSpeechResult?.data?.filePath]);
+  }, []);
 
   return (
     <View style={styles.speechView}>

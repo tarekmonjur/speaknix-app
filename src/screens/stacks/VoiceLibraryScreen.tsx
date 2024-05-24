@@ -50,7 +50,7 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   const renderVoiceLibraryCards = (voiceLibraryData: any[]) => {
     return voiceLibraryData.map((item, index) => (
       <VoiceLibraryCard
-        key={index + item?.voice_id}
+        key={'library' + index + item?.voice_id}
         title={item.category}
         age={item.age}
         gender={item.gender}

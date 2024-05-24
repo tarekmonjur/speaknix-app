@@ -33,7 +33,7 @@ const SpeechHistoryScreen = ({ navigation }: SpeechHistoryScreenProp): React.Rea
           <>
             {(data?.data?.history ?? []).map((item: any, index: number) => (
               <SpeechCard
-                key={index + item?.history_item_id}
+                key={'speech' + index + item?.history_item_id}
                 item={item}
                 onPlayStart={handlePlayStart}
                 onDeleted={() => refetch()}

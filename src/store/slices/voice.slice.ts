@@ -263,7 +263,7 @@ export const VoiceSlice = createApi({
       }),
 
       getVoiceAudio: build.mutation({
-        queryFn: async ({ voiceId }, api) => {
+        queryFn: async ({ voiceId, sampleFileName }, api) => {
           const { authSlice } = api.getState() as {
             authSlice: IAuthSliceState;
             contextSlice: IContextSliceState;
@@ -281,7 +281,7 @@ export const VoiceSlice = createApi({
           };
 
           try {
-            const fileName = `generate-voice-${new Date().getTime()}.mpeg`;
+            const fileName = sampleFileName ?? `voice-${voiceId}-${new Date().getTime()}.mpeg`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(config.method, config.url, config.headers);
             // console.log('response', response, response.info());

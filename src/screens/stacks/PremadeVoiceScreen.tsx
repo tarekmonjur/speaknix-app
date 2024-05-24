@@ -37,15 +37,15 @@ const PremadeVoice: React.FC<PremadeVoiceScreenProp> = ({ navigation }): React.J
       {contextLoading?.voice && <Loading bgColor="" />}
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        {(voices ?? [])?.map((voice: any) => (
+        {(voices ?? [])?.map((voice: any, index) => (
           <PremadeVoiceCard
             title={voice?.name as string}
+            key={'premade' + index + voice?.voice_id}
             item={voice}
             navigation={navigation}
             age={voice?.labels?.age}
             accent={voice?.labels?.accent}
             gender={voice?.labels?.gender}
-            voiceId={voice?.voice_id as string}
             onPlayStart={handlePlayStart}
           />
         ))}

@@ -1,6 +1,8 @@
 import { NavigationProp } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Sound from 'react-native-sound';
+import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useDeleteVoiceMutation, useGetVoiceAudioMutation, useGetVoiceMutation } from '../../store';
 import {
@@ -8,11 +10,13 @@ import {
   IQueryResponse,
   LINK_COLOR,
   PRIMARY_TAG_COLOR,
+  PUASE_COLOR,
   SECONDARY_TAG_COLOR,
   THIRD_TAG_COLOR,
 } from '../../types';
-import { ConfirmDeleteAlert, SOUND_TEMP_LOCATION, formatLabel } from '../../utils';
-import { CopyIcon, ExpandIcon, VoiceCircleIcon } from '../icons';
+import { ConfirmDeleteAlert, SOUND_TEMP_LOCATION, formatLabel, removeFileFromCacheFolder } from '../../utils';
+import { AudioPlayIcon, CopyIcon, ExpandIcon, VoiceCircleIcon } from '../icons';
+import { initializeSound } from '../widgets/SoundPlayer/SoundPlayer';
 import { AlertNotification, AlertType, AlertVarient } from './AlertNotification';
 
 interface VoiceCardProp {
@@ -22,8 +26,8 @@ interface VoiceCardProp {
   age?: string;
   accent?: string;
   gender?: string;
-  voiceId?: string | number;
   onDeleted?: () => void;
+  onPlayStart: (currentlyPlaying: any) => void;
 }
 
 const VoiceCard = ({
@@ -33,49 +37,107 @@ const VoiceCard = ({
   age,
   accent,
   gender,
-  voiceId,
   onDeleted,
+  onPlayStart,
 }: VoiceCardProp): React.ReactElement => {
+  const sound = useRef<Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playLoading, setPlayLoading] = useState(false);
+
   const [getVoice, getVoiceResult] = useGetVoiceMutation();
   const [getVoiceAudio, getVoiceAudioResult] = useGetVoiceAudioMutation();
   const [deleteVoice, deleteVoiceResult] = useDeleteVoiceMutation();
 
-  const copyToClipboard = (id: any) => {
+  const getVoiceData = async () => {
+    let previewUrl = null;
+    const result = getVoiceResult?.data?.data
+      ? getVoiceResult
+      : ((await getVoice(item?.voice_id)) as IApiResponse<any>);
+
+    if (result?.data?.data) {
+      previewUrl = result.data?.data?.preview_url;
+      if (previewUrl) {
+        return { ...result?.data?.data, preview_url: previewUrl };
+      }
+
+      const sampleFileName = result.data?.data?.samples[0]?.file_name;
+      const filePath = `${SOUND_TEMP_LOCATION}/${sampleFileName}`;
+      const isFileExists = await RNFetchBlob.fs.exists(filePath);
+      if (isFileExists) {
+        return { ...result?.data?.data, preview_url: filePath };
+      }
+
+      if (getVoiceAudioResult?.data?.filePath) {
+        return { ...result?.data?.data, preview_url: getVoiceAudioResult?.data?.filePath };
+      }
+
+      const audio = (await getVoiceAudio({
+        voiceId: item?.voice_id,
+        sampleFileName,
+      })) as IQueryResponse<any>;
+
+      if (audio?.data?.filePath) {
+        previewUrl = audio?.data?.filePath;
+        return { ...result?.data?.data, preview_url: previewUrl };
+      }
+    }
+    return null;
+  };
+
+  const handlePause = () => {
+    sound.current?.pause();
+    setIsPlaying(false);
+  };
+
+  const handlePlayPause = async () => {
+    setPlayLoading(true);
+    const voiceData = await getVoiceData();
+    if (voiceData && voiceData?.preview_url && !sound?.current) {
+      console.log('preview_url', voiceData?.preview_url);
+      sound.current = await initializeSound(voiceData?.preview_url);
+    }
+
+    if (sound.current) {
+      if (isPlaying) {
+        handlePause();
+      } else {
+        onPlayStart(handlePause);
+        sound.current?.play(success => {
+          if (success) {
+            sound.current?.release();
+            setIsPlaying(false);
+            sound.current = null;
+            console.log('Sound played successfully!');
+          } else {
+            console.log('Playback failed due to audio decoding errors');
+          }
+        });
+        setIsPlaying(true);
+      }
+    }
+    setPlayLoading(false);
+  };
+
+  const copyToClipboard = () => {
     AlertNotification({
-      title: `ID: ${id}`,
+      title: `ID: ${item?.voice_id}`,
       textBody: 'Voice ID Copied',
       variant: AlertVarient.TOAST,
       type: AlertType.SUCCESS,
     });
   };
 
-  const handleUseVoice = (item: any) => {
+  const handleUseVoice = () => {
     navigation.navigate('SpeechSynthesis', { ...item, action: 'use' });
   };
 
   const handleEditVoice = async () => {
-    const result = (await getVoice(item?.voice_id)) as IApiResponse<any>;
-    if (result?.data?.data) {
-      let preview_url = result.data?.data?.preview_url;
-      if (!preview_url) {
-        const sampleFileName = result.data?.data?.samples[0]?.file_name;
-        const filePath = `${SOUND_TEMP_LOCATION}/${sampleFileName}`;
-        const isFileExists = await RNFetchBlob.fs.exists(filePath);
-        if (isFileExists) {
-          preview_url = filePath;
-        } else {
-          const audio = (await getVoiceAudio({ voiceId: item?.voice_id })) as IQueryResponse<any>;
-          if (audio?.data?.filePath) {
-            preview_url = audio?.data?.filePath;
-          }
-        }
-      }
+    const voiceData = getVoiceData();
+    voiceData &&
       navigation.navigate('GenerateVoice', {
-        ...result.data?.data,
-        preview_url: preview_url,
+        ...voiceData,
         action: 'edit',
       });
-    }
   };
 
   const handleDeleteVoice = async () => {
@@ -85,25 +147,48 @@ const VoiceCard = ({
     });
   };
 
+  useEffect(() => {
+    return () => {
+      if (sound.current) {
+        console.log('voice sound release');
+        sound.current?.stop();
+        sound.current?.release();
+        sound.current = null;
+      }
+      if (getVoiceAudioResult?.data?.filePath) {
+        removeFileFromCacheFolder(getVoiceAudioResult?.data?.filePath);
+        getVoiceAudioResult.reset();
+      }
+    };
+  }, []);
+
   return (
     <View style={[styles.genVoiceView, styles.labVoiceView]}>
       <View style={[styles.genVoiceMainIcon, styles.voiceHistory]}>
-        <View style={{flex: 1, flexDirection: 'row', gap: 15}}>
+        <View style={{ flex: 1, flexDirection: 'row', gap: 15 }}>
           <VoiceCircleIcon />
           <Text
             style={[
               styles.textWhite,
               styles.genVoiceTitleMainText,
-              { marginLeft: -10, fontSize: 16},
+              { marginLeft: -10, fontSize: 16 },
             ]}>
             {formatLabel(title)}
           </Text>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-          {/* <Text style={[styles.textWhite, {fontSize: 16}]}>ID</Text> */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <TouchableOpacity onPress={handlePlayPause} disabled={playLoading}>
+            {playLoading ? (
+              <ActivityIndicator size={22} />
+            ) : isPlaying ? (
+              <MIcon name={'pause-circle'} size={24} color={PUASE_COLOR} />
+            ) : (
+              <AudioPlayIcon width={22} height={22} color={'white'} />
+            )}
+          </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => copyToClipboard(voiceId)}>
+          <TouchableOpacity onPress={() => copyToClipboard()}>
             <CopyIcon />
           </TouchableOpacity>
           <TouchableOpacity>
@@ -133,7 +218,7 @@ const VoiceCard = ({
           style={[styles.labVoiceActionBtns, { width: 60, backgroundColor: '#01D796' }]}
           disabled={getVoiceResult?.isLoading || getVoiceAudioResult?.isLoading}
           onPress={handleEditVoice}>
-          {getVoiceResult?.isLoading || getVoiceAudioResult?.isLoading ? (
+          {!playLoading && (getVoiceResult?.isLoading || getVoiceAudioResult?.isLoading) ? (
             <ActivityIndicator size={24} />
           ) : (
             <Text style={styles.textWhite}>Edit</Text>
