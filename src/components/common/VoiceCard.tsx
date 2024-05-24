@@ -14,7 +14,12 @@ import {
   SECONDARY_TAG_COLOR,
   THIRD_TAG_COLOR,
 } from '../../types';
-import { ConfirmDeleteAlert, SOUND_TEMP_LOCATION, formatLabel, removeFileFromCacheFolder } from '../../utils';
+import {
+  ConfirmDeleteAlert,
+  SOUND_TEMP_LOCATION,
+  formatLabel,
+  removeFileFromCacheFolder,
+} from '../../utils';
 import { AudioPlayIcon, CopyIcon, ExpandIcon, VoiceCircleIcon } from '../icons';
 import { initializeSound } from '../widgets/SoundPlayer/SoundPlayer';
 import { AlertNotification, AlertType, AlertVarient } from './AlertNotification';

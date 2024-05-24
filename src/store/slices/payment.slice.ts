@@ -1,4 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
+import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
 import { IApiResponse, ITransformResponse, IUnSafeObject } from '../../types';
 import { axiosBaseQuery } from '../api';
 
@@ -7,9 +8,7 @@ export const PaymentSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: '',
   }),
-  // refetchOnMountOrArgChange: true,
-  // refetchOnFocus: true,
-  tagTypes: ['Payment', 'Subscription'],
+  tagTypes: ['Payment', 'Subscription', 'Products'],
   endpoints(build) {
     return {
       getSubscriptionDetails: build.query<IUnSafeObject<any>, void>({
@@ -22,18 +21,42 @@ export const PaymentSlice = createApi({
             },
           };
         },
-        keepUnusedDataFor: 5,
+        keepUnusedDataFor: 10,
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           const { data } = response?.result as IApiResponse;
           return (data ?? {}) as IUnSafeObject<any>;
         },
-        // forceRefetch({ currentArg, previousArg }) {
-        //   return currentArg !== previousArg;
-        // },
         providesTags: ['Subscription'],
+      }),
+
+      getProducts: build.query<IUnSafeObject<any>, void>({
+        query: () => {
+          return {
+            url: '/products',
+            method: 'get',
+            extraConfig: {
+              responseType: 'json',
+            },
+          };
+        },
+        keepUnusedDataFor: 60,
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          const { data } = response?.result as IApiResponse;
+          return (data ?? []) as IUnSafeObject<any>[];
+        },
+        providesTags: ['Products'],
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
+          return response;
+        },
       }),
     };
   },
 });
 
-export const { useGetSubscriptionDetailsQuery } = PaymentSlice;
+export const { useGetSubscriptionDetailsQuery, useGetProductsQuery } = PaymentSlice;
