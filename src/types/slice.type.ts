@@ -26,4 +26,5 @@ export interface IQueryResponse<T = IApiResponse> {
 export interface IQueryParams {
   page: number;
   perPage?: number;
+  [key: string]: any;
 }

@@ -4,10 +4,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSelector } from 'react-redux';
 import Loading from '../../components/common/Loading';
 import VoiceCard from '../../components/common/VoiceCard';
-import { contextLoadingSelector, useDeleteVoiceMutation, voicesSelector } from '../../store';
+import { contextLoadingSelector, voicesSelector } from '../../store';
 import { fetchVoices } from '../../store/actions';
 import { useAppDispatch } from '../../store/hooks';
-import { ConfirmDeleteAlert } from '../../utils';
 
 const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
   title,
@@ -16,25 +15,18 @@ const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
   const dispatch = useAppDispatch();
   const contextLoading = useSelector(contextLoadingSelector);
   const voices = useSelector(voicesSelector);
-  const [deleteVoice, deleteVoiceResult] = useDeleteVoiceMutation();
-
-  const handleDeleteVoice = (item: any) => {
-    ConfirmDeleteAlert(() => {
-      deleteVoice(item?.voice_id);
-      dispatch(fetchVoices({}));
-    });
-  };
 
   return (
     <View style={styles.mainView}>
-      {(contextLoading?.voice || deleteVoiceResult?.isLoading) && <Loading bgColor="" />}
+      {contextLoading?.voice && <Loading bgColor="" />}
 
       {(voices ?? []).length > 0 && title && (
         <Text style={styles.projectTitleText}>Voice List</Text>
       )}
       <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-        {(voices ?? [])?.map((voice: any) => (
+        {(voices ?? [])?.map((voice: any, index: any) => (
           <VoiceCard
+            key={index + voice?.voice_id}
             title={voice?.name as string}
             item={voice}
             navigation={navigation}
@@ -42,7 +34,7 @@ const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
             accent={voice?.labels?.accent}
             gender={voice?.labels?.gender}
             voiceId={voice?.voice_id as string}
-            onDeletePress={() => handleDeleteVoice(voice)}
+            onDeleted={() => dispatch(fetchVoices({}))}
           />
         ))}
       </ScrollView>

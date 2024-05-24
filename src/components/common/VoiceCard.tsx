@@ -2,7 +2,7 @@ import { NavigationProp } from '@react-navigation/native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
-import { useGetVoiceAudioMutation, useGetVoiceMutation } from '../../store';
+import { useDeleteVoiceMutation, useGetVoiceAudioMutation, useGetVoiceMutation } from '../../store';
 import {
   IApiResponse,
   IQueryResponse,
@@ -11,7 +11,7 @@ import {
   SECONDARY_TAG_COLOR,
   THIRD_TAG_COLOR,
 } from '../../types';
-import { SOUND_TEMP_LOCATION, formatLabel } from '../../utils';
+import { ConfirmDeleteAlert, SOUND_TEMP_LOCATION, formatLabel } from '../../utils';
 import { CopyIcon, ExpandIcon, VoiceCircleIcon } from '../icons';
 import { AlertNotification, AlertType, AlertVarient } from './AlertNotification';
 
@@ -23,7 +23,7 @@ interface VoiceCardProp {
   accent?: string;
   gender?: string;
   voiceId?: string | number;
-  onDeletePress?: () => void;
+  onDeleted?: () => void;
 }
 
 const VoiceCard = ({
@@ -34,10 +34,11 @@ const VoiceCard = ({
   accent,
   gender,
   voiceId,
-  onDeletePress,
+  onDeleted,
 }: VoiceCardProp): React.ReactElement => {
   const [getVoice, getVoiceResult] = useGetVoiceMutation();
   const [getVoiceAudio, getVoiceAudioResult] = useGetVoiceAudioMutation();
+  const [deleteVoice, deleteVoiceResult] = useDeleteVoiceMutation();
 
   const copyToClipboard = (id: any) => {
     AlertNotification({
@@ -75,6 +76,13 @@ const VoiceCard = ({
         action: 'edit',
       });
     }
+  };
+
+  const handleDeleteVoice = async () => {
+    ConfirmDeleteAlert(async () => {
+      await deleteVoice(item?.voice_id);
+      onDeleted && onDeleted();
+    });
   };
 
   return (
@@ -134,8 +142,12 @@ const VoiceCard = ({
 
         <TouchableOpacity
           style={[styles.labVoiceActionBtns, { width: 60, backgroundColor: '#E40000' }]}
-          onPress={onDeletePress}>
-          <Text style={styles.textWhite}>Delete</Text>
+          onPress={handleDeleteVoice}>
+          {deleteVoiceResult?.isLoading ? (
+            <ActivityIndicator size={24} />
+          ) : (
+            <Text style={styles.textWhite}>Delete</Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>

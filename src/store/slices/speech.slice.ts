@@ -99,7 +99,7 @@ export const SpeechSlice = createApi({
           };
 
           try {
-            const fileName = `voice-${new Date().getTime()}-${voiceId}.mpeg`;
+            const fileName = `speech-${voiceId}-${new Date().getTime()}.mpeg`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
@@ -141,18 +141,18 @@ export const SpeechSlice = createApi({
       }),
 
       getSpeechHistory: build.query<IUnSafeObject<any>, IQueryParams>({
-        query: ({ page, perPage = 10 }: IQueryParams) => {
+        query: ({ page, perPage = 10, refetch = false }: IQueryParams) => {
           return {
             url: '/history',
             method: 'get',
-            params: { page, per_page: perPage, is_api: false },
+            params: { page, per_page: perPage, is_api: false, refetch },
             headers: {
               accept: 'application/json',
               'Content-Type': 'application/json',
             },
           };
         },
-        keepUnusedDataFor: 1,
+        // keepUnusedDataFor: 10,
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
           return response?.result as IApiResponse;
         },
@@ -160,7 +160,6 @@ export const SpeechSlice = createApi({
           return args?.endpointName;
         },
         merge: (currentCache, newItems, { arg }) => {
-          console.log('arg', arg);
           const { page } = arg;
           if (page === 1) {
             return newItems;
@@ -181,7 +180,10 @@ export const SpeechSlice = createApi({
           return currentCache;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          if (currentArg?.refetch) {
+            return true;
+          }
+          return currentArg?.page !== previousArg?.page;
         },
         providesTags: ['SpeechHistory'],
       }),
@@ -213,7 +215,7 @@ export const SpeechSlice = createApi({
             if (status === 200) {
               const base64Ddata = response.base64();
               await RNFetchBlob.fs.writeFile(filePath, base64Ddata, 'base64');
-              return { data: { filePath, fileName } };
+              return { data: { filePath, fileName, historyId } };
             }
 
             const result = JSON.parse(response.data);

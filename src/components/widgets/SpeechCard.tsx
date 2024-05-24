@@ -18,9 +18,10 @@ import { initializeSound } from './SoundPlayer/SoundPlayer';
 interface SoundCardProps {
   item: any;
   onPlayStart: (currentlyPlaying: any) => void;
+  onDeleted?: () => void;
 }
 
-const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement => {
+const SpeechCard = ({ item, onPlayStart, onDeleted }: SoundCardProps): React.ReactElement => {
   const voiceDate = new Date(String(item?.voice?.created_at + 'Z')).toLocaleDateString();
   const sound = useRef<Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -94,9 +95,10 @@ const SpeechCard = ({ item, onPlayStart }: SoundCardProps): React.ReactElement =
     setDownloadLoading(false);
   };
 
-  const handleDelte = () => {
-    ConfirmDeleteAlert(() => {
-      deleteSpeech(item?.history_item_id);
+  const handleDelte = async () => {
+    ConfirmDeleteAlert(async () => {
+      await deleteSpeech(item?.history_item_id);
+      onDeleted && onDeleted();
     });
   };
 

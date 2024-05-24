@@ -3,7 +3,13 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import RNFetchBlob from 'rn-fetch-blob';
 import { reloadAuth } from '..';
 import { AlertNotification, AlertType, AlertVarient } from '../../components/common';
-import { IApiResponse, IAuthSliceState, IContextSliceState, ITransformResponse, IUnSafeObject } from '../../types';
+import {
+  IApiResponse,
+  IAuthSliceState,
+  IContextSliceState,
+  ITransformResponse,
+  IUnSafeObject,
+} from '../../types';
 import { SOUND_TEMP_LOCATION, getErrorResponse } from '../../utils';
 import { API_BASE_PREFIX, API_BASE_URL } from '../api/api';
 import { axiosBaseQuery } from './../api';
@@ -21,18 +27,6 @@ export const VoiceSlice = createApi({
           const formData = new FormData();
           for (const key in payload) {
             formData.append(key, payload[key]);
-            // if (key !== 'files') {
-            //   formData.append(key, payload[key]);
-            // } else {
-            //   const files = payload[key];
-            //   for (const file of files) {
-            //     formData.append('files', {
-            //       uri: file?.uri,
-            //       type: file.type,
-            //       name: file?.name,
-            //     });
-            //   }
-            // }
           }
           return {
             url: '/voices/add',
@@ -212,13 +206,11 @@ export const VoiceSlice = createApi({
             },
           };
         },
-        keepUnusedDataFor: 0,
+        // keepUnusedDataFor: 0,
         transformResponse: async (response: ITransformResponse, _meta, _arg) => {
-          console.log('res', response?.result);
           return response?.result as IApiResponse;
         },
         transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
-          console.log('error', response);
           return response;
         },
         serializeQueryArgs: args => {
@@ -229,8 +221,8 @@ export const VoiceSlice = createApi({
             currentCache.has_more = newItems?.has_more;
             currentCache.last_sort_id = newItems?.last_sort_id;
             currentCache?.voices.push(...newItems?.voices);
-            return currentCache;
           }
+          return currentCache;
         },
         forceRefetch({ currentArg, previousArg }) {
           return currentArg !== previousArg;
