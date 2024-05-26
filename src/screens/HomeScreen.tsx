@@ -1,3 +1,4 @@
+import { NavigationProp } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -11,22 +12,30 @@ import TextArea from '../components/widgets/TextArea';
 import {
   contextLoadingSelector,
   modelsSelector,
+  useGetSubscriptionDetailsQuery,
   voicesDefaultSelector,
   voicesSelector,
 } from '../store';
 import { fetchDefaultVoices, fetchModels, fetchVoices } from '../store/actions';
 import { useAppDispatch } from '../store/hooks';
 import { useGenerateSpeechFromTextMutation } from '../store/slices/speech.slice';
-import { IApiResponse, ISelectedOption, IUnSafeObject } from '../types';
-import { removeFileFromCacheFolder } from '../utils';
+import { IApiResponse, ISelectedOption, IUnSafeObject, RootStackParamList } from '../types';
+import { SubscriptionExceededAlert, removeFileFromCacheFolder } from '../utils';
 
-const HomeScreen = (): React.JSX.Element => {
-  const voiceText = useRef(null);
+type HomeNavigationProp = NavigationProp<RootStackParamList, 'Package'>;
+interface HomeScreenProp {
+  navigation: HomeNavigationProp;
+}
+
+const HomeScreen = ({ navigation }: HomeScreenProp): React.JSX.Element => {
+  const { data: subscription, isLoading } = useGetSubscriptionDetailsQuery();
   const dispatch = useAppDispatch();
   const voices = useSelector(voicesSelector);
   const defaultVoices = useSelector(voicesDefaultSelector);
   const models = useSelector(modelsSelector);
   const loading = useSelector(contextLoadingSelector);
+  const voiceText = useRef(null);
+
   const [selectedVoice, setSelectedVoice] = useState({} as ISelectedOption);
   const [selectedModel, setSelectedModel] = useState({} as ISelectedOption);
   const [generateSpeech, speechResult] = useGenerateSpeechFromTextMutation();
@@ -78,6 +87,10 @@ const HomeScreen = (): React.JSX.Element => {
   };
 
   const handleGenerate = async () => {
+    if (subscription?.remaining_characters <= 0) {
+      SubscriptionExceededAlert(navigation);
+      return;
+    }
     setPlayLoading(true);
     const { valid, message } = handleValidation();
     if (!valid) {
@@ -123,9 +136,8 @@ const HomeScreen = (): React.JSX.Element => {
   };
 
   useEffect(() => {
-    console.log('home use effect.....', loading);
     if (!voices && !loading.voices) {
-      dispatch(fetchVoices());
+      dispatch(fetchVoices({}));
     }
     if (!defaultVoices && !loading.defaultVoices) {
       dispatch(fetchDefaultVoices());
@@ -133,36 +145,29 @@ const HomeScreen = (): React.JSX.Element => {
     if (!models && !loading.models) {
       dispatch(fetchModels());
     }
-    // initPlayer('/storage/emulated/0/Download/speaknix/fRnpMsBUfVfehSEbWT26_ftn0pjj1.mpeg');
-    // initPlayer('voice-1714577249122-21m00Tcm4TlvDq8ikWAM.mp3');
-    // initPlayer('voice-1714458784202-EXAVITQu4vr4xnSDxMaL.mp3');
-    // initPlayer('voice-1714736687376-21m00Tcm4TlvDq8ikWAM.mp3');
-    // initPlayer('voice-1714736794762-AZnzlk1XvdvUeBnXmlld.mp3');
-    // initPlayer('voice-1715323706274.mpeg');
     initPlayer();
   }, [voices, models, defaultVoices, dispatch]);
 
   return (
     <GradientView>
-      {speechResult && speechResult?.isLoading && <Loading />}
       <Header title="Genarate Voice AI" />
+      {((speechResult && speechResult?.isLoading) || isLoading) && <Loading />}
 
       <PickerSelector
-        key={'voice'}
+        key={'voice_home'}
         variant="voice"
         loading={Boolean(loading.voices || loading.defaultVoices || false)}
         pickerOptions={voices as IUnSafeObject[]}
         pickerDefaultOptions={defaultVoices as IUnSafeObject[]}
         selectedOption={selectedVoice}
         setSelectedOption={(option: ISelectedOption) => {
-          console.log(option);
           setSelectedVoice(option);
           resetPlayer();
         }}
       />
 
       <PickerSelector
-        key={'model'}
+        key={'model_home'}
         variant="model"
         loading={Boolean(loading.models ?? false)}
         pickerOptions={models as IUnSafeObject[]}
@@ -179,7 +184,10 @@ const HomeScreen = (): React.JSX.Element => {
           voiceText.current.value = value;
           resetPlayer();
         }}
-        maxLength={300}
+        maxLength={
+          subscription?.remaining_characters > 300 ? 300 : subscription?.remaining_characters
+        }
+        remainingLength={subscription?.remaining_characters ?? 0}
       />
 
       <View style={{ margin: 20, marginTop: 45 }}>

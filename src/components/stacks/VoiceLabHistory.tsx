@@ -11,6 +11,7 @@ import { useAppDispatch } from '../../store/hooks';
 const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
   title,
   navigation,
+  showEmpty,
 }): React.JSX.Element => {
   const pausePreviousPlaying = useRef<() => void>();
   const dispatch = useAppDispatch();
@@ -45,6 +46,11 @@ const VoiceLabHistory: React.FC<Record<string, NavigationProp<any> | any>> = ({
             onPlayStart={handlePlayStart}
           />
         ))}
+        {(voices ?? []).length <= 0 && showEmpty && (
+          <Text style={[styles.projectTitleText, { textAlign: 'center', marginTop: '50%' }]}>
+            Voice List is Empty
+          </Text>
+        )}
       </ScrollView>
     </View>
   );

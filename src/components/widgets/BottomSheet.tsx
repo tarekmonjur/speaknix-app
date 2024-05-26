@@ -98,7 +98,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       items.map((item, index) => {
         return (
           <TouchableOpacity
-            key={variant ?? '' + index + item?.[optionProperty.id]}
+            key={index + item?.[optionProperty.id]}
             style={styles.pickerSelect}
             onPress={() => handleDefaultSelectOption(item)}>
             <View style={styles.leftContainer}>
@@ -127,7 +127,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       items.map((item, index) => {
         return (
           <TouchableOpacity
-            key={variant ?? '' + index + item?.voice_id}
+            key={index + item?.voice_id}
             style={styles.pickerSelect}
             onPress={() => handleSelectOption(item?.voice_id)}>
             <View style={styles.leftContainer}>
@@ -161,7 +161,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       items.map((item, index) => {
         return (
           <TouchableOpacity
-            key={variant ?? '' + index + item?.model_id}
+            key={index + item?.model_id}
             style={styles.pickerSelect}
             onPress={() => handleSelectOption(item?.model_id)}>
             <View style={styles.leftContainer}>

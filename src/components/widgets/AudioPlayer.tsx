@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { AUDIO_PLAYER_BG, PRIMARY_DOWNLOAD_ICON_COLOR } from '../../types';
-import { SOUND_TEMP_LOCATION } from '../../utils';
+import { SOUND_TEMP_LOCATION, formatTitle } from '../../utils';
 import InitSoundPlayer, { IPlayer, ProgressBar } from './SoundPlayer';
 
 interface AudioPlayerProp {
@@ -10,6 +10,7 @@ interface AudioPlayerProp {
   filePath?: string;
   autoPlay?: boolean;
   download?: boolean;
+  options?: Record<string, any>;
 }
 
 const AudioPlayer = ({
@@ -18,6 +19,7 @@ const AudioPlayer = ({
   filePath = '',
   autoPlay = true,
   download = true,
+  options = { bar: false, timer: true },
 }: AudioPlayerProp): React.JSX.Element => {
   const [player, setPlayer] = useState<IPlayer | null>();
   const [playing, setPlaying] = useState<boolean>(false);
@@ -47,8 +49,8 @@ const AudioPlayer = ({
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.controllerContainer}>
-        {!player && (
+      {!player && (
+        <View style={styles.controllerContainer}>
           <ActivityIndicator
             style={{
               flex: 1,
@@ -58,35 +60,36 @@ const AudioPlayer = ({
             size={'large'}
             color={'white'}
           />
-        )}
-        {player && (
-          <>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <TouchableOpacity>
-                {player?.renderPlayButton({
-                  playing,
-                  playLoading,
-                  style: { size: 25, color: 'white' },
-                })}
-              </TouchableOpacity>
-              <View style={{ marginTop: 10 }}>
-                <Text style={styles.textWhite}>{title ?? fileName}</Text>
-                <ProgressBar
-                  player={player?.player}
-                  playing={playing}
-                  options={{ bar: false, timer: true }}
-                  styles={{ timer: styles.audioTimerText, bar: { marginTop: 15 } }}
-                />
-              </View>
-            </View>
-            {download &&
-              player?.renderDownloadButton({
-                downloadFilePath: `${SOUND_TEMP_LOCATION}/${fileName}`,
+        </View>
+      )}
+      {player && (
+        <View style={styles.controllerContainer}>
+          <View>
+            {player?.renderPlayButton({
+              playing,
+              playLoading,
+              style: { size: 25, color: 'white' },
+            })}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.textWhite}>{title ? formatTitle(title) : fileName}</Text>
+            <ProgressBar
+              player={player?.player}
+              playing={playing}
+              options={options}
+              styles={{ timer: styles.audioTimerText, bar: { marginTop: 25 } }}
+            />
+          </View>
+          {download && (
+            <View>
+              {player?.renderDownloadButton({
+                downloadFilePath: filePath !== '' ? filePath : `${SOUND_TEMP_LOCATION}/${fileName}`,
                 style: { color: PRIMARY_DOWNLOAD_ICON_COLOR, size: 20 },
               })}
-          </>
-        )}
-      </View>
+            </View>
+          )}
+        </View>
+      )}
     </View>
   );
 };
@@ -94,10 +97,7 @@ const AudioPlayer = ({
 const styles = StyleSheet.create({
   mainView: {
     backgroundColor: AUDIO_PLAYER_BG,
-    paddingBottom: 10,
-    paddingRight: 10,
-    paddingLeft: 10,
-    paddingTop: 5,
+    padding: 10,
     marginTop: 10,
     marginBottom: 10,
     borderRadius: 10,
@@ -107,20 +107,20 @@ const styles = StyleSheet.create({
   controllerContainer: {
     flex: 1,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    justifyContent: 'space-around',
+    gap: 10,
   },
   textWhite: {
     color: 'white',
   },
   title: {
-    fontSize: 16,
+    fontSize: 14,
   },
   audioTimerText: {
     fontSize: 12,
     color: '#979797',
-    textAlign: 'left',
-    marginTop: 5,
+    textAlign: 'center',
+    marginTop: 10,
   },
 });
 

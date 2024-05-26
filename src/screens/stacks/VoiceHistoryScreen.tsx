@@ -14,7 +14,7 @@ const VoiceHistoryScreen: React.FC<VoiceHistoryScreenProp> = ({
     <GradientView>
       <Header title="Voice History" variant="stack" navigation={navigation} />
 
-      <VoiceLabHistory navigation={navigation} />
+      <VoiceLabHistory navigation={navigation} showEmpty={true} />
     </GradientView>
   );
 };

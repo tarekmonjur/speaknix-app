@@ -150,6 +150,11 @@ export const formatLabel = (label: string) => {
   return label.replaceAll('_', '-');
 };
 
+export const formatTitle = (title: string) => {
+  title = title.charAt(0).toUpperCase() + title.slice(1);
+  return title.replaceAll(/-|_/g, ' ');
+};
+
 export const ConfirmDeleteAlert = (
   onPressDelete: () => void,
   message = 'Are you sure want to delete?',

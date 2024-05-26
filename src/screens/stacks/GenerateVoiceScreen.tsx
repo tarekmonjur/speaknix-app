@@ -249,7 +249,6 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
 
   return (
     <GradientView>
-      {isLoading && <Loading />}
       <AddVoicePopup
         buttonLabel={params?.action === 'edit' ? 'Edit Voice' : 'Create Voice'}
         selectedGender={selectedGender}
@@ -270,6 +269,8 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         variant="stack"
         navigation={navigation}
       />
+
+      {isLoading && <Loading />}
 
       <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
         <SelectorDropdown
@@ -319,7 +320,9 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
             onChange={(value, _isPaste) => {
               voiceText.current.value = value;
             }}
-            maxLength={300}
+            maxLength={
+              subscription?.remaining_characters > 300 ? 300 : subscription?.remaining_characters
+            }
             remainingLength={subscription?.remaining_characters ?? 0}
           />
         )}
