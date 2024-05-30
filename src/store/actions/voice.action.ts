@@ -13,7 +13,7 @@ export const fetchVoices = createAsyncThunk('context/voices', async (payload: an
     const response = await apiClient.request({
       method: 'get',
       url: `${API_BASE_PREFIX}/voices`,
-      params: { per_page: payload?.perPage ?? 1000, page: 1, is_user: true },
+      params: { ...payload, per_page: payload?.perPage ?? 1000, page: 1, is_user: true },
       headers: {
         Authorization: `bearer ${accessToken}`,
       },
@@ -39,7 +39,7 @@ export const fetchDefaultVoices = createAsyncThunk(
       const response = await apiClient.request({
         method: 'get',
         url: `${API_BASE_PREFIX}/voices`,
-        params: { per_page: 1000, page: 1, is_user: false },
+        params: { per_page: 2000, page: 1, is_user: false },
         headers: {
           Authorization: `bearer ${accessToken}`,
         },

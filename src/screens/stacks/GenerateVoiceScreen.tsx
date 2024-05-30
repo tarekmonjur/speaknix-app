@@ -190,10 +190,12 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         // if (generateVoiceResult?.data?.filePath) {
         //   await removeFileFromCacheFolder(generateVoiceResult?.data?.filePath);
         // }
-        await dispatch(fetchVoices({}));
+        await dispatch(fetchVoices({ perPage: new Date().getTime() }));
         await refetch();
         createVoicePopupRef.current?.close();
-        navigation.navigate('VoiceLab');
+        const routes = navigation.getState()?.routes || [];
+        const backStack = routes[routes.length - 2] || {};
+        backStack?.name ? navigation.navigate(backStack?.name) : navigation.goBack();
       }
     } catch (err) {
       console.error(err);
@@ -215,9 +217,9 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
       voiceTitle.value = params?.name;
       voiceDescription.value = params?.description;
       const { age, gender, accent } = (params?.labels ?? {}) as IUnSafeObject<string>;
-      setAgeSelect({ id: age, value: age });
-      setGenderSelect({ id: gender, value: gender });
-      setAccentSelect({ id: accent, value: accent });
+      setAgeSelect({ id: age, value: age, ...selectedAge });
+      setGenderSelect({ id: gender, value: gender, ...selectedGender });
+      setAccentSelect({ id: accent, value: accent, ...selectedAccent });
       if (params?.preview_url) {
         setVoiceFile({
           name: params?.preview_url?.split('/').pop(),
@@ -241,7 +243,6 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   });
 
   useEffect(() => {
-    // console.log(params);
     if (params?.voice_id) {
       handleAddVoiceButton();
     }
@@ -258,6 +259,8 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
         voiceDescription={voiceDescription}
         handleAddVoice={handleAddVoice}
         createVoicePopupRef={createVoicePopupRef}
+        loading={createVoiceResult?.isLoading || editVoiceResult?.isLoading}
+        disabled={createVoiceResult?.isLoading || editVoiceResult?.isLoading}
         onClose={() => {
           voiceTitle.value = '';
           voiceDescription.value = '';
@@ -279,7 +282,6 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           selectedOption={selectedGender}
           setSelectedOption={setGenderSelect}
           options={getLabel('Gender')}
-          disabled={params?.action === 'edit'}
         />
 
         <SelectorDropdown
@@ -293,7 +295,6 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
             title: 'name',
           }}
           position={0.7}
-          disabled={params?.action === 'edit'}
         />
 
         <SelectorDropdown
@@ -303,7 +304,6 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
           setSelectedOption={setAccentSelect}
           options={getLabel('Accent')}
           position={0.63}
-          disabled={params?.action === 'edit'}
         />
 
         <SliderRange

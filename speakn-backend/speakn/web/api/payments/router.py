@@ -389,7 +389,7 @@ async def get_subscription_data(dependancies: CombinedDependencies, cache_key: s
         await dependancies.redis.set(
             cache_key,
             json.dumps(subscription_data, cls=CustomJSONEncoder),
-            ex=60 * 60,
+            ex=6,
         )
     return subscription_data
 

@@ -5,11 +5,27 @@ import { VoiceWaveSmallIcon } from '../icons';
 import Button from '../widgets/Button';
 
 interface PackageCardProp {
-  product: any;
-  includes?: Array<string>;
+  product: Record<string, any>;
+  subscription: Record<string, any>;
 }
 
-const PackageCard = ({ product, includes }: PackageCardProp): React.JSX.Element => {
+const PackageCard = ({ product, subscription }: PackageCardProp): React.JSX.Element => {
+  console.log(product, subscription);
+  const isPremiumProduct = product?.default_price?.unit_amount > 0 ? true : false;
+  const isCurrentProduct = product?.id === subscription?.stripe_product_id;
+  const isCurrentFreeProduct = subscription?.subscription_status === 'free' ? true : false;
+  const buttonText = isCurrentProduct
+    ? isCurrentFreeProduct
+      ? 'Current Plan'
+      : 'Cancel Plan'
+    : isPremiumProduct
+    ? isCurrentFreeProduct
+      ? 'Get Started'
+      : 'Upgrade Plan'
+    : 'Start Free Trial';
+
+  const disableFreePlan = isCurrentProduct && isCurrentFreeProduct;
+
   return (
     <View style={styles.planCard}>
       <Text style={[styles.planCardTitleText, styles.textWhite]}>{product?.name}</Text>
@@ -17,8 +33,8 @@ const PackageCard = ({ product, includes }: PackageCardProp): React.JSX.Element 
 
       <Text style={styles.blueText}>What's included</Text>
 
-      {includes?.length &&
-        includes.map((i: any, index) => {
+      {product?.features?.length &&
+        product?.features.map((i: any, index) => {
           return (
             <View style={styles.planCardTipsWrapper} key={index}>
               <VoiceWaveSmallIcon />
@@ -33,9 +49,7 @@ const PackageCard = ({ product, includes }: PackageCardProp): React.JSX.Element 
         {product?.default_price?.unit_amount}$/{product?.default_price?.recurring?.interval}
       </Text>
 
-      <Button
-        title={product?.default_price?.unit_amount > 0 ? 'Get Started' : 'Start Free Trial'}
-      />
+      <Button title={buttonText} disabled={disableFreePlan} />
     </View>
   );
 };

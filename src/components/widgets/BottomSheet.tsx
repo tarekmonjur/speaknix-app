@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -177,6 +177,15 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       })
     );
   };
+
+  useEffect(() => {
+    if (options?.length && !bottomSheetOptions?.length) {
+      setOptions(options);
+    }
+    if (defaultOptions?.length && !bottomSheetDefaultOptions?.length) {
+      setDefaultOptions(defaultOptions);
+    }
+  }, [options, defaultOptions]);
 
   const renderItem = (items: Records, defaultItems: Records = []) => {
     switch (variant?.toUpperCase()) {

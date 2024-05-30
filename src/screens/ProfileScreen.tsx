@@ -7,7 +7,13 @@ import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PremiumCard from '../components/common/PremiumCard';
 import { MusicListIcon, ProfileAvatarIcon } from '../components/icons';
-import { authLoadingSelector, authLogout, resetContextState, userDetailsSelector } from '../store';
+import {
+  authLoadingSelector,
+  authLogout,
+  resetContextState,
+  useGetSubscriptionDetailsQuery,
+  userDetailsSelector,
+} from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { IUnSafeObject, MainTabParamList, RootStackParamList } from '../types';
 
@@ -20,17 +26,21 @@ interface ProfileScreenProps {
 }
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
+  const { data: subscription, isLoading } = useGetSubscriptionDetailsQuery();
   const dispatch = useAppDispatch();
   const authLoading = useSelector(authLoadingSelector);
   const userDetails = useSelector(userDetailsSelector) as IUnSafeObject<any>;
+
   const handleLogout = async () => {
     await dispatch(authLogout());
     await dispatch(resetContextState({}));
   };
 
+  console.log(subscription);
+
   return (
     <GradientView>
-      {authLoading && <Loading />}
+      {(authLoading || isLoading) && <Loading />}
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Header title="Profile" />
@@ -114,12 +124,21 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           </TouchableOpacity>
 
           {/* THE PREMIUM CARD */}
-          <PremiumCard
-            title="Experience Premium!"
-            subtitle="Enjoy all voice effects and export files"
-            buttonText="Get Started"
-            buttonPress={() => navigation.navigate('Package')}
-          />
+          {subscription?.subscription_status === 'free' ? (
+            <PremiumCard
+              title="Experience Premium!"
+              subtitle="Enjoy all voice effects and export files"
+              buttonText="Get Started"
+              buttonPress={() => navigation.navigate('Package')}
+            />
+          ) : (
+            <PremiumCard
+              title={subscription?.plan_name}
+              subtitle="Enjoy all voice effects and export files"
+              buttonText="Upgrade Plan"
+              buttonPress={() => navigation.navigate('Package')}
+            />
+          )}
 
           {/* ===== TERMS OF SERVICES ===== */}
           <View style={[styles.musicListView, styles.borderNull]}>

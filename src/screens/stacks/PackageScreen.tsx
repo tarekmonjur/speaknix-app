@@ -5,17 +5,18 @@ import GradientView from '../../components/common/GradientView';
 import Loading from '../../components/common/Loading';
 import { CrossBgIcon } from '../../components/icons';
 import PackageCard from '../../components/stacks/PackageCard';
-import { useGetProductsQuery } from '../../store';
+import { useGetProductsQuery, useGetSubscriptionDetailsQuery } from '../../store';
 import { RootStackParamList } from '../../types';
 
 interface PackageScreenProp extends StackScreenProps<RootStackParamList, 'Package'> {}
 
 const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.Element => {
   const { data, isLoading } = useGetProductsQuery();
+  const { data: subscription, isLoading: subLoading } = useGetSubscriptionDetailsQuery();
 
   return (
     <GradientView customStyles={styles.customView}>
-      {isLoading && <Loading />}
+      {(isLoading || subLoading) && <Loading />}
       <ScrollView showsVerticalScrollIndicator={false}>
         <View>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.crossIcon}>
@@ -43,8 +44,8 @@ const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.E
           {(data?.products ?? []).map((product: any, index: number) => (
             <PackageCard
               key={'product' + index + product?.id}
-              product={product}
-              includes={product?.features}
+              product={product ?? {}}
+              subscription={subscription ?? {}}
             />
           ))}
         </ScrollView>

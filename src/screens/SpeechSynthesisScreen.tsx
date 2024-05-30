@@ -243,11 +243,6 @@ const SpeechSynthesisScreen: React.FC<SpeechSynthesisScreenProp> = ({
             options={{ bar: true, timer: true }}
           />
         )}
-        <AudioPlayer
-            title={'voice-171612446249194yG_Pp9DA-12Yo CGmlSDE.mpeg'}
-            fileName='voice-1716124462491-94yGPp9DA12YoCGmlSDE.mpeg'
-						options={{ bar: true, timer: true }}
-          />
       </ScrollView>
     </GradientView>
   );

@@ -137,7 +137,7 @@ const VoiceCard = ({
   };
 
   const handleEditVoice = async () => {
-    const voiceData = getVoiceData();
+    const voiceData = await getVoiceData();
     voiceData &&
       navigation.navigate('GenerateVoice', {
         ...voiceData,

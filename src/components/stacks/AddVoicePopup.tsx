@@ -16,6 +16,8 @@ const AddVoicePopup: React.FC<Record<string, any>> = ({ ...rest }): React.ReactE
     handleAddVoice,
     createVoicePopupRef,
     onClose,
+    loading = false,
+    disabled = false,
   } = rest;
   const [title, setTitle] = useState(voiceTitle?.value);
   const [description, setDescription] = useState(voiceDescription?.value);
@@ -61,7 +63,7 @@ const AddVoicePopup: React.FC<Record<string, any>> = ({ ...rest }): React.ReactE
           />
 
           <View style={{ marginTop: 20 }}>
-            <Button title={buttonLabel} onPress={handleAddVoice} />
+            <Button title={buttonLabel} onPress={handleAddVoice} loading={loading} disabled={disabled} />
           </View>
         </View>
       </View>
