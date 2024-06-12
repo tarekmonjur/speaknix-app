@@ -82,13 +82,6 @@ async def checkout_or_portal(
                 cancel_url=checkout_data.cancel_url,
             )
 
-        session_link = await create_checkout_session_link(
-                product_id=checkout_data.product_id,
-                customer_id=dependancies.payload["user"].stripe_customer_id,
-                success_url=checkout_data.success_url,
-                cancel_url=checkout_data.cancel_url,
-            )
-
         return ResponseModel(
             status=status.HTTP_200_OK,
             success=True,
@@ -101,7 +94,7 @@ async def checkout_or_portal(
             detail=str(err),
         )
 
-@router.post("/subscription", response_model=ResponseModel)
+@router.post("/create-subscription", response_model=ResponseModel)
 async def checkout_or_portal(
     checkout_data: CheckoutData,
     dependancies: CombinedDependencies = Depends(get_combined_dependencies),
@@ -119,23 +112,30 @@ async def checkout_or_portal(
     """
     try:
         active_subscriptions = StripeSubscriptionHandler.list_subscriptions(
-            customer_id=dependancies.payload["user"].stripe_customer_id,
-        )["data"]
-
-        session_link = await create_subscription_session_link(
-                product_id=checkout_data.product_id,
                 customer_id=dependancies.payload["user"].stripe_customer_id,
-                success_url=checkout_data.success_url,
-                cancel_url=checkout_data.cancel_url,
-            )
+            )["data"]
+        has_active_subscription = any(
+            sub for sub in active_subscriptions if sub["items"]["data"]
+        )
+
+        if has_active_subscription:
+            subscriptions = StripeSubscriptionHandler.get_subscription(active_subscriptions[0]['id'])
+        else:
+            subscriptions = await create_subscription_session_link(
+                    product_id=checkout_data.product_id,
+                    customer_id=dependancies.payload["user"].stripe_customer_id,
+                    success_url=checkout_data.success_url,
+                    cancel_url=checkout_data.cancel_url,
+                )
 
         return ResponseModel(
-            status=status.HTTP_200_OK,
-            success=True,
-            message="Session created successfully",
-            data=session_link,
-        )
+                status=status.HTTP_200_OK,
+                success=True,
+                message="Session created successfully",
+                data=subscriptions,
+            )
     except Exception as err:
+        print(err)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(err),

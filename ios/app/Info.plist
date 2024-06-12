@@ -27,6 +27,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>speaknixapp</string>
 				<string>com.googleusercontent.apps.164443526019-99iai97h3gjh1o1arf449mjo8ddjkmv8</string>
 			</array>
 		</dict>

@@ -55,8 +55,46 @@ export const PaymentSlice = createApi({
           return response;
         },
       }),
+
+      createSubscription: build.mutation({
+        query: payload => {
+          return {
+            url: '/payment/create-subscription',
+            method: 'post',
+            data: payload,
+            headers: {
+              accept: 'application/json',
+            },
+          };
+        },
+        transformResponse: async (response: ITransformResponse, _meta, _arg) => {
+          const { data } = response?.result as IApiResponse;
+          AlertNotification({
+            title: 'Created Subscription!',
+            textBody: 'Created a invoice for subscription. please confirm payment.',
+            variant: AlertVarient.TOAST,
+            type: AlertType.SUCCESS,
+          });
+          console.log(data);
+          return data as IUnSafeObject;
+        },
+        transformErrorResponse: (response: IApiResponse, _meta, _arg) => {
+          console.log(response);
+          AlertNotification({
+            title: response.message,
+            textBody: response.error,
+            variant: AlertVarient.TOAST,
+            type: AlertType.DANGER,
+          });
+          return response;
+        },
+      }),
     };
   },
 });
 
-export const { useGetSubscriptionDetailsQuery, useGetProductsQuery } = PaymentSlice;
+export const {
+  useGetSubscriptionDetailsQuery,
+  useGetProductsQuery,
+  useCreateSubscriptionMutation,
+} = PaymentSlice;

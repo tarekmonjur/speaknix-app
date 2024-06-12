@@ -179,3 +179,67 @@ export const wordLength = (text: string, length = 60) => {
   }, '');
   return text.length > updateText.length ? updateText + '...' : updateText;
 };
+
+export const getUpgradeAlertMessage = (type: string, isActiveStatus = false) => {
+  let buttonText = 'Get Started';
+  let alertTitle = '';
+  let alertMessage = '';
+  let alertType = AlertType.WARNING;
+  let alertButton = '';
+  let buttonAction = '';
+
+  const dateObj = new Date(new Date().toISOString());
+  const nextMonthDate = `${dateObj.getFullYear()}-${dateObj.getMonth() + 2}-${dateObj.getDate()}`;
+
+  switch (type) {
+    case 'upgrade':
+      alertTitle = 'Do you want to upgrade to this subscription?';
+      alertMessage = `The subscription will upgrade and you will be charged at the end of the billing period - ${nextMonthDate}`;
+      buttonAction = isActiveStatus ? 'subscribe' : 'upgrade';
+      alertButton = 'Yes, Upgrade';
+      alertType = AlertType.WARNING;
+      buttonText = 'Upgrade plan';
+      break;
+    case 'expired':
+      alertTitle = 'Do you want to upgrade to this subscription?';
+      alertMessage = `The subscription will upgrade and you will be charged at the end of the billing period - ${nextMonthDate}`;
+      buttonAction = isActiveStatus ? 'subscribe' : 'upgrade';
+      alertButton = 'Yes, Upgrade';
+      alertType = AlertType.WARNING;
+      buttonText = 'Expired/Upgrade plan';
+      break;
+    case 'downgrade':
+      alertTitle = 'Do you want to downgrade to this plan?';
+      alertMessage = `Your current subscription will be cancelled at the end of the billing period. You can use our services until then - ${nextMonthDate}`;
+      buttonAction = 'downgrade';
+      alertButton = 'Yes, Downgrade';
+      alertType = AlertType.WARNING;
+      buttonText = 'Downgrade Plan';
+      break;
+    case 'cancel':
+      alertTitle = 'Do you want to cancel this subscription?';
+      alertMessage = `The subscription will cancel at the end of the billing period - ${nextMonthDate}`;
+      buttonAction = 'cancel';
+      alertButton = 'Yes, Cancel';
+      alertType = AlertType.DANGER;
+      buttonText = 'Cancel Plan';
+      break;
+    default:
+      alertTitle = 'Please upgrade your plan';
+      alertMessage = 'You are using free plan. please upgrade your plan by choosing premium plan.';
+      buttonAction = '';
+      alertButton = 'close';
+      alertType = AlertType.WARNING;
+      buttonText = 'Current Plan';
+      break;
+  }
+
+  return {
+    alertTitle,
+    alertMessage,
+    buttonAction,
+    alertButton,
+    alertType,
+    buttonText,
+  };
+};

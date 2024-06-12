@@ -234,6 +234,25 @@ class StripeSubscriptionHandler:
             handle_stripe_exception(err, Operation.RETRIEVAL)
 
     @staticmethod
+    def get_subscription(  # type:ignore
+        subscription_id: str,
+    ) -> stripe.ListObject:
+        """
+        Lists Stripe subscriptions.
+
+        :param customer_id: The ID of the Stripe customer.
+        :type customer_id: str
+        :param limit: The maximum number of subscriptions to retrieve.
+        :type limit: Optional[int]
+        :return: A list of Stripe subscription objects.
+        :rtype: stripe.ListObject
+        """
+        try:
+            return stripe.Subscription.retrieve(subscription_id, expand=["latest_invoice.payment_intent"])
+        except stripe.error.StripeError as err:
+            handle_stripe_exception(err, Operation.RETRIEVAL)
+
+    @staticmethod
     def search_subscriptions(  # type:ignore
         query: str,
     ) -> stripe.SearchResultObject[stripe.Subscription]:
