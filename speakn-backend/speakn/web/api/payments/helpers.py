@@ -225,11 +225,9 @@ async def create_checkout_session_link(
             ),
         )
 
-async def create_subscription_session_link(
+async def create_subscription_session(
     product_id: str,
     customer_id: str,
-    success_url: str,
-    cancel_url: str,
 ) -> Dict[str, Any]:
     """
     Create a Stripe checkout session and return the session link.
@@ -242,22 +240,20 @@ async def create_subscription_session_link(
     :return: A dictionary containing the session URL.
     :raises HTTPException: If an error occurs while creating the checkout session.
     """
-    # try:
-    checkout_session = StripeCheckoutHandler.create_subscription_session(
-        product_id=product_id,
-        customer_id=customer_id,
-        success_url=success_url,
-        cancel_url=cancel_url,
-    )
-    return checkout_session
-    # except Exception as err:
-    #     raise HTTPException(
-    #         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-    #         detail=(
-    #             "Failed to create checkout session: ",
-    #             {str(err)},
-    #         ),
-    #     )
+    try:
+        checkout_session = StripeCheckoutHandler.create_subscription_session(
+            product_id=product_id,
+            customer_id=customer_id,
+        )
+        return checkout_session
+    except Exception as err:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=(
+                "Failed to create checkout session: ",
+                {str(err)},
+            ),
+        )
 
 
 async def create_customer_portal_session_link(

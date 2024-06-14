@@ -197,8 +197,8 @@ export const AuthSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    builder.addCase(REHYDRATE, (state, action) => {
-      console.log('AuthSlice REHYDRATE', { state, action });
+    builder.addCase(REHYDRATE, (state, _action) => {
+      // console.log('AuthSlice REHYDRATE', { state, _action });
       if (state.errors?.status === 401 && state.user) {
         state.user = { ...state.user, access_token: null };
       }

@@ -135,6 +135,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
             <PremiumCard
               title={subscription?.plan_name}
               subtitle="Enjoy all voice effects and export files"
+              voice={subscription?.voices_remaining}
+              characters={subscription?.remaining_characters}
+              subscriptionEnd={subscription?.next_character_reset}
               buttonText="Upgrade Plan"
               buttonPress={() => navigation.navigate('Package')}
             />

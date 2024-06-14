@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Dialog } from 'react-native-alert-notification';
 import { SECONDARY_DARK_BG_COLOR } from '../../types';
-import { PRODUCT_PRICE_DIVIDER, getUpgradeAlertMessage } from '../../utils';
+import { PRODUCT_PRICE_DIVIDER, getSubscriptionAlertMessage } from '../../utils';
 import { AlertNotification, AlertVarient } from '../common';
 import { VoiceWaveSmallIcon } from '../icons';
 import Button from '../widgets/Button';
@@ -23,6 +24,7 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
     subscription?.next_character_reset && subscription?.next_character_reset < currentDate
       ? true
       : false;
+  const isCanceled = isCurrentProduct && subscription?.cancel_at;
   const disableFreePlan = isCurrentProduct && isCurrentFreeStatus;
   let alertData = {} as Record<string, any>;
 
@@ -31,25 +33,29 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
   if (isCurrentProduct) {
     if (isPremiumProduct) {
       if (isExpired || !isActiveStatus) {
-        alertData = getUpgradeAlertMessage('expired', isActiveStatus);
+        alertData = getSubscriptionAlertMessage('expired', isActiveStatus);
+      } else if (subscription?.cancel_at) {
+        alertData = getSubscriptionAlertMessage('resume', isActiveStatus);
       } else {
-        alertData = getUpgradeAlertMessage('cancel', isActiveStatus);
+        alertData = getSubscriptionAlertMessage('cancel', isActiveStatus);
       }
     } else {
-      alertData = getUpgradeAlertMessage('', isActiveStatus);
+      alertData = getSubscriptionAlertMessage('', isActiveStatus);
     }
   } else {
     if (isPremiumProduct) {
-      if (product?.metadata?.character_limit > subscription?.character_limit) {
-        alertData = getUpgradeAlertMessage('upgrade', isActiveStatus);
+      if (isCurrentFreeStatus) {
+        alertData = getSubscriptionAlertMessage('subscribe', isActiveStatus);
+      } else if (product?.metadata?.character_limit > subscription?.character_limit) {
+        alertData = getSubscriptionAlertMessage('upgrade', isActiveStatus);
       } else {
-        alertData = getUpgradeAlertMessage('downgrade', isActiveStatus);
+        alertData = getSubscriptionAlertMessage('downgrade', isActiveStatus);
       }
     } else {
       if (isActiveStatus || !isCurrentFreeStatus) {
-        alertData = getUpgradeAlertMessage('downgrade', isActiveStatus);
+        alertData = getSubscriptionAlertMessage('downgrade', isActiveStatus);
       } else {
-        alertData = getUpgradeAlertMessage('', isActiveStatus);
+        alertData = getSubscriptionAlertMessage('', isActiveStatus);
       }
     }
   }
@@ -63,6 +69,7 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
       button: alertData?.alertButton,
       onPress: () => {
         onPress(product, alertData?.buttonAction);
+        Dialog.hide();
       },
     });
   };
@@ -71,6 +78,14 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
     <View style={styles.planCard}>
       <Text style={[styles.planCardTitleText, styles.textWhite]}>{product?.name}</Text>
       <Text style={[styles.planCardContentText, styles.textWhite]}>{product?.description}</Text>
+
+      {isCanceled && (
+        <View style={{marginBottom: 20}}>
+          <Text style={{ color: 'red', fontWeight: 'bold' }}>
+            Subscription cancel at: {subscription?.cancel_at}
+          </Text>
+        </View>
+      )}
 
       <Text style={styles.blueText}>What's included</Text>
 
@@ -94,6 +109,7 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
       <Button
         title={alertData?.buttonText}
         disabled={disableFreePlan}
+        customStyles={isCanceled ? { backgroundColor: '#eca41a' } : {}}
         onPress={() => handleButton()}
       />
     </View>

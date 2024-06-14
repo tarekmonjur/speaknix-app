@@ -1,11 +1,14 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BVLinearGradient from 'react-native-linear-gradient';
 import { NAV_COLOR, SECONDARY_BG_COLOR } from '../../types';
 
 interface PropsTypes {
   title: string;
   subtitle?: string;
+  voice?: number;
+  characters?: number;
+  subscriptionEnd?: string;
   buttonText?: string;
   buttonPress?: () => void;
 }
@@ -13,6 +16,9 @@ interface PropsTypes {
 const PremiumCard = ({
   title,
   subtitle,
+  voice,
+  characters,
+  subscriptionEnd,
   buttonText,
   buttonPress,
 }: PropsTypes): React.JSX.Element => {
@@ -24,6 +30,15 @@ const PremiumCard = ({
       style={styles.premiumCard}>
       <Text style={styles.premiumCardTitle}>{title}</Text>
       <Text style={styles.premiumCardContent}>{subtitle}</Text>
+      <View style={{ gap: 3, marginTop: 10, marginBottom: 10 }}>
+        {voice && <Text style={styles.premiumCardContent}>Voice Remaining: {voice}</Text>}
+        {characters && (
+          <Text style={styles.premiumCardContent}>Characters Remaining: {characters}</Text>
+        )}
+        {subscriptionEnd && (
+          <Text style={styles.premiumCardContent}>Next Billing: {subscriptionEnd}</Text>
+        )}
+      </View>
 
       <TouchableOpacity style={styles.premiumCardButton} onPress={buttonPress}>
         <Text style={styles.premiumCardButtonText}>{buttonText}</Text>

@@ -1,12 +1,15 @@
+import { APP_ENV, SPEAKN_API_BASE_URL } from '@env';
 import axios, { AxiosError } from 'axios';
 import { Platform } from 'react-native';
 import { IApiResponse } from '../../types';
 import { getErrorResponse } from '../../utils';
 
-// const API_BASE_URL = 'https://dev.speaknix.com/api';
-// export const API_BASE_URL = 'http://127.0.0.1:8000/api';
 export const API_BASE_URL =
-  Platform.OS === 'ios' ? 'http://127.0.0.1:8000/api' : 'http://192.168.1.104:8000/api';
+  APP_ENV === 'production'
+    ? SPEAKN_API_BASE_URL
+    : Platform.OS === 'ios'
+    ? 'http://127.0.0.1:8000/api'
+    : 'http://192.168.1.104:8000/api';
 export const API_BASE_PREFIX = '/elevenlabs/v1';
 const DEFAULT_TIMEOUT = 30_000;
 

@@ -22,7 +22,7 @@ from speakn.web.api.exceptions import (
 from speakn.web.api.payments.helpers import (
     create_checkout_session_link,
     create_customer_portal_session_link,
-    create_subscription_session_link,
+    create_subscription_session,
 )
 from speakn.web.api.payments.models import CheckoutData
 from speakn.web.api.payments.utils import (
@@ -121,7 +121,7 @@ async def checkout_or_portal(
         if has_active_subscription:
             subscriptions = StripeSubscriptionHandler.get_subscription(active_subscriptions[0]['id'])
         else:
-            subscriptions = await create_subscription_session_link(
+            subscriptions = await create_subscription_session(
                     product_id=checkout_data.product_id,
                     customer_id=dependancies.payload["user"].stripe_customer_id,
                     success_url=checkout_data.success_url,

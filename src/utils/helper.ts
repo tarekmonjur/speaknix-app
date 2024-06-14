@@ -180,7 +180,7 @@ export const wordLength = (text: string, length = 60) => {
   return text.length > updateText.length ? updateText + '...' : updateText;
 };
 
-export const getUpgradeAlertMessage = (type: string, isActiveStatus = false) => {
+export const getSubscriptionAlertMessage = (type: string, isActiveStatus = false) => {
   let buttonText = 'Get Started';
   let alertTitle = '';
   let alertMessage = '';
@@ -192,10 +192,18 @@ export const getUpgradeAlertMessage = (type: string, isActiveStatus = false) => 
   const nextMonthDate = `${dateObj.getFullYear()}-${dateObj.getMonth() + 2}-${dateObj.getDate()}`;
 
   switch (type) {
+    case 'subscribe':
+      alertTitle = 'Do you want to subscribe this plan?';
+      alertMessage = 'The subscription will create and after payment complete it will be active.';
+      buttonAction = 'subscribe';
+      alertButton = 'Yes, Subscribe';
+      alertType = AlertType.WARNING;
+      buttonText = 'Subscribe plan';
+      break;
     case 'upgrade':
       alertTitle = 'Do you want to upgrade to this subscription?';
       alertMessage = `The subscription will upgrade and you will be charged at the end of the billing period - ${nextMonthDate}`;
-      buttonAction = isActiveStatus ? 'subscribe' : 'upgrade';
+      buttonAction = isActiveStatus ? 'upgrade' : 'subscribe';
       alertButton = 'Yes, Upgrade';
       alertType = AlertType.WARNING;
       buttonText = 'Upgrade plan';
@@ -203,7 +211,7 @@ export const getUpgradeAlertMessage = (type: string, isActiveStatus = false) => 
     case 'expired':
       alertTitle = 'Do you want to upgrade to this subscription?';
       alertMessage = `The subscription will upgrade and you will be charged at the end of the billing period - ${nextMonthDate}`;
-      buttonAction = isActiveStatus ? 'subscribe' : 'upgrade';
+      buttonAction = isActiveStatus ? 'upgrade' : 'subscribe';
       alertButton = 'Yes, Upgrade';
       alertType = AlertType.WARNING;
       buttonText = 'Expired/Upgrade plan';
@@ -223,6 +231,14 @@ export const getUpgradeAlertMessage = (type: string, isActiveStatus = false) => 
       alertButton = 'Yes, Cancel';
       alertType = AlertType.DANGER;
       buttonText = 'Cancel Plan';
+      break;
+    case 'resume':
+      alertTitle = 'Do you want to resume this subscription?';
+      alertMessage = `The subscription will resume and you will be charged at the end of the billing period - ${nextMonthDate}`;
+      buttonAction = 'resume';
+      alertButton = 'Yes, Resume';
+      alertType = AlertType.WARNING;
+      buttonText = 'Resume Plan';
       break;
     default:
       alertTitle = 'Please upgrade your plan';

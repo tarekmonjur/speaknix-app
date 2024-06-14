@@ -49,8 +49,6 @@ class StripeCheckoutHandler:
     def create_subscription_session(  # type:ignore
         product_id: str,
         customer_id: str,
-        success_url: str,
-        cancel_url: str,
     ) -> stripe.checkout.Session:
         """
         Creates a checkout session for a subscription purchase.
@@ -61,17 +59,17 @@ class StripeCheckoutHandler:
         :param cancel_url: Redirect url after failed payment.
         :return: The created checkout session object.
         """
-        # try:
-        product = StripeProductHandler.retrieve_product(product_id=product_id)
-        return stripe.Subscription.create(
-            customer=customer_id,
-            items=[{"price": product["default_price"]["id"], "quantity": 1}],
-            payment_behavior='default_incomplete',
-            payment_settings={'save_default_payment_method': 'on_subscription'},
-            expand=['latest_invoice.payment_intent'],
-        )
-        # except stripe.error.StripeError as err:
-        #     handle_stripe_exception(err, Operation.CREATION)
+        try:
+            product = StripeProductHandler.retrieve_product(product_id=product_id)
+            return stripe.Subscription.create(
+                customer=customer_id,
+                items=[{"price": product["default_price"]["id"], "quantity": 1}],
+                payment_behavior='default_incomplete',
+                payment_settings={'save_default_payment_method': 'on_subscription'},
+                expand=['latest_invoice.payment_intent'],
+            )
+        except stripe.error.StripeError as err:
+            handle_stripe_exception(err, Operation.CREATION)
 
     @staticmethod
     def create_customer_portal_session(  # type:ignore

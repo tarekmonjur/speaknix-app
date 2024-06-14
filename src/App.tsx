@@ -27,7 +27,6 @@ const App = (): React.JSX.Element => {
   const contextLoading = useSelector(contextLoadingSelector);
   const labels = useSelector(labelsSelector);
   const voiceSettings = useSelector(defaultVoiceSettingsSelector);
-  console.log('APP.....', isAccessToken, isAccessTokeExpired);
 
   useEffect(() => {
     if (isAccessToken && isAccessTokeExpired) {
