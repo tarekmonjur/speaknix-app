@@ -120,12 +120,15 @@ async def checkout_or_portal(
 
         if has_active_subscription:
             subscriptions = StripeSubscriptionHandler.get_subscription(active_subscriptions[0]['id'])
+            if subscriptions.plan.product != checkout_data.product_id:
+                subscriptions = await create_subscription_session(
+                    product_id=checkout_data.product_id,
+                    customer_id=dependancies.payload["user"].stripe_customer_id,
+                )
         else:
             subscriptions = await create_subscription_session(
                     product_id=checkout_data.product_id,
                     customer_id=dependancies.payload["user"].stripe_customer_id,
-                    success_url=checkout_data.success_url,
-                    cancel_url=checkout_data.cancel_url,
                 )
 
         return ResponseModel(

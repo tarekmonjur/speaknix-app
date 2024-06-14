@@ -79,6 +79,7 @@ const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.E
 
       {subscriptionResult?.isSuccess && (
         <StripePaymentSheet
+          navigation={navigation}
           clientSecret={subscriptionResult?.data?.latest_invoice.payment_intent.client_secret}
           product={subProduct}
           subscription={subscriptionResult?.data}

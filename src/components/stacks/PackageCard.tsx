@@ -17,7 +17,6 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
   const currentDate = new Date().toISOString().split('T')[0];
   const isPremiumProduct = product?.default_price?.unit_amount > 0 ? true : false;
   const isCurrentProduct = product?.id === subscription?.stripe_product_id;
-  console.log(product?.id, subscription?.stripe_product_id);
   const isActiveStatus = subscription?.subscription_status === 'active';
   const isCurrentFreeStatus = subscription?.subscription_status === 'free';
   const isExpired =
@@ -27,8 +26,6 @@ const PackageCard = ({ product, subscription, onPress }: PackageCardProp): React
   const isCanceled = isCurrentProduct && subscription?.cancel_at;
   const disableFreePlan = isCurrentProduct && isCurrentFreeStatus;
   let alertData = {} as Record<string, any>;
-
-  console.log({ isPremiumProduct, isCurrentProduct, isCurrentFreeStatus });
 
   if (isCurrentProduct) {
     if (isPremiumProduct) {

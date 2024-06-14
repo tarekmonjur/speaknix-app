@@ -36,8 +36,6 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
     await dispatch(resetContextState({}));
   };
 
-  console.log(subscription);
-
   return (
     <GradientView>
       {(authLoading || isLoading) && <Loading />}
@@ -144,15 +142,15 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           )}
 
           {/* ===== TERMS OF SERVICES ===== */}
-          <View style={[styles.musicListView, styles.borderNull]}>
+          <TouchableOpacity
+            style={[styles.musicListView, styles.borderNull]}
+            onPress={() => navigation.navigate('Terms')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <View>
-              <Text style={[styles.textWhite]}>Terms of Service</Text>
-            </View>
-          </View>
+            <Text style={[styles.textWhite]}>Terms of Service</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </GradientView>

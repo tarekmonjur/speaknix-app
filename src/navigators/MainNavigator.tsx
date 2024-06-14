@@ -15,6 +15,7 @@ import VoiceLibraryScreen from './../screens/stacks/VoiceLibraryScreen';
 import TabNavigator from './TabNavigator.tsx';
 export const Stack = createStackNavigator<RootStackParamList>();
 
+import TermsScreen from '../screens/stacks/TermsScreen.tsx';
 import { RootStackParamList } from './../types';
 
 const MainNavigator = (): React.JSX.Element => {
@@ -69,6 +70,7 @@ const MainNavigator = (): React.JSX.Element => {
             component={EditVoiceScreen}
             options={{ headerShown: false }}
           />
+          <Stack.Screen name="Terms" component={TermsScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       </NavigationContainer>
     </>
