@@ -24,9 +24,6 @@ const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.E
   const [createSubscription, subscriptionResult] = useCreateSubscriptionMutation();
   const [updateSubscription, updateSubResult] = useUpdateSubscriptionMutation();
   const [cancelSubscription, cancelSubResult] = useCancelSubscriptionMutation();
-  console.log('product', data);
-  console.log('subscription', subscription);
-  console.log('subscriptionResult', subscriptionResult);
 
   const handlePressSubscription = async (product: Record<string, any>, action: string) => {
     if (action === 'subscribe') {

@@ -133,7 +133,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
             <View style={styles.leftContainer}>
               <Text style={styles.title}>{item.name}</Text>
               <View style={styles.label}>
-                {Object.entries(item.labels).map(([key, value]) => {
+                {Object.entries(item.labels ?? []).map(([key, value]) => {
                   return <Text style={styles.labelItem}>{`${key}: ${value}`}</Text>;
                 })}
               </View>
@@ -285,9 +285,8 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
               height,
             },
           }}>
-          <ScrollView style={styles.mainView}>
-            {/* Your X button component goes here */}
-            <View style={{ flex: 1, flexDirection: 'row' }}>
+          <View style={styles.mainView}>
+            <View style={{ flex: .06, flexDirection: 'row' }}>
               <View style={{ flexGrow: 1, alignItems: 'center', alignContent: 'center' }}>
                 {title && <Text style={styles.mainText}>{title}</Text>}
               </View>
@@ -302,8 +301,10 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
               </View>
             </View>
 
-            {renderItem(bottomSheetOptions, bottomSheetDefaultOptions)}
-          </ScrollView>
+            <ScrollView style={{flex: 1}}>
+              {renderItem(bottomSheetOptions, bottomSheetDefaultOptions)}
+            </ScrollView>
+          </View>
         </RBSheet>
       );
   }
@@ -312,24 +313,14 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    position: 'relative',
     padding: 10,
     paddingTop: 0,
-  },
-  xButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'green',
-    position: 'absolute',
-    top: -10,
-    right: 0,
-    paddingTop: 20,
   },
   mainText: {
     fontSize: 22,
     fontWeight: 'bold',
     color: 'white',
-    marginBottom: 20,
+    marginBottom: 5,
     textAlign: 'center',
   },
   subText: {

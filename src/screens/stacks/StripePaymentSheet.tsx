@@ -19,18 +19,21 @@ export default function StripePaymentSheet({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    console.log({ clientSecret });
     const initializePaymentSheet = async () => {
       setLoading(true);
-      const { error, paymentOption } = await initPaymentSheet({
+      const { error } = await initPaymentSheet({
         paymentIntentClientSecret: clientSecret,
         returnURL: 'speaknixapp://payment-sheet',
         allowsDelayedPaymentMethods: false,
         merchantDisplayName: merchantDisplayName,
       });
-      console.log({ error, paymentOption });
       if (error) {
-        console.error('error init payment sheet', error);
+        AlertNotification({
+          title: error?.code,
+          textBody: error?.message,
+          variant: AlertVarient.TOAST,
+          type: AlertType.DANGER,
+        });
       }
       setLoading(false);
     };

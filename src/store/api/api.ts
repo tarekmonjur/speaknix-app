@@ -4,6 +4,8 @@ import { Platform } from 'react-native';
 import { IApiResponse } from '../../types';
 import { getErrorResponse } from '../../utils';
 
+console.log({ APP_ENV });
+
 export const API_BASE_URL =
   APP_ENV === 'production'
     ? SPEAKN_API_BASE_URL

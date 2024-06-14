@@ -3,23 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>164443526019-99iai97h3gjh1o1arf449mjo8ddjkmv8.apps.googleusercontent.com</string>
+	<string>978743238045-qv4o2smqvf27mhrsec1v2p42vhs2lb5t.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.164443526019-99iai97h3gjh1o1arf449mjo8ddjkmv8</string>
-	<key>ANDROID_CLIENT_ID</key>
-	<string>164443526019-kfvlrto2jhnq5hj5ck5a0daoq21dq3r0.apps.googleusercontent.com</string>
+	<string>com.googleusercontent.apps.978743238045-qv4o2smqvf27mhrsec1v2p42vhs2lb5t</string>
 	<key>API_KEY</key>
-	<string>AIzaSyB0qlpQcF8AeFo9J0oHGXX4jQybl85hEPY</string>
+	<string>AIzaSyCsdesBwBbHWF3fDHyw0Wt3beFfbs6REn4</string>
 	<key>GCM_SENDER_ID</key>
-	<string>164443526019</string>
+	<string>978743238045</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>org.reactjs.native.speaknix.rfc1034identifier</string>
 	<key>PROJECT_ID</key>
-	<string>speaknix-app</string>
+	<string>snix-72987</string>
 	<key>STORAGE_BUCKET</key>
-	<string>speaknix-app.appspot.com</string>
+	<string>snix-72987.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:164443526019:ios:0c1290376a3bf58816dcb6</string>
+	<string>1:978743238045:ios:5c217d25379849c5bd6374</string>
 </dict>
 </plist>

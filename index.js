@@ -24,7 +24,6 @@ const WEB_CLIENT_ID = Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WE
 const Root = () => {
   useEffect(() => {
     GoogleSignin.configure({
-      // scopes: ['https://www.googleapis.com/auth/drive.readonly'],
       webClientId: WEB_CLIENT_ID,
       offlineAccess: true,
     });

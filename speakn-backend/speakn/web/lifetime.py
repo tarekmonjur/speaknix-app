@@ -72,8 +72,8 @@ async def _initialize_firebase(cred_data):
 
     :param cred_data: The Firebase credentials data.
     """
-    # cred = firebase_admin.credentials.Certificate(cred_data)
-    cred = firebase_admin.credentials.Certificate('./firebaseServiceAccount.json')
+    cred = firebase_admin.credentials.Certificate(cred_data)
+    # cred = firebase_admin.credentials.Certificate('./firebaseServiceAccount.json')
     firebase_admin.initialize_app(cred)
 
 

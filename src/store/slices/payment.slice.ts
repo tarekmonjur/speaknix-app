@@ -32,7 +32,7 @@ export const PaymentSlice = createApi({
       getProducts: build.query<IUnSafeObject<any>, void>({
         query: () => {
           return {
-            url: '/products',
+            url: '/products/',
             method: 'get',
             extraConfig: {
               responseType: 'json',

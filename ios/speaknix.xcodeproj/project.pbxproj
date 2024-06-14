@@ -33,7 +33,7 @@
 		C90E8A292BDECC6900F61EDB /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 287ADE3D2B7FE23A00CFC2C8 /* SimpleLineIcons.ttf */; };
 		C90E8A2A2BDECC6900F61EDB /* FontAwesome6_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 287ADE3E2B7FE23A00CFC2C8 /* FontAwesome6_Brands.ttf */; };
 		C90E8A2B2BDECC6900F61EDB /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 287ADE3F2B7FE23A00CFC2C8 /* MaterialIcons.ttf */; };
-		C960A0452BD54E1C00972D82 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = C9CEED982BD32D4C009539D4 /* GoogleService-Info.plist */; };
+		C9B7F98C2C1CA643003D5151 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = C9B7F98B2C1CA643003D5151 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -104,7 +104,7 @@
 		7637EE9BE34C73969F617301 /* Pods-speaknix-speaknixTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-speaknix-speaknixTests.release.xcconfig"; path = "Target Support Files/Pods-speaknix-speaknixTests/Pods-speaknix-speaknixTests.release.xcconfig"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = app/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BC66C48E28D2C6693913DC9A /* Pods-speaknix.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-speaknix.debug.xcconfig"; path = "Target Support Files/Pods-speaknix/Pods-speaknix.debug.xcconfig"; sourceTree = "<group>"; };
-		C9CEED982BD32D4C009539D4 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		C9B7F98B2C1CA643003D5151 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		C9DC9AC02BD2EB9200CAE277 /* hermes.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = hermes.xcframework; path = "Pods/hermes-engine/destroot/Library/Frameworks/universal/hermes.xcframework"; sourceTree = "<group>"; };
 		D85F9716CEC7713ABD06FF10 /* Pods-speaknix.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-speaknix.release.xcconfig"; path = "Target Support Files/Pods-speaknix/Pods-speaknix.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -150,7 +150,7 @@
 		13B07FAE1A68108700A75B9A /* app */ = {
 			isa = PBXGroup;
 			children = (
-				C9CEED982BD32D4C009539D4 /* GoogleService-Info.plist */,
+				C9B7F98B2C1CA643003D5151 /* GoogleService-Info.plist */,
 				287ADE2C2B7FE23A00CFC2C8 /* Fonts */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -358,9 +358,9 @@
 				C90E8A292BDECC6900F61EDB /* SimpleLineIcons.ttf in Resources */,
 				C90E8A2A2BDECC6900F61EDB /* FontAwesome6_Brands.ttf in Resources */,
 				C90E8A2B2BDECC6900F61EDB /* MaterialIcons.ttf in Resources */,
+				C9B7F98C2C1CA643003D5151 /* GoogleService-Info.plist in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				C960A0452BD54E1C00972D82 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

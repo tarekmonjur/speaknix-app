@@ -202,6 +202,7 @@ export const SpeechSlice = createApi({
             return { error: errors };
           }
         },
+        invalidatesTags: ['SpeechHistory'],
       }),
 
       getSpeechHistory: build.query<IUnSafeObject<any>, IQueryParams>({
