@@ -41,7 +41,7 @@ const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.E
   };
 
   return (
-    <GradientView customStyles={styles.customView}>
+    <GradientView customStyles={styles.customView} dismissKeyboard={false}>
       {(isLoading ||
         subLoading ||
         subscriptionResult.isLoading ||
@@ -53,14 +53,15 @@ const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.E
           <CrossBgIcon />
         </TouchableOpacity>
 
-        <Image style={{ width: '100%', height: 100 }} source={require('../../../assets/bg2.png')} />
-        <Image style={{ width: '100%', height: 100 }} source={require('../../../assets/bg2.png')} />
-        <Image style={{ width: '100%', height: 200 }} source={require('../../../assets/bg1.png')} />
+        <Image style={{ width: '100%', height: 100 }} source={require('../../../img/bg2.png')} />
+        <Image style={{ width: '100%', height: 100 }} source={require('../../../img/bg2.png')} />
+        <Image style={{ width: '100%', height: 200 }} source={require('../../../img/bg1.png')} />
       </View>
 
       {!subscriptionResult?.isSuccess && (
         <ScrollView
           style={styles.container}
+          keyboardShouldPersistTaps="handled"
           horizontal={true}
           showsHorizontalScrollIndicator={false}>
           {(data?.products ?? []).map((product: any, index: number) => (

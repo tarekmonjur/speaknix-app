@@ -10,7 +10,8 @@ export const API_BASE_URL =
   APP_ENV === 'production'
     ? SPEAKN_API_BASE_URL
     : Platform.OS === 'ios'
-    ? 'http://127.0.0.1:8000/api'
+    // ? 'http://127.0.0.1:8000/api'
+    ? 'http://169.254.224.95:8000/api'
     : 'http://192.168.1.104:8000/api';
 export const API_BASE_PREFIX = '/elevenlabs/v1';
 const DEFAULT_TIMEOUT = 30_000;

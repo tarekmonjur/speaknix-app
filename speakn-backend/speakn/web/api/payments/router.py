@@ -110,39 +110,44 @@ async def checkout_or_portal(
     :rtype: ResponseModel
     :raises HTTPException: If an error occurs while creating the session.
     """
-    try:
-        active_subscriptions = StripeSubscriptionHandler.list_subscriptions(
-                customer_id=dependancies.payload["user"].stripe_customer_id,
-            )["data"]
-        has_active_subscription = any(
-            sub for sub in active_subscriptions if sub["items"]["data"]
-        )
+    # try:
+        # active_subscriptions = StripeSubscriptionHandler.list_subscriptions(
+        #         customer_id=dependancies.payload["user"].stripe_customer_id,
+        #     )["data"]
+        # has_active_subscription = any(
+        #     sub for sub in active_subscriptions if sub["items"]["data"]
+        # )
 
-        if has_active_subscription:
-            subscriptions = StripeSubscriptionHandler.get_subscription(active_subscriptions[0]['id'])
-            if subscriptions.plan.product != checkout_data.product_id:
-                subscriptions = await create_subscription_session(
-                    product_id=checkout_data.product_id,
-                    customer_id=dependancies.payload["user"].stripe_customer_id,
-                )
-        else:
-            subscriptions = await create_subscription_session(
-                    product_id=checkout_data.product_id,
-                    customer_id=dependancies.payload["user"].stripe_customer_id,
-                )
+        # if has_active_subscription:
+        #     subscriptions = StripeSubscriptionHandler.get_subscription(active_subscriptions[0]['id'])
+        #     if subscriptions.plan.product != checkout_data.product_id:
+        #         subscriptions = await create_subscription_session(
+        #                 product_id=checkout_data.product_id,
+        #                 customer_id=dependancies.payload["user"].stripe_customer_id,
+        #             )
+        # else:
+        #     subscriptions = await create_subscription_session(
+        #             product_id=checkout_data.product_id,
+        #             customer_id=dependancies.payload["user"].stripe_customer_id,
+        #         )
 
-        return ResponseModel(
-                status=status.HTTP_200_OK,
-                success=True,
-                message="Session created successfully",
-                data=subscriptions,
-            )
-    except Exception as err:
-        print(err)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(err),
+    subscriptions = await create_subscription_session(
+        product_id=checkout_data.product_id,
+        customer_id=dependancies.payload["user"].stripe_customer_id,
+    )
+
+    return ResponseModel(
+            status=status.HTTP_200_OK,
+            success=True,
+            message="Session created successfully",
+            data=subscriptions,
         )
+    # except Exception as err:
+    #     print(err)
+    #     raise HTTPException(
+    #         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    #         detail=str(err),
+    #     )
 
 @router.post("/cancel-subscription", response_model=ResponseModel)
 @rate_limiter.limit("2/minute")

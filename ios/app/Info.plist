@@ -43,6 +43,8 @@
 		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 	</dict>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>Access to the Documents folder is required for storing downloaded files.</string>
