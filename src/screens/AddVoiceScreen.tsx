@@ -26,15 +26,15 @@ const AddVoiceScreen: React.FC<AddVoiceScreenProps> = ({ navigation }): React.JS
 
   // NAVIGATE FUNCTION..
   const navigateToScreen = (navigateTo: string) => {
-    if (subscription?.voice_limit <= 0) {
-      SubscriptionExceededAlert(navigation);
-      return;
-    }
     if (navigateTo === 'VoiceLibrary') {
       navigation.navigate('VoiceLibrary');
     }
 
     if (navigateTo === 'VoiceLabAdd') {
+      if (subscription?.voice_limit <= 0) {
+        SubscriptionExceededAlert(navigation);
+        return;
+      }
       navigation.navigate('VoiceLabAdd');
     }
   };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -98,7 +98,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       items.map((item, index) => {
         return (
           <TouchableOpacity
-            key={index}
+            key={index + item?.[optionProperty.id]}
             style={styles.pickerSelect}
             onPress={() => handleDefaultSelectOption(item)}>
             <View style={styles.leftContainer}>
@@ -127,13 +127,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       items.map((item, index) => {
         return (
           <TouchableOpacity
-            key={index}
+            key={index + item?.voice_id}
             style={styles.pickerSelect}
             onPress={() => handleSelectOption(item?.voice_id)}>
             <View style={styles.leftContainer}>
               <Text style={styles.title}>{item.name}</Text>
               <View style={styles.label}>
-                {Object.entries(item.labels).map(([key, value]) => {
+                {Object.entries(item.labels ?? []).map(([key, value]) => {
                   return <Text style={styles.labelItem}>{`${key}: ${value}`}</Text>;
                 })}
               </View>
@@ -161,7 +161,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       items.map((item, index) => {
         return (
           <TouchableOpacity
-            key={index}
+            key={index + item?.model_id}
             style={styles.pickerSelect}
             onPress={() => handleSelectOption(item?.model_id)}>
             <View style={styles.leftContainer}>
@@ -177,6 +177,15 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
       })
     );
   };
+
+  useEffect(() => {
+    if (options?.length && !bottomSheetOptions?.length) {
+      setOptions(options);
+    }
+    if (defaultOptions?.length && !bottomSheetDefaultOptions?.length) {
+      setDefaultOptions(defaultOptions);
+    }
+  }, [options, defaultOptions]);
 
   const renderItem = (items: Records, defaultItems: Records = []) => {
     switch (variant?.toUpperCase()) {
@@ -276,9 +285,8 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
               height,
             },
           }}>
-          <ScrollView style={styles.mainView}>
-            {/* Your X button component goes here */}
-            <View style={{ flex: 1, flexDirection: 'row' }}>
+          <View style={styles.mainView}>
+            <View style={{ flex: .06, flexDirection: 'row' }}>
               <View style={{ flexGrow: 1, alignItems: 'center', alignContent: 'center' }}>
                 {title && <Text style={styles.mainText}>{title}</Text>}
               </View>
@@ -293,8 +301,10 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
               </View>
             </View>
 
-            {renderItem(bottomSheetOptions, bottomSheetDefaultOptions)}
-          </ScrollView>
+            <ScrollView style={{flex: 1}}>
+              {renderItem(bottomSheetOptions, bottomSheetDefaultOptions)}
+            </ScrollView>
+          </View>
         </RBSheet>
       );
   }
@@ -303,24 +313,14 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ children, ...rest }) => {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    position: 'relative',
     padding: 10,
     paddingTop: 0,
-  },
-  xButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'green',
-    position: 'absolute',
-    top: -10,
-    right: 0,
-    paddingTop: 20,
   },
   mainText: {
     fontSize: 22,
     fontWeight: 'bold',
     color: 'white',
-    marginBottom: 20,
+    marginBottom: 5,
     textAlign: 'center',
   },
   subText: {

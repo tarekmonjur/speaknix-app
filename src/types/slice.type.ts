@@ -22,3 +22,9 @@ export interface IQueryResponse<T = IApiResponse> {
   data?: T;
   error?: T;
 }
+
+export interface IQueryParams {
+  page: number;
+  perPage?: number;
+  [key: string]: any;
+}

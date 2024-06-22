@@ -130,7 +130,11 @@ I had the same issue and solved by installing this gem
 and then running this in my ios folder
 > arch -x86_64 pod install
 
-
+### Bundle ios
+```
+npx react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios'
+npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output ios/main.jsbundle --assets-dest ios
+```
 
 
 # Learn More

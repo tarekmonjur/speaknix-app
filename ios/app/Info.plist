@@ -27,7 +27,9 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>speaknixapp</string>
 				<string>com.googleusercontent.apps.164443526019-99iai97h3gjh1o1arf449mjo8ddjkmv8</string>
+				<string>com.googleusercontent.apps.978743238045-qv4o2smqvf27mhrsec1v2p42vhs2lb5t</string>
 			</array>
 		</dict>
 	</array>
@@ -42,8 +44,27 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSFileProviderDomain</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<string>speaknixapp</string>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<true/>
+	<!-- <string>Access to the Documents folder is required for storing voice files.</string> -->
+	<key>NSDownloadsFolderUsageDescription</key>
+	<true/>
+	<!-- <string>Access to the Download folder is required for storing voice files.</string> -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<true/>
+	<!-- <string>Access to the Location folder is required for storing voice files.</string> -->
+	<key>NSAppFilesUsageDescription</key>
+	<true/>
+	<!-- <string>Access to the Location folder is required for storing voice files.</string> -->
 	<key>UIAppFonts</key>
 	<array>
 		<string>Zocial.ttf</string>
@@ -80,11 +101,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>NSDocumentsFolderUsageDescription</key>
-	<string>Access to the Documents folder is required for storing downloaded files.</string>
-	<key>NSDownloadsFolderUsageDescription</key>
-	<string>Access to the Download folder is required for storing downloaded files.</string>
-	<key>UIFileSharingEnabled</key>
-	<true/>
 </dict>
 </plist>

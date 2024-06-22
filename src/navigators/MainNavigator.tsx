@@ -2,10 +2,10 @@ import React from 'react';
 
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+import PremadeVoiceScreen from '../screens/stacks/PremadeVoiceScreen.tsx';
 import AddProjectScreen from './../screens/stacks/AddProjectScreen';
 import EditVoiceScreen from './../screens/stacks/EditVoiceScreen';
 import GenerateVoiceScreen from './../screens/stacks/GenerateVoiceScreen';
-import GeneratedVoiceScreen from './../screens/stacks/GeneratedVoiceScreen';
 import PackageScreen from './../screens/stacks/PackageScreen';
 import ProjectScreen from './../screens/stacks/ProjectScreen';
 import SpeechHistoryScreen from './../screens/stacks/SpeechHistoryScreen';
@@ -15,6 +15,7 @@ import VoiceLibraryScreen from './../screens/stacks/VoiceLibraryScreen';
 import TabNavigator from './TabNavigator.tsx';
 export const Stack = createStackNavigator<RootStackParamList>();
 
+import TermsScreen from '../screens/stacks/TermsScreen.tsx';
 import { RootStackParamList } from './../types';
 
 const MainNavigator = (): React.JSX.Element => {
@@ -40,8 +41,8 @@ const MainNavigator = (): React.JSX.Element => {
             options={{ headerShown: false }}
           />
           <Stack.Screen
-            name="GeneratedVoice"
-            component={GeneratedVoiceScreen}
+            name="PremadeVoice"
+            component={PremadeVoiceScreen}
             options={{ headerShown: false }}
           />
           <Stack.Screen
@@ -69,6 +70,7 @@ const MainNavigator = (): React.JSX.Element => {
             component={EditVoiceScreen}
             options={{ headerShown: false }}
           />
+          <Stack.Screen name="Terms" component={TermsScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       </NavigationContainer>
     </>

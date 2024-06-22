@@ -1,26 +1,34 @@
 import { StackScreenProps } from '@react-navigation/stack';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSelector } from 'react-redux';
 import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
 import Loading from '../../components/common/Loading';
-import VoiceCard from '../../components/common/VoiceCard';
+import VoiceLabHistory from '../../components/stacks/VoiceLabHistory';
 import Button from '../../components/widgets/Button';
-import {
-  contextLoadingSelector,
-  useGetSubscriptionDetailsQuery,
-  voicesSelector,
-} from '../../store';
-import { RootStackParamList } from '../../types';
+import { contextLoadingSelector, useGetSubscriptionDetailsQuery } from '../../store';
+import { MainTabParamList, RootStackParamList } from '../../types';
 import { SubscriptionExceededAlert } from '../../utils';
 
-interface VoiceLabAddScreenProp extends StackScreenProps<RootStackParamList, 'VoiceLabAdd'> {}
+type VoiceStackList = Partial<
+  Pick<RootStackParamList, 'GenerateVoice' | 'VoiceLabAdd'> &
+    Pick<MainTabParamList, 'SpeechSynthesis'>
+>;
+
+interface VoiceLabAddScreenProp extends StackScreenProps<VoiceStackList, 'VoiceLabAdd'> {}
 
 const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): React.JSX.Element => {
   const { data: subscription, isLoading, isFetching } = useGetSubscriptionDetailsQuery();
   const contextLoading = useSelector(contextLoadingSelector);
-  const voices = useSelector(voicesSelector);
+
+  const addVoice = () => {
+    if (subscription?.voices_remaining > 0) {
+      navigation.navigate('GenerateVoice');
+    } else {
+      SubscriptionExceededAlert(navigation);
+    }
+  };
 
   return (
     <GradientView>
@@ -33,28 +41,10 @@ const VoiceLabAddScreen: React.FC<VoiceLabAddScreenProp> = ({ navigation }): Rea
           title="Add Voice"
           variant="add"
           disabled={isLoading || isFetching}
-          onPress={() => {
-            if (subscription?.voices_remaining > 0) {
-              navigation.navigate('GenerateVoice');
-            } else {
-              SubscriptionExceededAlert(navigation);
-            }
-          }}
+          onPress={addVoice}
         />
 
-        {(voices ?? []).length > 0 && <Text style={styles.projectTitleText}>Voice List</Text>}
-        <ScrollView style={styles.mainView} showsVerticalScrollIndicator={false}>
-          {(voices ?? [])?.map(voice => (
-            <VoiceCard
-              title={voice?.name as string}
-              variant="history"
-              age={voice?.labels?.age}
-              accent={voice?.labels?.accent}
-              gender={voice?.labels?.gender}
-              voiceId={voice?.voice_id as string}
-            />
-          ))}
-        </ScrollView>
+        <VoiceLabHistory title={'Voice List'} navigation={navigation} />
       </View>
     </GradientView>
   );

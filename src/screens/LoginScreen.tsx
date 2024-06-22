@@ -135,7 +135,7 @@ export default function LoginScreen({
                   autoComplete="username"
                   autoCapitalize="none"
                   value={formData.email}
-                  onChangeText={value => handleChange('username', value)}
+                  onChangeText={value => handleChange('email', value)}
                   placeholderTextColor={SECONDARY_INPUT_FIELD_COLOR}
                 />
               </View>

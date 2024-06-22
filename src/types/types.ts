@@ -8,12 +8,13 @@ export type RootStackParamList = {
   Package: undefined;
   VoiceLabAdd: undefined;
   GenerateVoice: undefined;
-  GeneratedVoice: undefined;
+  PremadeVoice: undefined;
   SpeechHistory: undefined;
   Projects: undefined;
   AddProject: undefined;
   VoiceHistory: undefined;
   EditVoice: undefined;
+  Terms: undefined;
 };
 
 export type MainTabParamList = {
@@ -65,4 +66,5 @@ export type ISliderRange = {
   minLength?: number;
   maxLength?: number;
   handleSliderValueChange?: (value: number) => void;
+  disable?: boolean;
 };

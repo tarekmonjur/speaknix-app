@@ -2,14 +2,28 @@ import React, { ReactNode } from 'react';
 import { Platform, StatusBar, StyleSheet } from 'react-native';
 import BVLinearGradient from 'react-native-linear-gradient';
 import { DARK_BG_COLOR, SECONDARY_DARK_BG_COLOR } from '../../types';
+import { DismissKeyboard } from './DissmissKeyboard';
 
 interface PropsTypes {
   children?: ReactNode;
   customStyles?: Object;
+  dismissKeyboard?: boolean;
 }
 
 const GradientView = ({ children, ...rest }: PropsTypes): React.JSX.Element => {
-  const { customStyles }: any = rest;
+  const { customStyles, dismissKeyboard = false }: any = rest;
+
+  if (dismissKeyboard) {
+    return (
+      <DismissKeyboard>
+        <BVLinearGradient
+          colors={[SECONDARY_DARK_BG_COLOR, DARK_BG_COLOR]}
+          style={[styles.container, customStyles]}>
+          {children}
+        </BVLinearGradient>
+      </DismissKeyboard>
+    );
+  }
 
   return (
     <BVLinearGradient

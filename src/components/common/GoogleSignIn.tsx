@@ -33,7 +33,6 @@ export default function GoogleSignIn({
       const userCredential = await auth().signInWithCredential(googleCredential);
       const firebaseToken = await userCredential.user.getIdToken();
       setMessage({ type: EMessageType.SUCCESS, text: 'Success Google Auth. Please wait...' });
-      console.log(firebaseToken);
       try {
         const payload: IAuthProvider = { authAction, firebaseToken };
         const response = await dispatch(authProvider(payload)).unwrap();

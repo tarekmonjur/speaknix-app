@@ -16,6 +16,7 @@ interface SelectorDropdownProp {
   setSelectedOption?: any;
   pickerRef: any;
   position?: number;
+  disabled?: boolean;
 }
 
 const SelectorDropdown = ({
@@ -26,6 +27,7 @@ const SelectorDropdown = ({
   selectedOption,
   setSelectedOption,
   position,
+  disabled,
 }: SelectorDropdownProp): React.JSX.Element => {
   const optionProperty = optionProps ?? {
     id: 'code',
@@ -48,7 +50,10 @@ const SelectorDropdown = ({
         height={screenHeight * (position ?? 0.8)}
       />
 
-      <TouchableOpacity style={styles.selectorWrapper} onPress={() => pickerRef?.current?.open()}>
+      <TouchableOpacity
+        style={styles.selectorWrapper}
+        disabled={disabled ?? false}
+        onPress={() => pickerRef?.current?.open()}>
         <Text style={[styles.textWhite, styles.title]}>{title}</Text>
 
         <View style={styles.optionPanelWrapper}>

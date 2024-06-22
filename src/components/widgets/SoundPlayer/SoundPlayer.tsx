@@ -8,6 +8,7 @@ import { DownloadIcon, MusicPlayIcon, MusicRecapIcon } from '../../icons';
 import { IDownloadButton, IInitPlayer, IPlayButton, IPlaySound, IPlayer } from './type';
 
 export const SoundPlayer = async ({
+  fileName,
   filePath,
   onPlaying,
   onLoading,
@@ -17,7 +18,10 @@ export const SoundPlayer = async ({
     // console.log('filePath', filePath, Sound.DOCUMENT);
 
     return new Promise((resolve, _reject) => {
-      const sound = new Sound(filePath, SOUND_TEMP_LOCATION, error => {
+      const location = fileName ? SOUND_TEMP_LOCATION : '';
+      const path = fileName ? fileName : filePath;
+      console.log('loadSound', location, path);
+      const sound = new Sound(path, location, error => {
         if (error) {
           AlertNotification({
             title: 'Warning!!',
@@ -37,7 +41,7 @@ export const SoundPlayer = async ({
   var player: Sound | null = null;
   var timeId: any;
 
-  if (filePath) {
+  if (fileName || filePath) {
     onLoading && onLoading(true);
     player = await loadSound();
     onLoading && onLoading(false);
@@ -131,7 +135,7 @@ export const SoundPlayer = async ({
   };
 
   const renderPlayButton = (args: IPlayButton): React.JSX.Element => {
-    const { playing, playLoading, handleGenerate, style } = args;
+    const { playing, playLoading, onPress, style } = args;
     if (player && !playLoading) {
       return (
         <TouchableOpacity onPress={handlePlaying}>
@@ -154,7 +158,7 @@ export const SoundPlayer = async ({
 
     if (!player && !playLoading) {
       return (
-        <TouchableOpacity onPress={handleGenerate}>
+        <TouchableOpacity onPress={onPress}>
           <MusicPlayIcon width={style?.size ?? 50} height={style?.size ?? 50} />
         </TouchableOpacity>
       );
@@ -179,13 +183,7 @@ export const SoundPlayer = async ({
     const { downloadFilePath = '', style } = args;
     const fileLocation = (downloadFilePath ?? filePath) as string;
     const handleDownload = async () => {
-      const result = await moveFileToDownloadFolder(fileLocation);
-      AlertNotification({
-        title: `Download ${result.success ? 'Success' : 'Failed'}!`,
-        textBody: result?.message,
-        variant: AlertVarient.TOAST,
-        type: result.success ? AlertType.SUCCESS : AlertType.WARNING,
-      });
+      await moveFileToDownloadFolder(fileLocation);
     };
 
     if (fileLocation) {
@@ -200,7 +198,11 @@ export const SoundPlayer = async ({
       );
     } else {
       return (
-        <DownloadIcon color={MUTED_COLOR} width={style?.size ?? 22} height={style?.size ?? 22} />
+        <DownloadIcon
+          color={style?.color ?? MUTED_COLOR}
+          width={style?.size ?? 22}
+          height={style?.size ?? 22}
+        />
       );
     }
   };
@@ -211,6 +213,7 @@ export const SoundPlayer = async ({
     stop,
     pause,
     loop,
+    fileName,
     filePath,
     renderPlayButton,
     renderLoopButton,
@@ -222,15 +225,32 @@ const InitSoundPlayer = async ({
   setPlaying,
   setPlayLoading,
   setPlayer,
+  fileName = '',
   filePath = '',
 }: IInitPlayer) => {
   const playSound = await SoundPlayer({
+    fileName,
     filePath,
     onPlaying: setPlaying,
     onLoading: setPlayLoading,
   });
   setPlayer(playSound);
   return playSound;
+};
+
+// Initialize Sound object when audioPreviewLink changes
+export const initializeSound = async (previewLink: string): Promise<Sound | null> => {
+  return new Promise((resolve, _reject) => {
+    const newSound = new Sound(previewLink, '', error => {
+      if (error) {
+        console.error('Error loading sound:', error);
+        resolve(null);
+      } else {
+        newSound.setVolume(1);
+        resolve(newSound);
+      }
+    });
+  });
 };
 
 export default InitSoundPlayer;

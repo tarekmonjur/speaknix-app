@@ -35,8 +35,8 @@ export const ProgressBar = ({
   },
   options = { bar: true, timer: true },
 }: IProgressBar): React.JSX.Element => {
-  const duration = player?.player?.getDuration() ?? 0;
-  const loop = player?.player?.getNumberOfLoops();
+  const duration = player?.getDuration() ?? 0;
+  const loop = player?.getNumberOfLoops();
   const progressValue = useSharedValue(0);
   const cache = useSharedValue(0);
   const min = useSharedValue(0);
@@ -47,12 +47,15 @@ export const ProgressBar = ({
   const [refresh, seRefresh] = useState(0);
 
   useEffect(() => {
-    player?.player?.getCurrentTime((value, isPlaying) => {
+    player?.getCurrentTime((value, isPlaying) => {
       if (value <= 0 && !isPlaying) {
         cache.value = 0;
         progressValue.value = 0;
         setProgress(0);
         loop === -1 && seRefresh(refresh + 1);
+      } else {
+        progressValue.value = value < 1 ? 1 : value;
+        setProgress(progressValue.value);
       }
     });
 
@@ -93,7 +96,7 @@ export const ProgressBar = ({
             cache={cache}
             theme={sliderTheme}
             bubble={value => {
-              player.player?.setCurrentTime(value);
+              player?.setCurrentTime(value);
               return String(formatSeconds(value));
             }}
           />

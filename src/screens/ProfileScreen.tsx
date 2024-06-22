@@ -7,7 +7,13 @@ import Header from '../components/common/Header';
 import Loading from '../components/common/Loading';
 import PremiumCard from '../components/common/PremiumCard';
 import { MusicListIcon, ProfileAvatarIcon } from '../components/icons';
-import { authLoadingSelector, authLogout, resetContextState, userDetailsSelector } from '../store';
+import {
+  authLoadingSelector,
+  authLogout,
+  resetContextState,
+  useGetSubscriptionDetailsQuery,
+  userDetailsSelector,
+} from '../store';
 import { useAppDispatch } from '../store/hooks';
 import { IUnSafeObject, MainTabParamList, RootStackParamList } from '../types';
 
@@ -20,17 +26,19 @@ interface ProfileScreenProps {
 }
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.Element => {
+  const { data: subscription, isLoading } = useGetSubscriptionDetailsQuery();
   const dispatch = useAppDispatch();
   const authLoading = useSelector(authLoadingSelector);
   const userDetails = useSelector(userDetailsSelector) as IUnSafeObject<any>;
+
   const handleLogout = async () => {
     await dispatch(authLogout());
-    dispatch(resetContextState({}));
+    await dispatch(resetContextState({}));
   };
 
   return (
     <GradientView>
-      {authLoading && <Loading />}
+      {(authLoading || isLoading) && <Loading />}
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Header title="Profile" />
@@ -69,15 +77,6 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
             <Text style={[styles.textWhite]}>Speech History</Text>
           </TouchableOpacity>
 
-          {/* ===== VOICE HISTORY ===== */}
-          {/* <TouchableOpacity style={styles.musicListView} onPress={() => navigation.navigate('VoiceHistory')}>
-            <View>
-              <MusicListIcon />
-            </View>
-
-            <Text style={[styles.textWhite]}>Voice History</Text>
-          </TouchableOpacity> */}
-
           {/* ===== VOICE LAB ===== */}
           <TouchableOpacity
             style={styles.musicListView}
@@ -103,12 +102,12 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           {/* ===== GENERATED VOICE ===== */}
           <TouchableOpacity
             style={styles.musicListView}
-            onPress={() => navigation.navigate('GeneratedVoice')}>
+            onPress={() => navigation.navigate('PremadeVoice')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <Text style={[styles.textWhite]}>Generated Voice</Text>
+            <Text style={[styles.textWhite]}>Premade Voice</Text>
           </TouchableOpacity>
 
           {/* ===== PROJECTS ===== */}
@@ -123,23 +122,35 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }): React.JSX.
           </TouchableOpacity>
 
           {/* THE PREMIUM CARD */}
-          <PremiumCard
-            title="Experience Premium!"
-            subtitle="Enjoy all voice effects and export files"
-            buttonText="Get Started"
-            buttonPress={() => navigation.navigate('Package')}
-          />
+          {subscription?.subscription_status === 'free' ? (
+            <PremiumCard
+              title="Experience Premium!"
+              subtitle="Enjoy all voice effects and export files"
+              buttonText="Get Started"
+              buttonPress={() => navigation.navigate('Package')}
+            />
+          ) : (
+            <PremiumCard
+              title={subscription?.plan_name}
+              subtitle="Enjoy all voice effects and export files"
+              voice={subscription?.voices_remaining}
+              characters={subscription?.remaining_characters}
+              subscriptionEnd={subscription?.next_character_reset}
+              buttonText="Upgrade Plan"
+              buttonPress={() => navigation.navigate('Package')}
+            />
+          )}
 
           {/* ===== TERMS OF SERVICES ===== */}
-          <View style={[styles.musicListView, styles.borderNull]}>
+          <TouchableOpacity
+            style={[styles.musicListView, styles.borderNull]}
+            onPress={() => navigation.navigate('Terms')}>
             <View>
               <MusicListIcon />
             </View>
 
-            <View>
-              <Text style={[styles.textWhite]}>Terms of Service</Text>
-            </View>
-          </View>
+            <Text style={[styles.textWhite]}>Terms of Service</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </GradientView>
@@ -164,7 +175,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 10,
-    justifyContent: 'left',
     marginTop: 30,
     marginLeft: 10,
     marginBottom: 60,

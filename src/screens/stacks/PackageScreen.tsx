@@ -1,101 +1,107 @@
-import React from "react";
-import { View, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
-import GradientView from '../../components/common/GradientView';
-import { CrossBgIcon } from '../../components/icons';
 import { StackScreenProps } from '@react-navigation/stack';
+import React, { useState } from 'react';
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import GradientView from '../../components/common/GradientView';
+import Loading from '../../components/common/Loading';
+import { CrossBgIcon } from '../../components/icons';
+import PackageCard from '../../components/stacks/PackageCard';
+import {
+  useCancelSubscriptionMutation,
+  useCreateSubscriptionMutation,
+  useGetProductsQuery,
+  useGetSubscriptionDetailsQuery,
+  useUpdateSubscriptionMutation,
+} from '../../store';
 import { RootStackParamList } from '../../types';
-import PackageCard from "../../components/stacks/PackageCard";
+import StripePaymentSheet from './StripePaymentSheet';
 
-interface PackageScreenProp extends StackScreenProps<RootStackParamList, 'Package'> { };
+interface PackageScreenProp extends StackScreenProps<RootStackParamList, 'Package'> {}
 
 const PackageScreen: React.FC<PackageScreenProp> = ({ navigation }): React.JSX.Element => {
-    return (
-        <GradientView customStyles={styles.customView}>
-            <ScrollView showsVerticalScrollIndicator={false}>
-                <View>
-                    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.crossIcon}>
-                        <CrossBgIcon />
-                    </TouchableOpacity>
+  const [subProduct, setSubProduct] = useState<any>(null);
+  const { data, isLoading } = useGetProductsQuery();
+  const { data: subscription, isLoading: subLoading, refetch } = useGetSubscriptionDetailsQuery();
+  const [createSubscription, subscriptionResult] = useCreateSubscriptionMutation();
+  const [updateSubscription, updateSubResult] = useUpdateSubscriptionMutation();
+  const [cancelSubscription, cancelSubResult] = useCancelSubscriptionMutation();
 
-                    <Image
-                        style={{ width: '100%', height: 100, }}
-                        source={require('../../../assets/bg2.png')}
-                    />
-                    <Image
-                        style={{ width: '100%', height: 100, }}
-                        source={require('../../../assets/bg2.png')}
-                    />
-                    <Image
-                        style={{ width: '100%', height: 200 }}
-                        source={require('../../../assets/bg1.png')}
-                    />
-                </View>
+  const handlePressSubscription = async (product: Record<string, any>, action: string) => {
+    if (action === 'subscribe') {
+      await createSubscription({ product_id: product.id });
+    } else if (action === 'downgrade' || action === 'upgrade') {
+      await updateSubscription({ product_id: product.id, resume: false });
+    } else if (action === 'resume') {
+      await updateSubscription({ product_id: product.id, resume: true });
+    } else if (action === 'cancel') {
+      await cancelSubscription({ product_id: product.id });
+    }
+    refetch();
 
+    setSubProduct(product);
+  };
 
-                <ScrollView style={styles.container} horizontal={true} showsHorizontalScrollIndicator={false}>
-                    <PackageCard
-                        title="Basic"
-                        content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
-                        includes={[
-                            "All the benefits of the Starter Pack",
-                            "Monthly quota of 100,000 characters",
-                            "Craft up to 30 tailor-made voices",
-                            "Advanced Voice Cloning",
-                            "Pristine audio output at 96kbps"
-                        ]}
-                        trialText="Try 7 days free, then $20/month"
-                        buttonText="Get Started"
-                    />
+  return (
+    <GradientView customStyles={styles.customView} dismissKeyboard={false}>
+      {(isLoading ||
+        subLoading ||
+        subscriptionResult.isLoading ||
+        updateSubResult?.isLoading ||
+        cancelSubResult?.isLoading) && <Loading />}
 
-                    <PackageCard
-                        title="Pro Plan"
-                        content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
-                        includes={[
-                            "All the benefits of the Starter Pack",
-                            "Monthly quota of 100,000 characters",
-                            "Craft up to 30 tailor-made voices",
-                            "Advanced Voice Cloning",
-                            "Pristine audio output at 96kbps"
-                        ]}
-                        trialText="Try 7 days free, then $20/month"
-                        buttonText="Get Started"
-                    />
+      <View>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.crossIcon}>
+          <CrossBgIcon />
+        </TouchableOpacity>
 
-                    <PackageCard
-                        title="Premium Plan"
-                        content="Ideal for creators aiming for captivating narrations and an introduction to Professional Voice Cloning."
-                        includes={[
-                            "All the benefits of the Starter Pack",
-                            "Monthly quota of 100,000 characters",
-                            "Craft up to 30 tailor-made voices",
-                            "Advanced Voice Cloning",
-                            "Pristine audio output at 96kbps"
-                        ]}
-                        trialText="Try 7 days free, then $20/month"
-                        buttonText="Get Started"
-                    />
-                </ScrollView>
-            </ScrollView>
+        <Image style={{ width: '100%', height: 100 }} source={require('../../../img/bg2.png')} />
+        <Image style={{ width: '100%', height: 100 }} source={require('../../../img/bg2.png')} />
+        <Image style={{ width: '100%', height: 200 }} source={require('../../../img/bg1.png')} />
+      </View>
 
-        </GradientView>
-    );
+      {!subscriptionResult?.isSuccess && (
+        <ScrollView
+          style={styles.container}
+          keyboardShouldPersistTaps="handled"
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}>
+          {(data?.products ?? []).map((product: any, index: number) => (
+            <PackageCard
+              key={'product' + index + product?.id}
+              product={product ?? {}}
+              subscription={subscription ?? {}}
+              onPress={handlePressSubscription}
+            />
+          ))}
+        </ScrollView>
+      )}
+
+      {subscriptionResult?.isSuccess && (
+        <StripePaymentSheet
+          navigation={navigation}
+          clientSecret={subscriptionResult?.data?.latest_invoice.payment_intent.client_secret}
+          product={subProduct}
+          subscription={subscriptionResult?.data}
+        />
+      )}
+    </GradientView>
+  );
 };
 
 const styles = StyleSheet.create({
-    customView: {
-        padding: 10,
-        paddingTop: 0,
-        marginTop: -80,
-    },
-    crossIcon: {
-        position: 'absolute',
-        top: 150,
-        right: 15,
-        zIndex: 9999,
-    },
-    container: {
-        flex: 1,
-    }
+  customView: {
+    padding: 0,
+    paddingTop: 0,
+    marginTop: -80,
+  },
+  crossIcon: {
+    position: 'absolute',
+    top: 150,
+    right: 15,
+    zIndex: 9999,
+  },
+  container: {
+    flex: 1,
+  },
 });
 
 export default PackageScreen;

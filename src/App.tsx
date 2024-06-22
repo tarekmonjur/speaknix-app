@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import { StatusBar } from 'react-native';
+import { useStripe } from '@stripe/stripe-react-native';
+import React, { useCallback, useEffect } from 'react';
+import { Linking, StatusBar } from 'react-native';
 import { useSelector } from 'react-redux';
 import AuthNavigator from './navigators/AuthNavigator';
 import MainNavigator from './navigators/MainNavigator';
@@ -18,6 +19,7 @@ import { fetchDefaultVoiceSettings, fetchLabels } from './store/actions';
 import { useAppDispatch } from './store/hooks';
 
 const App = (): React.JSX.Element => {
+  const { handleURLCallback } = useStripe();
   const dispatch = useAppDispatch();
   const isAccessToken = useSelector(accessTokenSelector);
   const isAccessTokeExpired = useSelector(accessTokeExpiredSelector);
@@ -25,7 +27,6 @@ const App = (): React.JSX.Element => {
   const contextLoading = useSelector(contextLoadingSelector);
   const labels = useSelector(labelsSelector);
   const voiceSettings = useSelector(defaultVoiceSettingsSelector);
-  console.log('APP.....', isAccessToken, isAccessTokeExpired);
 
   useEffect(() => {
     if (isAccessToken && isAccessTokeExpired) {
@@ -43,6 +44,38 @@ const App = (): React.JSX.Element => {
       }
     }
   }, [isAccessToken, isAccessTokeExpired, dispatch]);
+
+  const handleDeepLink = useCallback(
+    async (url: string | null) => {
+      if (url) {
+        const stripeHandled = await handleURLCallback(url);
+        if (stripeHandled) {
+          console.log({ stripeHandled, url });
+          // This was a Stripe URL - you can return or add extra handling here as you see fit
+        } else {
+          // This was NOT a Stripe URL – handle as you normally would
+          console.log({ stripeHandled, url });
+        }
+      }
+    },
+    [handleURLCallback],
+  );
+
+  useEffect(() => {
+    const getUrlAsync = async () => {
+      const initialUrl = await Linking.getInitialURL();
+      handleDeepLink(initialUrl);
+    };
+
+    getUrlAsync();
+
+    const deepLinkListener = Linking.addEventListener('url', (event: { url: string }) => {
+      console.log({event});
+      handleDeepLink(event.url);
+    });
+
+    return () => deepLinkListener.remove();
+  });
 
   if (!isAccessToken) {
     return (

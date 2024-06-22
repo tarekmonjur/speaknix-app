@@ -28,7 +28,7 @@ export default function SplashScreen({ loading }: Props): React.JSX.Element {
   return (
     <View style={styles.container}>
       <ImageBackground
-        source={require('./../../assets/logo.png')}
+        source={require('./../../img/logo.png')}
         resizeMode="center"
         style={styles.item}>
         {loading && <ActivityIndicator size="large" color={styles.text.color} />}

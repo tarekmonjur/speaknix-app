@@ -10,6 +10,7 @@ const SliderRange = ({
   minLength = 0,
   maxLength = 2,
   handleSliderValueChange,
+  disable,
 }: ISliderRange) => {
   const progress = useSharedValue(progressLength);
   const min = useSharedValue(minLength);
@@ -34,6 +35,7 @@ const SliderRange = ({
         minimumValue={min}
         maximumValue={max}
         onValueChange={handleSliderValueChange}
+        disable={disable ?? false}
       />
 
       <View style={styles.selectorTintWrapper}>

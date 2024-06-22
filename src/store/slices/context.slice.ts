@@ -38,8 +38,8 @@ export const ContextSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    builder.addCase(REHYDRATE, (state, action) => {
-      console.log('ContextSlice REHYDRATE', { state, action });
+    builder.addCase(REHYDRATE, (state, _action) => {
+      // console.log('ContextSlice REHYDRATE', { state, _action });
       if (state.voices === null || state.models === null) {
         state.voices = null;
         state.models = null;

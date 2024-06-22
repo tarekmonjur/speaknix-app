@@ -1,11 +1,11 @@
 import { StackScreenProps } from '@react-navigation/stack';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import GradientView from '../../components/common/GradientView';
 import Header from '../../components/common/Header';
+import LoadMore from '../../components/common/LoadMore';
 import Loading from '../../components/common/Loading';
 import VoiceLibraryCard from '../../components/common/VoiceLibraryCard';
-import Button from '../../components/widgets/Button';
 import { useGetVoiceLibraryQuery } from '../../store';
 import { RootStackParamList } from '../../types';
 
@@ -14,54 +14,80 @@ interface VoiceLibraryScreenProp extends StackScreenProps<RootStackParamList, 'V
 const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
   navigation,
 }): React.JSX.Element => {
-  const [page, setPage] = useState<number>(96);
-  const { data, isLoading } = useGetVoiceLibraryQuery(page);
+  const [page, setPage] = useState<number>(1);
+  const { data, isLoading, error, reset } = useGetVoiceLibraryQuery(page ?? 1);
+  console.log(isLoading, error, data);
+  const pausePreviousPlaying = useRef<() => void>();
+
+  const handlePlayStart = (handlePause: any) => {
+    if (pausePreviousPlaying.current) {
+      pausePreviousPlaying.current();
+    }
+    pausePreviousPlaying.current = handlePause;
+  };
+
+  const handleAddVoice = (item: any) => {
+    const voice: any = {
+      ...item,
+      name: item?.descriptive,
+      description: item?.description,
+      labels: {
+        age: item?.age,
+        gender: item?.gender,
+        accent: item?.accent,
+      },
+    };
+    navigation.navigate('GenerateVoice', { ...voice, action: 'add' });
+  };
+
+  useEffect(() => {
+    if (error?.message === 'ECONNABORTED') {
+      reset();
+    }
+  }, [error?.message]);
 
   // RENDERING THE VOICE LIBRARY CARDS ITEMS..
   const renderVoiceLibraryCards = (voiceLibraryData: any[]) => {
     return voiceLibraryData.map((item, index) => (
       <VoiceLibraryCard
-        key={index + item?.voice_id}
+        key={'library' + index + item?.voice_id}
         title={item.category}
         age={item.age}
         gender={item.gender}
         userName={item.name}
         voiceCount={item.cloned_by_count}
         region={item.accent}
+        previewLink={item?.preview_url}
+        onPlayStart={handlePlayStart}
+        onPressButton={() => handleAddVoice(item)}
       />
     ));
   };
 
-  const renderLoadMore = () => {
-    return (
-      <View style={{ flexGrow: 1, alignItems: 'center', marginBottom: 10 }}>
-        <Button
-          title="Load More"
-          customStyles={{ width: 'auto', justifyContent: 'center' }}
-          disabled={isLoading}
-          loading={isLoading}
-          onPress={() => {
-            setPage(prevPage => prevPage + 1);
-          }}
-        />
-      </View>
-    );
-  };
-
   return (
     <GradientView>
-      {isLoading && <Loading />}
       <Header title="Voice Library" variant="stack" navigation={navigation} />
-
+      {isLoading && <Loading bgColor="" />}
       <ScrollView style={{ marginTop: 10 }} showsVerticalScrollIndicator={false}>
         <View style={styles.mainContainer}>
           {(data?.voices ?? []).length ? (
             <>
               {renderVoiceLibraryCards(data?.voices)}
-              {data?.has_more && renderLoadMore()}
+              {data?.has_more && (
+                <LoadMore
+                  isLoading={isLoading}
+                  onPress={() => {
+                    setPage(prevPage => prevPage + 1);
+                  }}
+                />
+              )}
             </>
           ) : (
-            <Text style={styles.titleText}>No voices found.</Text>
+            <View style={styles.titleBody}>
+              <Text style={styles.titleText}>
+                {!isLoading ? 'No voices found.' : 'Loading voice library data...'}
+              </Text>
+            </View>
           )}
         </View>
       </ScrollView>
@@ -70,11 +96,17 @@ const VoiceLibraryScreen: React.FC<VoiceLibraryScreenProp> = ({
 };
 
 const styles = StyleSheet.create({
+  titleBody: {
+    flex: 1,
+    height: 400,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignContent: 'center',
+  },
   titleText: {
     color: 'white',
     fontSize: 26,
     textAlign: 'center',
-    marginBottom: 10,
   },
   mainContainer: {
     flexDirection: 'row',
