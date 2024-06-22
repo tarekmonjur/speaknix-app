@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dialog } from 'react-native-alert-notification';
 import Sound from 'react-native-sound';
 import MIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDeleteSpeechMutation, useGetSpeechAudioMutation } from '../../store';
@@ -74,25 +75,28 @@ const SpeechCard = ({ item, onPlayStart, onDeleted }: SoundCardProps): React.Rea
   };
 
   const handleDownload = async () => {
-    setDownloadLoading(true);
-    let filePath = getSpeechResult?.data?.filePath;
-    if (!filePath) {
-      const result = await getSpeech({ historyId: item?.history_item_id });
-      if (result?.data && result?.data?.filePath && result?.data?.fileName) {
-        filePath = result?.data?.filePath;
-      }
-    }
-
-    if (filePath) {
-      const download = await moveFileToDownloadFolder(filePath);
-      AlertNotification({
-        title: `Download ${download.success ? 'Success' : 'Failed'}!`,
-        textBody: download?.message,
-        variant: AlertVarient.TOAST,
-        type: download.success ? AlertType.SUCCESS : AlertType.WARNING,
-      });
-    }
-    setDownloadLoading(false);
+    AlertNotification({
+      title: 'Download Audio',
+      textBody: 'Are you sure want to download?',
+      variant: AlertVarient.DIALOG,
+      type: AlertType.WARNING,
+      button: 'Download',
+      onPress: async () => {
+        Dialog.hide();
+        setDownloadLoading(true);
+        let filePath = getSpeechResult?.data?.filePath;
+        if (!filePath) {
+          const result = await getSpeech({ historyId: item?.history_item_id });
+          if (result?.data && result?.data?.filePath && result?.data?.fileName) {
+            filePath = result?.data?.filePath;
+          }
+        }
+        if (filePath) {
+          await moveFileToDownloadFolder(filePath);
+        }
+        setDownloadLoading(false);
+      },
+    });
   };
 
   const handleDelte = async () => {

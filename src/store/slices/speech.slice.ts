@@ -11,6 +11,7 @@ import {
   IUnSafeObject,
 } from '../../types';
 import {
+  AUDIO_EXTENSION,
   DEFAULT_VOICE_SETTING,
   SOUND_TEMP_LOCATION,
   convertBlobToBase64,
@@ -99,7 +100,7 @@ export const SpeechSlice = createApi({
           };
 
           try {
-            const fileName = `speech-${voiceId}-${new Date().getTime()}.mpeg`;
+            const fileName = `speech-${voiceId}-${new Date().getTime()}${AUDIO_EXTENSION}`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
@@ -163,7 +164,7 @@ export const SpeechSlice = createApi({
           };
 
           try {
-            const fileName = `speech-${voiceId}-${new Date().getTime()}.mpeg`;
+            const fileName = `speech-${voiceId}-${new Date().getTime()}${AUDIO_EXTENSION}`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
@@ -272,7 +273,8 @@ export const SpeechSlice = createApi({
           };
 
           try {
-            const fileName = `speech-${historyId}-${new Date().getTime()}.mpeg`;
+            // const fileName = `speech-${historyId}-${new Date().getTime()}${AUDIO_EXTENSION}`;
+            const fileName = `speech-${historyId}${AUDIO_EXTENSION}`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(config.method, config.url, config.headers);
             // console.log('response', response, response.info());

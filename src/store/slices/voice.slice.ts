@@ -10,7 +10,7 @@ import {
   ITransformResponse,
   IUnSafeObject,
 } from '../../types';
-import { SOUND_TEMP_LOCATION, getErrorResponse } from '../../utils';
+import { AUDIO_EXTENSION, SOUND_TEMP_LOCATION, getErrorResponse } from '../../utils';
 import { API_BASE_PREFIX, API_BASE_URL } from '../api/api';
 import { axiosBaseQuery } from './../api';
 
@@ -139,7 +139,7 @@ export const VoiceSlice = createApi({
           };
 
           try {
-            const fileName = `generate-voice-${new Date().getTime()}.mpeg`;
+            const fileName = `generate-voice-${new Date().getTime()}${AUDIO_EXTENSION}`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(
               config.method,
@@ -281,7 +281,7 @@ export const VoiceSlice = createApi({
           };
 
           try {
-            const fileName = sampleFileName ?? `voice-${voiceId}-${new Date().getTime()}.mpeg`;
+            const fileName = sampleFileName ?? `voice-${voiceId}-${new Date().getTime()}${AUDIO_EXTENSION}`;
             const filePath = `${SOUND_TEMP_LOCATION}/${fileName}`;
             const response = await RNFetchBlob.fetch(config.method, config.url, config.headers);
             // console.log('response', response, response.info());

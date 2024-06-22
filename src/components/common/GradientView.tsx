@@ -11,7 +11,7 @@ interface PropsTypes {
 }
 
 const GradientView = ({ children, ...rest }: PropsTypes): React.JSX.Element => {
-  const { customStyles, dismissKeyboard = true }: any = rest;
+  const { customStyles, dismissKeyboard = false }: any = rest;
 
   if (dismissKeyboard) {
     return (

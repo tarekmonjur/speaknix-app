@@ -149,7 +149,7 @@ const HomeScreen = ({ navigation }: HomeScreenProp): React.JSX.Element => {
   }, [voices, models, defaultVoices, dispatch]);
 
   return (
-    <GradientView>
+    <GradientView dismissKeyboard={true}>
       <Header title="Genarate Voice AI" />
       {((speechResult && speechResult?.isLoading) || isLoading) && <Loading />}
 

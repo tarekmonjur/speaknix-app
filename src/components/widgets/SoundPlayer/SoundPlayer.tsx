@@ -183,13 +183,7 @@ export const SoundPlayer = async ({
     const { downloadFilePath = '', style } = args;
     const fileLocation = (downloadFilePath ?? filePath) as string;
     const handleDownload = async () => {
-      const result = await moveFileToDownloadFolder(fileLocation);
-      AlertNotification({
-        title: `Download ${result.success ? 'Success' : 'Failed'}!`,
-        textBody: result?.message,
-        variant: AlertVarient.TOAST,
-        type: result.success ? AlertType.SUCCESS : AlertType.WARNING,
-      });
+      await moveFileToDownloadFolder(fileLocation);
     };
 
     if (fileLocation) {

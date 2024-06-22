@@ -1,9 +1,10 @@
 import { NavigationProp } from '@react-navigation/native';
+import { Platform } from 'react-native';
 import { Dialog } from 'react-native-alert-notification';
 import RNFetchBlob from 'rn-fetch-blob';
 import { AlertNotification, AlertType, AlertVarient } from '../components/common';
 import { IApiResponse, IUnSafeObject } from '../types';
-import { ERROR_402_TEXT } from './const';
+import { AUDIO_EXTENSION, ERROR_402_TEXT } from './const';
 
 export const getErrorResponse = (status: number, respData: IApiResponse | IUnSafeObject) => {
   if (status === 422) {
@@ -52,7 +53,7 @@ export const extractFilenameFromContentDisposition = (contentDisposition: string
     fileName = matches[1];
   }
 
-  fileName = `voice-${new Date().getTime()}-${fileName ?? '.mpeg'}`;
+  fileName = `voice-${new Date().getTime()}-${fileName ?? AUDIO_EXTENSION}`;
   return fileName;
 };
 
@@ -72,36 +73,104 @@ export const convertBlobToBase64 = async (blob: Blob) => {
   });
 };
 
-export const moveFileToDownloadFolder = async (
-  sourcePath: string,
-  destinationFolder: string = 'speaknix',
-) => {
+const actualDownload = (fileName, downloadUrl) => {
+  const { dirs } = RNFetchBlob.fs;
+  const dirToSave = Platform.OS === 'ios' ? dirs.DocumentDir : dirs.DownloadDir;
+  const config = {
+    fileCache: true,
+    addAndroidDownloads: {
+      useDownloadManager: true,
+      notification: true,
+      mediaScannable: true,
+      title: fileName,
+      path: `${dirs.DownloadDir}/${fileName}`,
+    },
+    useDownloadManager: true,
+    notification: true,
+    mediaScannable: true,
+    title: fileName,
+    path: `${dirToSave}/${fileName}`,
+  };
+  const configOptions = Platform.select({
+    ios: config,
+    android: config,
+  });
+
+  RNFetchBlob.config(configOptions || {})
+    .fetch('GET', downloadUrl, {})
+    .then(res => {
+      if (Platform.OS === 'ios') {
+        RNFetchBlob.fs.writeFile(config.path, res.data, 'base64');
+        RNFetchBlob.ios.previewDocument(config.path);
+      }
+      if (Platform.OS === 'android') {
+        console.log('file downloaded');
+      }
+    })
+    .catch(err => {
+      console.log('failed Download', err);
+    });
+};
+
+export const moveFileToDownloadFolder = async (sourcePath: string) => {
   try {
     // Get the path of the destination folder
-    const destinationPath = `${RNFetchBlob.fs.dirs.DownloadDir}/${destinationFolder}`;
+    // const browseFile = await DocumentPicker.pickDirectory();
+    // console.log({ browseFile }, sourcePath);
+    // const destinationPath = browseFile?.uri;
+    // const destinationPath =
+    //   browseFile?.uri.split('file://')[1] ||
+    //   `${RNFetchBlob.fs.dirs.DocumentDir}`;
 
-    // Check if the destination folder exists, create it if it doesn't
+    const { dirs } = RNFetchBlob.fs;
+    const destinationPath = Platform.OS === 'ios' ? dirs.DocumentDir : dirs.DownloadDir;
     const isDirExists = await RNFetchBlob.fs.isDir(destinationPath);
     if (!isDirExists) {
       await RNFetchBlob.fs.mkdir(destinationPath);
     }
 
-    // Move the file from the source path to the destination folder
     const fileName = sourcePath.split('/').pop(); // Extract file name from the source path
     const destinationFilePath = `${destinationPath}/${fileName}`;
-    await RNFetchBlob.fs.cp(sourcePath, destinationFilePath);
+
+    // const isFileExists = await RNFetchBlob.fs.exists(sourcePath);
+    // console.log({isFileExists, sourcePath, destinationFilePath});
+    // actualDownload(fileName, 'file://'+sourcePath);
+
+    if (Platform.OS === 'ios') {
+      // AlertNotification({
+      //   title: 'Download Success',
+      //   textBody: `Download Filename: ${fileName}`,
+      //   variant: AlertVarient.TOAST,
+      //   type: AlertType.SUCCESS,
+      // });
+      // RNFetchBlob.ios.openDocument(sourcePath);
+      const timeout = setTimeout(() => {
+        // Toast.hide();
+        RNFetchBlob.ios.previewDocument(sourcePath);
+        // RNFetchBlob.ios.openDocument(sourcePath);
+        clearTimeout(timeout);
+      }, 1000);
+    } else {
+      await RNFetchBlob.fs.cp(sourcePath, destinationFilePath);
+      AlertNotification({
+        title: 'Download Success',
+        textBody: `Download Filename: ${fileName}`,
+        variant: AlertVarient.TOAST,
+        type: AlertType.SUCCESS,
+      });
+    }
 
     console.log(sourcePath, 'File moved successfully:', destinationFilePath);
-    return {
-      success: true,
-      filePath: destinationFilePath,
-      message: `Filename: ${fileName} \n Download location: Download/${destinationFolder} folder`,
-    };
   } catch (error) {
     console.error('Error moving file:', error);
     const errors = error as unknown as IUnSafeObject;
     const errorMessage: string = String(errors?.message ?? 'Failed to download. Try again.');
-    return { success: false, filePath: null, message: errorMessage };
+    AlertNotification({
+      title: 'Download Failed',
+      textBody: errorMessage,
+      variant: AlertVarient.TOAST,
+      type: AlertType.DANGER,
+    });
   }
 };
 

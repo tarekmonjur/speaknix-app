@@ -13,23 +13,23 @@ import Button from '../components/widgets/Button';
 import TextArea from '../components/widgets/TextArea';
 import UploadArea from '../components/widgets/UploadArea';
 import {
-	contextLoadingSelector,
-	modelsSelector,
-	useGenerateSpeechFromSpeechMutation,
-	useGenerateSpeechFromTextMutation,
-	useGetSubscriptionDetailsQuery,
-	voicesDefaultSelector,
-	voicesSelector,
+  contextLoadingSelector,
+  modelsSelector,
+  useGenerateSpeechFromSpeechMutation,
+  useGenerateSpeechFromTextMutation,
+  useGetSubscriptionDetailsQuery,
+  voicesDefaultSelector,
+  voicesSelector,
 } from '../store';
 import {
-	IQueryResponse,
-	ISelectedOption,
-	IUnSafeObject,
-	LINK_COLOR,
-	MainTabParamList,
-	RootStackParamList,
-	SECONDARY_BG_COLOR,
-	SECONDARY_DARK_BG_COLOR,
+  IQueryResponse,
+  ISelectedOption,
+  IUnSafeObject,
+  LINK_COLOR,
+  MainTabParamList,
+  RootStackParamList,
+  SECONDARY_BG_COLOR,
+  SECONDARY_DARK_BG_COLOR,
 } from '../types';
 import { SubscriptionExceededAlert, removeFileFromCacheFolder } from '../utils';
 
@@ -152,7 +152,7 @@ const SpeechSynthesisScreen: React.FC<SpeechSynthesisScreenProp> = ({
   };
 
   return (
-    <GradientView>
+    <GradientView dismissKeyboard={true}>
       <Header title="Speech Synthesis" />
       {isLoading && <Loading />}
 

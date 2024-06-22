@@ -249,7 +249,7 @@ const GenerateVoiceScreen: React.FC<GenerateVoiceScreenProp> = ({
   }, [params]);
 
   return (
-    <GradientView>
+    <GradientView dismissKeyboard={true}>
       <AddVoicePopup
         buttonLabel={params?.action === 'edit' ? 'Edit Voice' : 'Create Voice'}
         selectedGender={selectedGender}
